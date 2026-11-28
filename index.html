@@ -237,7 +237,12 @@ body:not(.empty) #emptyState{display:none}
 .foot p.resetrow{max-width:none}
 .srlist{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .srlist li{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:999px;background:var(--surface2);overflow:hidden}
-.srlist a{padding:8px 8px 8px 16px;color:var(--text);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.srlist li{cursor:grab;position:relative}
+.srlist li.dragging{opacity:.4}
+.srlist li.dropB::before,.srlist li.dropA::after{content:'';position:absolute;top:2px;bottom:2px;width:3px;border-radius:2px;background:var(--s1)}
+.srlist li.dropB::before{left:0}
+.srlist li.dropA::after{right:0}
+.srlist a{cursor:pointer;padding:8px 8px 8px 16px;color:var(--text);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .srlist a:hover{text-decoration:underline}
 .srlist a svg{color:var(--muted)}
 .srlist .srx{border:0;border-left:1px solid var(--line);border-radius:0;background:none;color:var(--muted);padding:0 12px;min-height:0;cursor:pointer;font-size:18px;line-height:1}
@@ -480,7 +485,7 @@ th.s.desc::after{content:" \25BC";opacity:1}
 
   <div class="card" id="srCard">
     <h2>Saved Vine Searches<span class="info" role="button" tabindex="0" data-i="searches" aria-label="More information"></span></h2>
-    <p class="note">Save the keywords you search for on Amazon Vine and open any of them in one click. Each saved search opens the Vine items page for that keyword in a new tab, and you need to be signed in to Amazon.</p>
+    <p class="note">Save the keywords you search for on Amazon Vine and open any of them in one click. Drag a saved search to put them in the order you like. Each saved search opens the Vine items page for that keyword in a new tab, and you need to be signed in to Amazon.</p>
     <div class="frow">
       <label>Keyword<input id="srKw" type="text" placeholder="For example Vacuum or Tablets" maxlength="120" autocomplete="off"></label>
       <button id="srAdd" type="button">Save Search</button>
@@ -1722,7 +1727,7 @@ const srSave=a=>{try{localStorage.setItem(SR_KEY,JSON.stringify(a));}catch(e){}}
 const srUrl=k=>'https://www.amazon.com/vine/vine-items?search='+encodeURIComponent(k);
 function srRender(){
   const a=srLoad(),ul=$('#srList');
-  ul.innerHTML=a.length?a.map((k,i)=>`<li><a href="${esc(srUrl(k))}" target="_blank" rel="noopener noreferrer" title="Open this search on Amazon Vine">${esc(k)}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><button type="button" class="srx" data-i="${i}" aria-label="Remove saved search ${esc(k)}" title="Remove">×</button></li>`).join(''):'';
+  ul.innerHTML=a.length?a.map((k,i)=>`<li draggable="true" data-i="${i}"><a draggable="false" href="${esc(srUrl(k))}" target="_blank" rel="noopener noreferrer" title="Open this search on Amazon Vine">${esc(k)}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><button type="button" class="srx" data-i="${i}" aria-label="Remove saved search ${esc(k)}" title="Remove">×</button></li>`).join(''):'';
   let e=$('#srEmpty');if(!e){e=document.createElement('p');e.id='srEmpty';e.className='srempty';ul.after(e);}
   e.textContent=a.length?'':'No saved searches yet. Type a keyword above and press Save Search.';
 }
@@ -1740,6 +1745,21 @@ $('#srAdd').onclick=srAdd;
 $('#srKw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();srAdd();}});
 $('#srKw').addEventListener('input',()=>{$('#srMsg').textContent='';});
 $('#srList').addEventListener('click',e=>{const b=e.target.closest('.srx');if(!b)return;const a=srLoad();a.splice(+b.dataset.i,1);srSave(a);srRender();});
+// drag a saved search to reorder (Alt + Left or Right Arrow also moves the focused one)
+let srFrom=-1;
+const srClear=()=>document.querySelectorAll('#srList li').forEach(l=>l.classList.remove('dragging','dropB','dropA'));
+function srMove(from,to){const a=srLoad();if(from<0||from>=a.length)return;to=Math.max(0,Math.min(a.length-1,to));if(to===from)return;const[x]=a.splice(from,1);a.splice(to,0,x);srSave(a);srRender();}
+function srDropPos(e){const li=e.target.closest&&e.target.closest('#srList li');if(!li)return null;const r=li.getBoundingClientRect();return{li,after:e.clientX>r.left+r.width/2};}
+$('#srList').addEventListener('dragstart',e=>{const li=e.target.closest('li');if(!li)return;srFrom=+li.dataset.i;li.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',li.textContent.trim());}catch(_){}});
+$('#srList').addEventListener('dragover',e=>{if(srFrom<0)return;e.preventDefault();e.dataTransfer.dropEffect='move';const p=srDropPos(e);document.querySelectorAll('#srList li').forEach(l=>l.classList.remove('dropB','dropA'));if(p&&+p.li.dataset.i!==srFrom)p.li.classList.add(p.after?'dropA':'dropB');});
+$('#srList').addEventListener('drop',e=>{if(srFrom<0)return;e.preventDefault();const p=srDropPos(e),from=srFrom;srFrom=-1;srClear();if(!p)return;let to=+p.li.dataset.i+(p.after?1:0);if(from<to)to--;srMove(from,to);});
+$('#srList').addEventListener('dragend',()=>{srFrom=-1;srClear();});
+$('#srList').addEventListener('keydown',e=>{
+  if(!e.altKey||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;
+  const li=e.target.closest('li');if(!li)return;e.preventDefault();
+  const i=+li.dataset.i;srMove(i,i+(e.key==='ArrowRight'?1:-1));
+  const n=$('#srList').querySelector(`li[data-i="${Math.max(0,Math.min(srLoad().length-1,i+(e.key==='ArrowRight'?1:-1)))}"] a`);if(n)n.focus();
+});
 addEventListener('storage',e=>{if(e.key===SR_KEY)srRender();});
 srRender();
 let toastT=null;
