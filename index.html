@@ -466,6 +466,17 @@ th.s.desc::after{content:" \25BC";opacity:1}
     <div class="tscroll"><table id="winTable"></table></div>
   </div>
 
+  <div class="card" id="srCard">
+    <h2>Saved Vine Searches<span class="info" role="button" tabindex="0" data-i="searches" aria-label="More information"></span></h2>
+    <p class="note">Save the keywords you search for on Amazon Vine and open any of them in one click. Drag a saved search to put them in the order you like. Each saved search opens the Vine items page for that keyword in a new tab, and you need to be signed in to Amazon.</p>
+    <div class="frow">
+      <label>Keyword<input id="srKw" type="text" placeholder="For example Vacuum or Tablets" maxlength="120" autocomplete="off"></label>
+      <button id="srAdd" type="button">Save Search</button>
+    </div>
+    <div class="fcmsg" id="srMsg" role="alert"></div>
+    <ul class="srlist" id="srList"></ul>
+  </div>
+
   <div class="card" id="fcCard">
     <h2>Unshipped &amp; Forecast Items<span class="info" role="button" tabindex="0" data-i="forecast" aria-label="More information"></span></h2>
     <p class="note">Vine reports only list items after they ship, so anything you have ordered that is still on its way, or plan to order, is missing from your numbers. Add those items here so the Taxable Value Limit Tracker, the Order Quantity Limit Tracker and the Quarterly Estimated Tax Payments include them. Paste the Amazon product link into ASIN and it is filled in for you; the product name is optional. Once an item ships and shows up in your report, delete it here. The In Report badge tells you when that has happened.</p>
@@ -481,17 +492,6 @@ th.s.desc::after{content:" \25BC";opacity:1}
     <label class="fcchk"><input type="checkbox" id="fcOn" checked>Include unshipped and forecast items in the trackers and tax</label>
     <div class="callout near" id="fcDup" role="status"></div>
     <div class="tscroll"><table id="fcTable"></table></div>
-  </div>
-
-  <div class="card" id="srCard">
-    <h2>Saved Vine Searches<span class="info" role="button" tabindex="0" data-i="searches" aria-label="More information"></span></h2>
-    <p class="note">Save the keywords you search for on Amazon Vine and open any of them in one click. Drag a saved search to put them in the order you like. Each saved search opens the Vine items page for that keyword in a new tab, and you need to be signed in to Amazon.</p>
-    <div class="frow">
-      <label>Keyword<input id="srKw" type="text" placeholder="For example Vacuum or Tablets" maxlength="120" autocomplete="off"></label>
-      <button id="srAdd" type="button">Save Search</button>
-    </div>
-    <div class="fcmsg" id="srMsg" role="alert"></div>
-    <ul class="srlist" id="srList"></ul>
   </div>
 
   <div class="card tracker-card" id="limitCard">
