@@ -1825,11 +1825,11 @@ function srRender(){
     const remove = row.querySelector('.srx');
     const term = srKeyword(keyword);
     row.dataset.i = index;
-    remove.setAttribute('aria-label', 'Remove saved search ' + keyword);
+    remove.setAttribute('aria-label', 'Remove saved search ' + (term || keyword));
     if (term) {
       const url = srUrl(term);
-      const label = 'Open ' + keyword + ' on Amazon Vine';
-      word.textContent = keyword;
+      const label = 'Open ' + term + ' on Amazon Vine';
+      word.textContent = term;
       word.href = arrow.href = url;
       word.setAttribute('aria-label', label);
       arrow.setAttribute('aria-label', label);
@@ -1861,15 +1861,20 @@ function srKeyword(value) {
       if (url.username || url.password || url.port) return null;
       const path = url.pathname.toLowerCase().replace(/\/$/, '');
       let parameter;
+      let product;
       if (path === '/s') parameter = 'k';
       else if (path === '/vine/vine-items') parameter = 'search';
-      else if (parseAmazonUrl(url.origin + url.pathname)) parameter = 'keywords';
-      else return null;
+      else {
+        product = parseAmazonUrl(url.origin + url.pathname);
+        if (!product) return null;
+        parameter = 'keywords';
+      }
 
       const query = new URLSearchParams(url.search.replace(/\\&/g, '&'));
       const terms = query.getAll(parameter);
-      if (terms.length !== 1 || !terms[0].trim()) return null;
-      keyword = terms[0].trim();
+      if (terms.length > 1) return null;
+      keyword = terms[0]?.trim() || product?.name;
+      if (!keyword) return null;
     } catch {
       return null;
     }
@@ -1914,7 +1919,7 @@ function srStartEdit(row) {
   row.replaceChildren($('#srEditor').content.cloneNode(true));
   $('#srMsg').textContent = '';
   const input = row.querySelector('.sredit');
-  input.value = keyword;
+  input.value = srKeyword(keyword) || keyword;
   input.focus();
   input.select();
 }
