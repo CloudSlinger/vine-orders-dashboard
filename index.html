@@ -1511,6 +1511,7 @@ function fcLoad(){
 }
 function fcResetForm(){
   $('#fcName').value='';$('#fcAsin').value='';$('#fcVal').value='';$('#fcSd').value='';
+  delete $('#fcAsin').dataset.asin;delete $('#fcAsin').dataset.auto;
   $('#fcOd').value=isoDate(todayMs());
   $('#fcMsg').textContent='';
 }
@@ -1551,9 +1552,9 @@ function fcSubmit(){
   if(asin){const d=fcItems.find(i=>(i.asin||'').toUpperCase()===asin);if(d){msg.textContent='This ASIN is already in your unshipped and forecast list ('+d.name.slice(0,60)+(d.name.length>60?'…':'')+'). Vine does not allow ordering the same item twice, so edit or delete the existing item instead.';$('#fcAsin').focus();return;}}
   {const h=inReport(asin);if(h){msg.textContent='This ASIN is already in your report (order '+h.num+', placed '+fmtDate(h.od)+'). Vine does not allow ordering the same item twice, so it cannot be added as a forecast item.';$('#fcAsin').focus();return;}}
   fcItems.push({id:fcId(),name,asin,od,sd,val});
-  const keepOd=$('#fcOd').value,keepSd=$('#fcSd').value;
+  const keepSd=$('#fcSd').value;
   fcResetForm();
-  $('#fcOd').value=keepOd;$('#fcSd').value=keepSd;
+  $('#fcSd').value=keepSd;
   fcSave();renderForecast();render();
   $('#fcName').focus();
 }
@@ -1567,17 +1568,29 @@ function parseAmazonUrl(t){
   if(sl&&!/^(gp|dp|product|d)$/i.test(sl[1])){try{name=decodeURIComponent(sl[1]).replace(/-+/g,' ').trim();}catch(e){}}
   return{asin:m[1].toUpperCase(),name};
 }
-function fcLink(asinEl,nameEl){
+// when the ASIN changes to a different product, replace the old product name (or clear it if the new one has none)
+function fcApply(asinEl,nameEl,asin,name){
+  const prev=asinEl.dataset.asin,changed=!!prev&&prev!==asin;
+  if(name&&(changed||!nameEl.value.trim()||nameEl.value===asinEl.dataset.auto)){nameEl.value=name;asinEl.dataset.auto=name;}
+  else if(changed&&!name){nameEl.value='';asinEl.dataset.auto='';}
+  asinEl.dataset.asin=asin;
+}
+function fcLink(asinEl,nameEl,nextEl){
   const r=parseAmazonUrl(asinEl.value);
   if(!r)return false;
   asinEl.value=r.asin;
-  if(!nameEl.value.trim()&&r.name)nameEl.value=r.name;
+  fcApply(asinEl,nameEl,r.asin,r.name);
   asinEl.classList.remove('bad');
   const msg=$('#fcMsg');if(msg)msg.textContent='';
-  nameEl.focus();
+  (nextEl||nameEl).focus();
   return true;
 }
-$('#fcAsin').addEventListener('input',()=>fcLink($('#fcAsin'),$('#fcName')));
+// a new ASIN means a new order: stamp today as the order date and jump to Value (the name is optional)
+$('#fcAsin').addEventListener('input',()=>{
+  const el=$('#fcAsin');let ok=fcLink(el,$('#fcName'),$('#fcVal'));
+  if(!ok&&/^[A-Za-z0-9]{10}$/.test(el.value.trim())){el.value=el.value.trim().toUpperCase();fcApply(el,$('#fcName'),el.value,'');el.classList.remove('bad');$('#fcMsg').textContent='';$('#fcVal').focus();ok=true;}
+  if(ok)$('#fcOd').value=isoDate(todayMs());
+});
 $('#fcTable').addEventListener('input',e=>{
   const tr=e.target.closest&&e.target.closest('tr.editing');if(!tr)return;
   if(!e.target.dataset||e.target.dataset.f!=='asin')return;
