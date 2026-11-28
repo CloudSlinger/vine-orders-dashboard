@@ -244,6 +244,8 @@ body:not(.empty) #emptyState{display:none}
 .srlist li.dropA::after{right:0}
 .srlist a{display:inline-grid;place-items:center;padding:6px 9px;color:var(--text)}
 .srlist .srword{padding:8px 5px 8px 16px;font-weight:600;text-decoration:none}
+.srlist li:has(>button.srword){max-width:100%}
+.srlist button.srword{min-width:0;border:0;border-radius:0;background:transparent;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srlist li:not(.sr-editing):hover,.srlist li:not(.sr-editing):has(> :focus-visible){border-color:var(--s1);background:color-mix(in srgb,var(--s1) 9%,var(--surface))}
 .srlist li:not(.sr-editing)>:is(a,button):focus-visible{outline:2px solid var(--s1);outline-offset:-3px;box-shadow:none}
 .srlist a svg{color:var(--muted)}
@@ -474,11 +476,23 @@ th.s.desc::after{content:" \25BC";opacity:1}
     <h2>Saved Vine Searches<span class="info" role="button" tabindex="0" data-i="searches" aria-label="More information"></span></h2>
     <p class="note">Save the keywords you search for on Amazon Vine and open any of them in one click. Drag a saved search to put them in the order you like. Each saved search opens the Vine items page for that keyword in a new tab, and you need to be signed in to Amazon. Double-click a saved keyword to edit it.</p>
     <div class="frow">
-      <label>Keyword<input id="srKw" type="text" placeholder="For example Vacuum or Tablets" maxlength="120" autocomplete="off"></label>
+      <label>Keyword<input id="srKw" type="text" placeholder="Enter a keyword or paste an Amazon search link" autocomplete="off"></label>
       <button id="srAdd" type="button">Save Search</button>
     </div>
     <div class="fcmsg" id="srMsg" role="alert"></div>
     <ul class="srlist" id="srList"></ul>
+    <template id="srShortcut">
+      <li draggable="true">
+        <a class="srword" draggable="false" target="_blank" rel="noopener noreferrer" title="Click to open. Double-click or press F2 to edit. Alt + Left or Right Arrow moves this shortcut." aria-keyshortcuts="F2 Alt+ArrowLeft Alt+ArrowRight"></a>
+        <a class="sr-open" draggable="false" target="_blank" rel="noopener noreferrer" aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        <button type="button" class="srword" title="Replace this entry with a keyword" aria-keyshortcuts="F2 Alt+ArrowLeft Alt+ArrowRight"></button>
+        <button type="button" class="srx" title="Remove">×</button>
+      </li>
+    </template>
+    <template id="srEditor">
+      <input class="sredit" type="text" autocomplete="off" aria-label="Saved search keyword" aria-describedby="srMsg">
+      <button type="button" class="sr-save">Save</button><button type="button" class="sr-cancel">Cancel</button>
+    </template>
   </div>
 
   <div class="card" id="fcCard">
@@ -1793,40 +1807,86 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.setAttribute('
 const SR_KEY='vine-searches';
 const srLoad=()=>{try{const a=JSON.parse(localStorage.getItem(SR_KEY)||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()):[];}catch(e){return[];}};
 const srSave=a=>{try{localStorage.setItem(SR_KEY,JSON.stringify(a));}catch(e){}};
-const srUrl=k=>'https://www.amazon.com/vine/vine-items?search='+encodeURIComponent(k);
+const SR_SEARCH_PAGE = 'https://www.amazon.com/vine/vine-items';
+function srUrl(keyword) {
+  const url = new URL(SR_SEARCH_PAGE);
+  url.searchParams.set('search', keyword);
+  return url.href;
+}
 function srRender(){
   const a=srLoad(),ul=$('#srList');
-  ul.innerHTML = a.map((keyword, index) => {
-    const label = esc(keyword);
-    const url = esc(srUrl(keyword));
-    const reorder = 'Alt+ArrowLeft Alt+ArrowRight';
-    return `<li draggable="true" data-i="${index}">
-      <a class="srword" draggable="false" href="${url}" target="_blank" rel="noopener noreferrer" title="Click to open. Double-click or press F2 to edit. Alt + Left or Right Arrow moves this shortcut." aria-label="Open ${label} on Amazon Vine" aria-keyshortcuts="F2 ${reorder}">${label}</a>
-      <a draggable="false" href="${url}" target="_blank" rel="noopener noreferrer" title="Open ${label} on Amazon Vine" aria-label="Open ${label} on Amazon Vine" aria-keyshortcuts="${reorder}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-      <button type="button" class="srx" data-i="${index}" aria-label="Remove saved search ${label}" title="Remove">×</button>
-    </li>`;
-  }).join('');
+  const template = $('#srShortcut').content;
+  const rows = document.createDocumentFragment();
+  a.forEach((keyword, index) => {
+    const row = template.firstElementChild.cloneNode(true);
+    const word = row.querySelector('a.srword');
+    const arrow = row.querySelector('.sr-open');
+    const edit = row.querySelector('button.srword');
+    const remove = row.querySelector('.srx');
+    const term = srKeyword(keyword);
+    row.dataset.i = index;
+    remove.setAttribute('aria-label', 'Remove saved search ' + keyword);
+    if (term) {
+      const url = srUrl(term);
+      const label = 'Open ' + keyword + ' on Amazon Vine';
+      word.textContent = keyword;
+      word.href = arrow.href = url;
+      word.setAttribute('aria-label', label);
+      arrow.setAttribute('aria-label', label);
+      arrow.title = label;
+      edit.remove();
+    } else {
+      edit.textContent = keyword;
+      edit.setAttribute('aria-label', 'Edit invalid saved search ' + keyword);
+      word.remove();
+      arrow.remove();
+    }
+    rows.append(row);
+  });
+  ul.replaceChildren(rows);
   let e=$('#srEmpty');if(!e){e=document.createElement('p');e.id='srEmpty';e.className='srempty';ul.after(e);}
   e.textContent=a.length?'':'No saved searches yet. Type a keyword above and press Save Search.';
 }
+const srIsLink = value => /^(?:[a-z][a-z\d+.-]*:\/\/|(?:https?|javascript|vbscript|data|file|blob):|\/\/|www\.|\/s(?:[/?#]|$)|\/?vine\/vine-items(?:[/?#]|$)|(?:amazon\.com|amzn\.(?:com|to))(?:[/?#]|$)|(?:[a-z\d-]+\.)+[a-z]{2,}[/?#])/i.test(value);
+
 function srKeyword(value) {
   let keyword = value.trim();
-  const match = keyword.match(/vine-items\?[^#]*?[?&]?search=([^&#]*)/i);
-  if (match) {
+  if (srIsLink(keyword)) {
+    const source = keyword.startsWith('/') || /^vine\/vine-items/i.test(keyword) || /^[a-z][a-z\d+.-]*:/i.test(keyword)
+      ? keyword : 'https://' + keyword;
     try {
-      keyword = decodeURIComponent(match[1].replace(/\+/g, ' '));
-    } catch (error) {
-      keyword = match[1];
+      const url = new URL(source, new URL('/', SR_SEARCH_PAGE));
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+      if (url.hostname !== 'www.amazon.com' && url.hostname !== 'amazon.com') return null;
+      if (url.username || url.password || url.port) return null;
+      const path = url.pathname.toLowerCase().replace(/\/$/, '');
+      let parameter;
+      if (path === '/s') parameter = 'k';
+      else if (path === '/vine/vine-items') parameter = 'search';
+      else if (parseAmazonUrl(url.origin + url.pathname)) parameter = 'keywords';
+      else return null;
+
+      const query = new URLSearchParams(url.search.replace(/\\&/g, '&'));
+      const terms = query.getAll(parameter);
+      if (terms.length !== 1 || !terms[0].trim()) return null;
+      keyword = terms[0].trim();
+    } catch {
+      return null;
     }
   }
-  return keyword.replace(/\s+/g, ' ').trim();
+  keyword = keyword.replace(/\s+/g, ' ');
+  if (keyword.length > 120 || /[<>\x00-\x1f\x7f-\x9f]/.test(keyword) || srIsLink(keyword)) return null;
+  if (/^(?:B\d[A-Z0-9]{8}|\d{9}[\dX])$/i.test(keyword)) return null;
+  return keyword;
 }
+
+const srKeywordError = keyword => keyword === null ? 'Enter a search keyword up to 120 characters or paste an Amazon link that includes a search keyword.' : 'Type a keyword to save.';
 
 function srAdd(){
   const el=$('#srKw'),msg=$('#srMsg'),k=srKeyword(el.value);
-  if(!k){msg.textContent='Type a keyword to save.';el.focus();return;}
+  if(!k){msg.textContent=srKeywordError(k);el.focus();return;}
   const a=srLoad();
-  if(a.some(x=>x.toLowerCase()===k.toLowerCase())){msg.textContent='"'+k+'" is already saved.';el.focus();return;}
+  if(a.some(x=>srKeyword(x)?.toLowerCase()===k.toLowerCase())){msg.textContent='"'+k+'" is already saved.';el.focus();return;}
   a.push(k);srSave(a);msg.textContent='';el.value='';srRender();el.focus();
 }
 $('#srAdd').onclick=srAdd;
@@ -1851,10 +1911,10 @@ function srStartEdit(row) {
   row.dataset.original = keyword;
   row.draggable = false;
   row.classList.add('sr-editing');
-  row.innerHTML = `<input class="sredit" type="text" maxlength="120" value="${esc(keyword)}" aria-label="Saved search keyword" aria-describedby="srMsg">
-    <button type="button" class="sr-save">Save</button><button type="button" class="sr-cancel">Cancel</button>`;
+  row.replaceChildren($('#srEditor').content.cloneNode(true));
   $('#srMsg').textContent = '';
   const input = row.querySelector('.sredit');
+  input.value = keyword;
   input.focus();
   input.select();
 }
@@ -1868,9 +1928,9 @@ function srSaveEdit(row) {
     srFinishEdit(-1);
     return;
   }
-  const duplicate = saved.some((value, i) => i !== index && value.toLowerCase() === keyword.toLowerCase());
+  const duplicate = keyword && saved.some((value, i) => i !== index && srKeyword(value)?.toLowerCase() === keyword.toLowerCase());
   if (!keyword || duplicate) {
-    $('#srMsg').textContent = keyword ? '"' + keyword + '" is already saved.' : 'Type a keyword to save.';
+    $('#srMsg').textContent = duplicate ? '"' + keyword + '" is already saved.' : srKeywordError(keyword);
     input.setAttribute('aria-invalid', 'true');
     input.focus();
     return;
@@ -1882,7 +1942,7 @@ function srSaveEdit(row) {
 
 const srOpenTimers = new WeakMap();
 $('#srList').addEventListener('click', event => {
-  const word = event.target.closest('.srword');
+  const word = event.target.closest('a.srword');
   if (!word || event.detail === 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   if (event.detail > 1) return;
@@ -1909,11 +1969,12 @@ $('#srList').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
   const row = button.closest('li');
+  if (button.matches('.srword')) srStartEdit(row);
   if (button.matches('.sr-save')) srSaveEdit(row);
   if (button.matches('.sr-cancel')) srFinishEdit(Number(row.dataset.i));
   if (button.matches('.srx')) {
     const saved = srLoad();
-    saved.splice(Number(button.dataset.i), 1);
+    saved.splice(Number(row.dataset.i), 1);
     srSave(saved);
     srRender();
   }
