@@ -368,7 +368,7 @@ th.s.desc::after{content:" \25BC";opacity:1}
 #wipeGo:hover{background:#a71f1f;border-color:#a71f1f}
 .reconcile-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 #reconcileDetails .reconcile-header h3{margin:0}
-.reconcile-filter{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.reconcile-filter{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 8px}
 .limit-breakdown-link{width:fit-content;padding:0;border:0;border-radius:3px;background:transparent;color:var(--hd);font-size:12px;text-decoration:underline;text-underline-offset:2px}
 .limit-breakdown-link:hover{background:transparent;color:var(--s1)}
 @media (max-width: 600px){
@@ -540,12 +540,12 @@ th.s.desc::after{content:" \25BC";opacity:1}
         <h3 id="reconcileHeading">ETV Breakdown</h3>
         <form method="dialog"><button type="submit" autofocus>Close</button></form>
       </div>
-      <p class="note">Cancellation adjustments use the amounts and signs in the imported report.</p>
+      <p class="note" id="reconcileScope"></p>
       <div class="pcards auto" id="reconcileTotals"></div>
       <div class="reconcile-filter">
         <label for="reconcileFilter">Show</label>
         <select id="reconcileFilter" aria-controls="reconcileTable">
-          <option value="all">All Rows</option>
+          <option value="all">Rolling Total Rows</option>
           <option value="shipped">Shipped</option>
           <option value="forecast">Forecast</option>
           <option value="adjustment">Cancelled</option>
@@ -676,6 +676,13 @@ th.s.desc::after{content:" \25BC";opacity:1}
   <div class="card" id="cancelCard">
     <h2>Cancelled Orders</h2>
     <p class="note" id="cxNote"></p>
+    <div class="reconcile-filter">
+      <label for="cxScope">Date Range</label>
+      <select id="cxScope" aria-controls="cxTiles cxMonth cxTable">
+        <option value="all">All Filtered Orders</option>
+        <option value="tracker">Tracker Window</option>
+      </select>
+    </div>
     <div class="pcards auto" id="cxTiles"></div>
     <div id="cxBody">
       <h3>Cancelled by Month</h3>
@@ -1358,23 +1365,27 @@ function insightCharts(ins){
 }
 let limState=null;
 const fmtShort=ms=>{const d=new Date(ms);return `${d.getUTCMonth()+1}/${d.getUTCDate()}/${String(d.getUTCFullYear()).slice(2)}`;};
+const limitDate=order=>order.cx?(order.cd??order.od):order.od;
+const inLimitWindow=(date,start)=>date>=start&&date<=refMs;
 function computeLimit(active,cxs){
   cxs=cxs||[];
   const lim=parseFloat($('#limVal').value);
   const w=Math.max(1,Math.min(365,Math.round(parseFloat($('#limWin').value)||30)));
   const has=!isNaN(lim)&&lim>0,warnPct=Math.max(1,Math.min(100,parseFloat($('#limWarn').value)||80));
   const shippedOnly=false;
-  const fcs=forecastOrders(),adj=cxs.filter(o=>o.od<=refMs),upto=active.concat(fcs).filter(o=>o.od<=refMs),used=upto.filter(o=>!shippedOnly||o.sd!=null),nUpto=upto.length,nPending=upto.filter(o=>o.sd==null).length;
+  const fcs=forecastOrders(),adj=cxs.filter(o=>limitDate(o)<=refMs),upto=active.concat(fcs).filter(o=>o.od<=refMs),used=upto.filter(o=>!shippedOnly||o.sd!=null),nUpto=upto.length,nPending=upto.filter(o=>o.sd==null).length;
   const fut=fcs.filter(o=>o.od>refMs&&(!shippedOnly||o.sd!=null));
   const windowStart=refMs-(w-1)*DAY;
   const history=used.concat(adj);
-  const windowOrders=history.filter(order=>order.od>=windowStart);
-  if(!used.length)return{has,lim,w,warnPct,shippedOnly,empty:true,pts:[],periods:[],nHist:0,windowStart,windowOrders};
-  const start=Math.min(...history.map(o=>o.od)),n=Math.round((refMs-start)/DAY)+1;
-  const fk=fut.map(o=>Math.round((o.od-refMs)/DAY)),HZ=w+Math.min(365,fk.length?Math.max(...fk):0);
+  const windowOrders=history.filter(order=>inLimitWindow(limitDate(order),windowStart));
+  if(!history.length&&!fut.length)return{has,lim,w,warnPct,shippedOnly,empty:true,pts:[],periods:[],nHist:0,windowStart,windowOrders,projectedOrders:[],cancelledOrders:cxs};
+  const start=Math.min(refMs,...history.map(limitDate)),n=Math.round((refMs-start)/DAY)+1;
+  const lastForecast=fut.reduce((last,order)=>Math.max(last,Math.round((order.od-refMs)/DAY)),0);
+  const HZ=w+Math.min(365,lastForecast);
+  const projectedOrders=fut.filter(order=>Math.round((order.od-refMs)/DAY)<=HZ);
   const day=new Array(n+HZ).fill(0);
-  history.forEach(o=>{day[Math.round((o.od-start)/DAY)]+=o.etv;});
-  fut.forEach((o,j)=>{if(fk[j]<=HZ)day[n-1+fk[j]]+=o.etv;});
+  history.forEach(o=>{day[Math.round((limitDate(o)-start)/DAY)]+=o.etv;});
+  projectedOrders.forEach(o=>{day[n-1+Math.round((o.od-refMs)/DAY)]+=o.etv;});
   const pref=[0];for(let i=0;i<n+HZ;i++)pref.push(pref[i]+day[i]);
   const covDays=coverageDays(),cov=new Set(covDays),maxCov=covDays.length?covDays[covDays.length-1]:0;
   const pts=[];
@@ -1398,7 +1409,7 @@ function computeLimit(active,cxs){
   let hi=0;for(let i=0;i<n;i++)if(pts[i].v>pts[hi].v)hi=i;
   let fpk=null,fover=null;
   if(fcs.length){for(let k=1;k<=HZ;k++){const q=pts[n-1+k];if(!fpk||q.v>fpk.v)fpk=q;if(has&&fover==null&&q.v>lim)fover=q;}}
-  return{fc:fcs.length,fpk,fover,has,lim,w,warnPct,shippedOnly,nUsed:used.length,nUpto,nPending,pts,nHist:n,periods,cur:pts[n-1].v,hi,windowStart,windowOrders};
+  return{fc:fcs.length,fpk,fover,has,lim,w,warnPct,shippedOnly,nUsed:used.length,nUpto,nPending,pts,nHist:n,periods,cur:pts[n-1].v,hi,windowStart,windowOrders,projectedOrders,cancelledOrders:cxs};
 }
 const reconciliationLabels = {
   shipped: 'Shipped Orders',
@@ -1410,33 +1421,75 @@ function reconciliationType(order) {
   if (order.fc) return 'forecast';
   return 'shipped';
 }
+const reconcileForecastOption = $('#reconcileFilter option[value="forecast"]');
+function syncReconcileForecastFilter() {
+  const select = $('#reconcileFilter');
+  if ($('#fcOn').checked) {
+    if (!reconcileForecastOption.parentElement) select.querySelector('option[value="adjustment"]').before(reconcileForecastOption);
+  } else {
+    if (select.value === 'forecast') select.value = 'all';
+    reconcileForecastOption.remove();
+  }
+}
+function cancelledOrdersForScope(useTrackerWindow) {
+  return useTrackerWindow ? limState.windowOrders.filter(order => order.cx) : limState.cancelledOrders;
+}
 function renderReconciliation() {
-  const { empty, windowStart, windowOrders } = limState;
+  const { empty, windowStart, windowOrders, projectedOrders } = limState;
   const groups = { all: windowOrders, shipped: [], forecast: [], adjustment: [] };
   for (const order of windowOrders) groups[reconciliationType(order)].push(order);
   $('#reconcileTotals').innerHTML = Object.entries(reconciliationLabels).map(([key, label]) => {
     const rows = groups[key];
     const amount = sum(rows.map(order => order.etv));
-    const count = `${rows.length} ${rows.length === 1 ? 'row' : 'rows'}`;
+    const count = `${rows.length} ${rows.length === 1 ? 'row' : 'rows'} in rolling total`;
     return `<div class="pcard"><div class="l">${esc(label)}</div><div class="v" style="font-size:24px">${money(amount)}</div>
       <div class="m">${count}</div></div>`;
   }).join('');
   balanceTileGrid($('#reconcileTotals'), 190, 3);
-  const rows = groups[$('#reconcileFilter').value] || groups.all;
+  const filter = $('#reconcileFilter').value;
+  const useTrackerWindow = $('#cxScope').value === 'tracker';
+  let rows = groups[filter] || groups.all;
+  if (filter === 'forecast') rows = forecastOrders();
+  if (filter === 'adjustment') rows = cancelledOrdersForScope(useTrackerWindow);
+  const countedForecasts = new Set(groups.forecast.map(order => order.num));
+  const projectedForecasts = new Set(projectedOrders.map(order => order.num));
   const missing = rows.filter(order => !order.hasValue).length;
   const dates = `${fmtDate(windowStart)} to ${fmtDate(refMs)}`;
+  $('#reconcileScope').textContent = `Tracker window ${dates}. Orders use the order date. Adjustments use the cancellation date when available and preserve the signed ETV from the report.`;
   const missingNote = missing ? ` ${missing} ${missing === 1 ? 'row has' : 'rows have'} missing ETV, treated as $0 in the totals.` : '';
-  $('#reconcileDetail').textContent = empty
-    ? `${dates}. The tracker has no rolling total for this selection. Showing ${rows.length} of ${windowOrders.length} adjustment rows.${missingNote}`
-    : `${dates}. Showing ${rows.length} of ${windowOrders.length} contributing rows.${missingNote}`;
-  const head = '<tr>' + sth('Order Date', 'numa') + sth('Product', 'str', true) + sth('Contribution Type', 'str', true)
+  let detail = empty
+    ? `The tracker has no rolling total for this selection. Showing ${rows.length} of ${windowOrders.length} adjustment rows.${missingNote}`
+    : `Showing ${rows.length} of ${windowOrders.length} contributing rows.${missingNote}`;
+  if (filter === 'forecast') {
+    if (!rows.length) detail = 'Add items in Unshipped & Forecast Items to see them here.';
+    else {
+      const counted = groups.forecast.length;
+      const projected = projectedOrders.length;
+      detail = `${counted} forecast ${counted === 1 ? 'row' : 'rows'} in the rolling total. ${projected} future ${projected === 1 ? 'row' : 'rows'} in the projection.`;
+    }
+  }
+  if (filter === 'adjustment') {
+    const scope = useTrackerWindow ? 'Tracker Window' : 'All Filtered Orders';
+    const count = rows.length === 1 ? 'cancellation' : 'cancellations';
+    const amount = money(sum(rows.map(order => order.etv)));
+    detail = `${scope}: ${rows.length} ${count} totaling ${amount}. ${groups.adjustment.length} in the rolling total.${missingNote}`;
+  }
+  $('#reconcileDetail').textContent = detail;
+  const head = '<tr>' + sth('Tracker Date', 'numa') + sth('Product', 'str', true) + sth('Contribution Type', 'str', true)
     + sth('ASIN', 'str') + sth('Order #', 'str') + sth('Source', 'str', true) + sth('Est. Tax Value') + '</tr>';
-  const body = [...rows].sort((a, b) => b.od - a.od || b.etv - a.etv).map(order => {
+  const body = [...rows].sort((a, b) => limitDate(b) - limitDate(a) || b.etv - a.etv).map(order => {
     const source = order.fc ? 'Manual Forecast' : order.src || 'Imported Report';
     const orderNumber = order.fc ? 'N/A' : esc(order.num);
     const value = order.hasValue ? money(order.etv) : 'Missing';
-    return `<tr><td data-v="${order.od}">${fmtDate(order.od)}</td><td class="name">${pn(order.name)}</td>
-      <td class="name">${esc(reconciliationLabels[reconciliationType(order)])}</td><td>${esc(order.asin || 'N/A')}</td>
+    const date = limitDate(order);
+    let contribution = reconciliationLabels[reconciliationType(order)];
+    if (order.cx && !inLimitWindow(date, windowStart)) contribution = 'Outside Tracker Window';
+    if (order.fc && !countedForecasts.has(order.num)) {
+      if (projectedForecasts.has(order.num)) contribution = 'Projected Forecast';
+      else contribution = 'Outside Tracker Window';
+    }
+    return `<tr><td data-v="${date}">${fmtDate(date)}</td><td class="name">${pn(order.name)}</td>
+      <td class="name">${esc(contribution)}</td><td>${esc(order.asin || 'N/A')}</td>
       <td>${orderNumber}</td><td class="name">${esc(source)}</td><td data-v="${order.etv}">${value}</td></tr>`;
   }).join('');
   $('#reconcileTable').innerHTML = head + (body || '<tr><td colspan="7" class="reconcile-empty">No rows match this filter.</td></tr>');
@@ -1451,7 +1504,7 @@ $('#reconcileFilter').onchange = renderReconciliation;
 function renderLimit(){
   const L=limState,w=L.w;
   const set=(tiles,note)=>{
-    const breakdown = L.windowOrders.length ? '<button type="button" class="limit-breakdown-link" aria-haspopup="dialog" aria-controls="reconcileDetails">See Breakdown</button>' : '';
+    const breakdown = L.windowOrders.length || L.cancelledOrders.length || fcItems.length ? '<button type="button" class="limit-breakdown-link" aria-haspopup="dialog" aria-controls="reconcileDetails">See Breakdown</button>' : '';
     $('#limTiles').innerHTML=tiles.map((k,i)=>`<div class="pcard"><div class="l">${k[0]}${info(k[0])}</div><div class="v" style="font-size:24px">${k[1]}</div><div class="m">${k[2]}</div>${i === 0 ? breakdown : ''}</div>`).join('');
     $('#limNote').innerHTML=note;
   };
@@ -1509,10 +1562,12 @@ function limitChart(){
   if(!L||L.empty||!L.pts.length){host.innerHTML='';return;}
   const W=Math.max(host.clientWidth||600,640),H=324,r=24,t=32,b=36,P=29;
   const pts=L.pts,N=pts.length,nh=L.nHist;
+  const lowest=Math.min(...pts.map(p=>p.v));
+  const ymin=lowest<0?-niceMax(-lowest):0;
   const ymax=niceMax(Math.max(...pts.map(p=>p.v),L.has?L.lim*1.1:0,1));
-  const l=Math.max(58,16+7*money0(ymax).length),iw=W-l-r-P,ih=H-t-b;
+  const l=Math.max(58,16+7*Math.max(money0(ymin).length,money0(ymax).length)),iw=W-l-r-P,ih=H-t-b;
   const baseline=t+ih;
-  const X=i=>l+P+(N>1?iw*i/(N-1):iw/2),Y=v=>t+ih-ih*v/ymax;
+  const X=i=>l+P+(N>1?iw*i/(N-1):iw/2),Y=v=>baseline-ih*(v-ymin)/(ymax-ymin);
   const multi=new Date(pts[0].t).getUTCFullYear()!==new Date(pts[N-1].t).getUTCFullYear();
   const dl=ms=>{const d=new Date(ms);return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}${multi?" '"+String(d.getUTCFullYear()).slice(2):''}`;};
   let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rolling taxable value compared with your limit">`;
@@ -1520,7 +1575,7 @@ function limitChart(){
   if(N>nh)s+=rollingChartBackdrop('limit',actualPath,X(0),X(nh-1),W-r,t,baseline);
   const limY=L.has?Y(L.lim):0;
   s+=`<defs><clipPath id="limclip"><rect x="${l+P}" y="0" width="${iw}" height="${Math.max(0,limY)}"/></clipPath></defs>`;
-  const grid=chartGrid(l,W-r,t,baseline,i=>money0(ymax*i/4));
+  const grid=chartGrid(l,W-r,t,baseline,i=>money0(ymin+(ymax-ymin)*i/4));
   s+=grid.lines;
   const every=Math.ceil(N/Math.max(2,Math.floor(iw/84)));
   pts.forEach((p,i)=>{if(i%every===0)s+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle">${dl(p.t)}</text>`;});
@@ -1759,7 +1814,11 @@ $('#fcTable').addEventListener('keydown',e=>{
   else if(e.key==='Escape'){fcOpenRow(null);}
 });
 ['#fcName','#fcAsin','#fcOd','#fcSd','#fcVal'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fcSubmit();}}));
-$('#fcOn').onchange=()=>{fcSave();render();};
+$('#fcOn').onchange=()=>{
+  syncReconcileForecastFilter();
+  fcSave();
+  render();
+};
 $('#fcTable').addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]');
   if(!b)return;
@@ -1798,7 +1857,7 @@ document.addEventListener('click',e=>{
     fcRowSave(null,true);
   }
 },true);
-fcLoad();fcResetForm();renderForecast();
+fcLoad();syncReconcileForecastFilter();fcResetForm();renderForecast();
 $('#limVal').oninput=()=>{try{localStorage.setItem('vine-limit',$('#limVal').value);}catch(e){}render();};
 $('#limWin').oninput=()=>{try{localStorage.setItem('vine-limwin',$('#limWin').value);}catch(e){}render();};
 $('#limWarn').oninput=()=>{try{localStorage.setItem('vine-limwarn',$('#limWarn').value);}catch(e){}render();};
@@ -2927,30 +2986,54 @@ function render(){
   $('#hl').innerHTML=hl.map(h=>`<li>${h}</li>`).join('');
   $('#topTable').innerHTML='<tr>'+sth('Product','str',true)+sth('ASIN','str')+sth('Order Date','numa')+sth('Value')+'</tr>'
     +sortedV.slice(0,10).map(o=>`<tr><td class="name">${pn(o.name)}</td><td>${esc(o.asin)||'N/A'}</td><td data-v="${o.od}">${fmtDate(o.od)}</td><td data-v="${o.etv}">${money(o.etv)}</td></tr>`).join('');
+  renderCancelledOrders(vis);
+  renderAll();
+}
+function renderCancelledOrders(visible){
+  const useTrackerWindow=$('#cxScope').value==='tracker';
+  const windowStart=limState.windowStart;
+  const vis=useTrackerWindow?visible.filter(order=>inLimitWindow(order.od,windowStart)):visible;
+  const cancelled=cancelledOrdersForScope(useTrackerWindow);
+  const cancelledPlaced=vis.filter(order=>order.cx&&(!useTrackerWindow||limitDate(order)<=refMs)).length;
   const cxDays=cancelled.map(o=>o.cd!=null?Math.round((o.cd-o.od)/DAY):null),cxKnown=cxDays.filter(x=>x!=null);
   const cxVal=sum(cancelled.map(o=>o.etv));
   const cxCat=new Map();cancelled.forEach(o=>cxCat.set(o.cat,(cxCat.get(o.cat)||0)+1));
   const cxTop=[...cxCat.entries()].sort((a,b)=>b[1]-a[1])[0];
   $('#cxTiles').innerHTML=[
-    ['Cancelled Orders',cancelled.length,`out of ${vis.length} orders placed`],
-    ['Cancellation Rate',pct(cancelled.length/(vis.length||1)),`${cancelled.length} of ${vis.length}`],
+    ['Cancelled Orders',cancelled.length,useTrackerWindow?'by cancellation date':`out of ${vis.length} orders placed`],
+    ['Cancellation Rate',pct(cancelledPlaced/(vis.length||1)),`${cancelledPlaced} of ${vis.length} orders placed`],
     ['Value Cancelled',money(cxVal),'estimated tax value'],
     ['Avg Days to Cancel',cxKnown.length?avg(cxKnown).toFixed(1):'N/A',cancelled.length?'from order date to cancel date':'no cancellations'],
     ['Most Affected Category',cxTop?esc(cxTop[0]):'N/A',cxTop?`${cxTop[1]} cancelled`:'no cancellations'],
   ].map(k=>`<div class="pcard"><div class="l">${k[0]}${info(k[0])}</div><div class="v" style="font-size:24px">${k[1]}</div><div class="m">${k[2]}</div></div>`).join('');
   balanceTileGrid($('#cxTiles'), 190, 5);
-  $('#cxNote').textContent=cancelled.length
-    ?'Cancelled orders are not counted in order totals elsewhere on this page, and their negative values are subtracted from dollar totals so they match your report.'
-    :'No cancelled orders were found in this report. If an order is cancelled in a future report, it will be listed here.';
+  const dates=`${fmtDate(windowStart)} to ${fmtDate(refMs)}`;
+  const scope=useTrackerWindow
+    ?`Tracker window ${dates}. The count and value use cancellation dates when available. The cancellation rate uses orders placed in the window.`
+    :`Showing all orders that match your dashboard filters. Select Tracker Window to compare with the ETV Breakdown for ${dates}.`;
+  $('#cxNote').textContent=cancelled.length?scope:`${scope} No cancelled orders in this view.`;
   $('#cxBody').hidden=!cancelled.length;
   const cxm=new Map();
-  vis.forEach(o=>{const k=monthKey(o.od);if(!cxm.has(k))cxm.set(k,{all:0,c:0,v:0});const m=cxm.get(k);m.all++;if(o.cx){m.c++;m.v+=o.etv;}});
-  $('#cxMonth').innerHTML='<tr>'+sth('Order Month','numa')+sth('Cancelled')+sth('Orders Placed')+sth('Cancellation Rate')+sth('Value Cancelled')+'</tr>'
-    +[...cxm.entries()].filter(([k,m])=>m.c>0).sort((a,b)=>a[0]-b[0]).map(([k,m])=>`<tr><td data-v="${k}">${monthLabel(k)}</td><td>${m.c}</td><td>${m.all}</td><td data-v="${m.c/m.all}">${pct(m.c/m.all)}</td><td data-v="${m.v}">${money(m.v)}</td></tr>`).join('');
+  vis.forEach(o=>{const k=monthKey(o.od);if(!cxm.has(k))cxm.set(k,{all:0,c:0,v:0});cxm.get(k).all++;});
+  cancelled.forEach(o=>{
+    const k=monthKey(useTrackerWindow?limitDate(o):o.od);
+    if(!cxm.has(k))cxm.set(k,{all:0,c:0,v:0});
+    const m=cxm.get(k);m.c++;m.v+=o.etv;
+  });
+  $('#cxMonth').innerHTML='<tr>'+sth(useTrackerWindow?'Cancellation Month':'Order Month','numa')+sth('Cancelled')
+    +(useTrackerWindow?'':sth('Orders Placed')+sth('Cancellation Rate'))+sth('Value Cancelled')+'</tr>'
+    +[...cxm.entries()].filter(([k,m])=>m.c>0).sort((a,b)=>a[0]-b[0]).map(([k,m])=>{
+      const rate=useTrackerWindow?'':`<td>${m.all}</td><td data-v="${m.c/m.all}">${pct(m.c/m.all)}</td>`;
+      return `<tr><td data-v="${k}">${monthLabel(k)}</td><td>${m.c}</td>${rate}<td data-v="${m.v}">${money(m.v)}</td></tr>`;
+    }).join('');
   $('#cxTable').innerHTML='<tr>'+sth('Order Date','numa')+sth('Cancelled Date','numa')+sth('Days to Cancel')+sth('Product','str',true)+sth('Category','str',true)+sth('ASIN','str')+sth('Order #','str')+sth('Est. Tax Value')+'</tr>'
     +cancelled.map((o,i)=>({o,i})).sort((a,b)=>(b.o.cd??0)-(a.o.cd??0)).map(({o,i})=>`<tr><td data-v="${o.od}">${fmtDate(o.od)}</td><td data-v="${o.cd??0}">${o.cd!=null?fmtDate(o.cd):(esc(o.cdRaw)||'N/A')}</td><td data-v="${cxDays[i]??-9999}">${cxDays[i]??'N/A'}</td><td class="name" style="min-width:280px">${pn(o.name)}</td><td class="name" style="min-width:120px">${esc(o.cat)}</td><td>${esc(o.asin)}</td><td>${esc(o.num)}</td><td data-v="${o.etv}">${money(o.etv)}</td></tr>`).join('');
-  renderAll();
 }
+$('#cxScope').onchange=()=>{
+  if(!limState)return;
+  renderCancelledOrders(orders.filter(passes));
+  if($('#reconcileDetails').open)renderReconciliation();
+};
 function renderAll(){
   const q=$('#q').value.trim().toLowerCase(),mo=$('#fMonth').value,stt=$('#fStatus').value;
   const status=o=>o.cx?'cancelled':(o.sd!=null?'shipped':'pending');
