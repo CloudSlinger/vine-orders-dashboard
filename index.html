@@ -308,9 +308,13 @@ td .pn.open{display:inline-block;max-width:320px}
 .filters{margin-bottom:20px}
 th.s{cursor:pointer;user-select:none}
 th.s:hover{color:var(--text)}
-th.s::after{content:" \2195";opacity:.35}
-th.s.asc::after{content:" \25B2";opacity:1}
-th.s.desc::after{content:" \25BC";opacity:1}
+th.s::after,#fcTable [data-fc-sort]::after{content:" \2195";opacity:.35}
+th.s.asc::after,#fcTable [aria-sort="ascending"] button::after{content:" \25B2";opacity:1}
+th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC";opacity:1}
+#fcTable th.fc-sort{padding:0}
+#fcTable [data-fc-sort]{display:block;width:100%;padding:9px 12px;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;text-align:inherit;white-space:nowrap}
+#fcTable [data-fc-sort]:hover{color:var(--text)}
+#fcTable [data-fc-sort]:focus-visible{outline:2px solid var(--s1);outline-offset:-3px;box-shadow:none}
 .pcards.auto{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 .chips{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:200px}
 .chip{display:inline-flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--line);border-radius:var(--r);padding:4px 4px 4px 10px;font-size:13px;max-width:100%;min-width:0}
@@ -1654,11 +1658,29 @@ function fcMatches(){
   });
   return m;
 }
+const fcColumns=[
+  ['name','Product Name'],
+  ['asin','ASIN'],
+  ['od','Order Date'],
+  ['sd','Ship Date (Estimate)'],
+  ['val','Value']
+];
+let fcSortKey='od',fcSortDirection=1;
+function compareForecastItems(a,b){
+  const x=a[fcSortKey],y=b[fcSortKey];
+  if(x==null&&y!=null)return 1;
+  if(y==null&&x!=null)return -1;
+  const difference=typeof x==='string'?x.localeCompare(y,undefined,{sensitivity:'base'}):x-y;
+  return difference*fcSortDirection||a.od-b.od||a.name.localeCompare(b.name);
+}
 function renderForecast(){
   const fm=fcMatches(),fd=$('#fcDup');
   fd.innerHTML=fm.size?`<b>${fm.size===1?'1 forecast item already appears':fm.size+' forecast items already appear'} in your report</b> and may be counted twice. Hover the In Report badge to see the matching order. <button id="fcDupRm">Remove ${fm.size===1?'Match':'Matches'}</button>`:'';
-  const list=[...fcItems].sort((a,b)=>a.od-b.od||a.name.localeCompare(b.name));
-  const head='<tr><th style="text-align:left">Product Name</th><th>ASIN</th><th>Order Date</th><th>Ship Date (Estimate)</th><th>Value</th><th></th></tr>';
+  const list=[...fcItems].sort(compareForecastItems);
+  const head='<tr>'+fcColumns.map(([key,label])=>{
+    const sort=key===fcSortKey?` aria-sort="${fcSortDirection===1?'ascending':'descending'}"`:'';
+    return `<th class="fc-sort" scope="col"${sort}><button type="button" data-fc-sort="${key}">${label}</button></th>`;
+  }).join('')+'<th scope="col" aria-label="Actions"></th></tr>';
   if(!list.length){$('#fcTable').innerHTML=head+'<tr><td colspan="6" style="text-align:center;color:var(--muted)">No unshipped or forecast items yet. Add one above.</td></tr>';return;}
   $('#fcTable').innerHTML=head+list.map(i=>i.id===fcEditId
     ?`<tr class="editing"><td class="name"><input data-f="name" type="text" maxlength="300" value="${esc(i.name)}" aria-label="Product name"></td><td><input data-f="asin" type="text" value="${esc(i.asin||'')}" aria-label="ASIN"></td><td><input data-f="od" type="date" value="${isoDate(i.od)}" aria-label="Order date"></td><td><input data-f="sd" type="date" value="${i.sd!=null?isoDate(i.sd):''}" aria-label="Ship date estimate"></td><td><input data-f="val" type="number" min="0" step="0.01" value="${i.val}" aria-label="Value"></td><td><div class="fcact"><button data-act="save" data-id="${esc(i.id)}">Save</button><button data-act="cancel" data-id="${esc(i.id)}">Cancel</button></div></td></tr>`
@@ -1820,6 +1842,16 @@ $('#fcOn').onchange=()=>{
   render();
 };
 $('#fcTable').addEventListener('click',e=>{
+  const header=e.target.closest('button[data-fc-sort]');
+  if(header){
+    if(fcEditId!==null)return;
+    const key=header.dataset.fcSort;
+    fcSortDirection=key===fcSortKey?-fcSortDirection:key==='val'?-1:1;
+    fcSortKey=key;
+    renderForecast();
+    setTimeout(()=>$('#fcTable [data-fc-sort="'+key+'"]')?.focus(),0);
+    return;
+  }
   const b=e.target.closest('button[data-act]');
   if(!b)return;
   const id=b.dataset.id;if(!fcItems.some(i=>i.id===id))return;
