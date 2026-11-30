@@ -1532,6 +1532,13 @@ $('#limTiles').addEventListener('click', event => {
   renderReconciliation();
 });
 $('#reconcileFilter').onchange = renderReconciliation;
+function warningRecoveryMessage(tracker, threshold) {
+  if (!tracker.has || tracker.cur < threshold) return '';
+  const back = tracker.pts.find(point => point.proj && point.v < threshold);
+  if (!back) return ` The projection stays at or above the ${tracker.warnPct}% warning level through the forecast window.`;
+  const assumption = tracker.fc ? 'counting your forecast items' : 'if no new orders are placed';
+  return ` Expected to fall below the ${tracker.warnPct}% warning level on ${fmtDate(back.t)}, ${assumption}.`;
+}
 function renderLimit(){
   const L=limState,w=L.w;
   const set=(tiles,note)=>{
@@ -1548,7 +1555,8 @@ function renderLimit(){
   tiles.push(['Orders Counted',String(L.nUsed),`on or before ${asOf}`]);
   tiles.push(['Limit',L.has?money(L.lim):'Not Set',L.has?'your taxable value limit':'enter a limit above']);
   tiles.push(L.has?(L.cur>L.lim?['Over By',money(L.cur-L.lim),'above the limit']:['Headroom',money(L.lim-L.cur),'left before the limit']):['Headroom','N/A','set a limit']);
-  const lwarn=L.has?L.lim*L.warnPct/100:0,lnear=L.has&&!ongoing&&L.cur>=lwarn;
+  const lwarn=L.has?L.lim*L.warnPct/100:0;
+  const lnear=L.has&&!ongoing&&L.cur>=lwarn;
   tiles.push(['Warning Level',L.has?money(lwarn):'N/A',L.has?(lnear?`past your ${L.warnPct}% warning`:`${L.warnPct}% of the limit`):'set a limit']);
   tiles.push(['First Exceeded',L.periods.length?fmtDate(L.pts[L.periods[0].s].t):(L.has?'Never':'N/A'),L.has?(L.periods.length?`${L.periods.length} time${L.periods.length===1?'':'s'} over the limit`:'in the loaded data'):'set a limit']);
   tiles.push(['Expected Back Under',ongoing?(ongoing.back!=null?fmtDate(L.pts[ongoing.back].t):'N/A'):(L.has?'Not Over':'N/A'),
@@ -1565,10 +1573,10 @@ function renderLimit(){
     note=`<b>Over the limit.</b> As of ${asOf}, your last ${w} days total ${money(L.cur)}, which is ${money(L.cur-L.lim)} over your ${money(L.lim)} limit. You first went over on <b>${first}</b>. `
       +(back?`Expected to fall back to or below the limit on <b>${back}</b>${L.fc?', counting your forecast items':', if no new orders are placed'}.`:`The total does not fall back under the limit within ${w} days.`);
   }else{
-    note=`<b>${lnear?'Approaching the limit.':'Under the limit.'}</b> As of ${asOf}, your last ${w} days total ${money(L.cur)}, leaving ${money(L.lim-L.cur)} of room under your ${money(L.lim)} limit`+(lnear?`, past your ${L.warnPct}% warning level of ${money(lwarn)}. `:'. ')
+    note=`<b>${lnear?'Approaching the limit.':'Under the limit.'}</b> As of ${asOf}, your last ${w} days total ${money(L.cur)}, leaving ${money(L.lim-L.cur)} of room under your ${money(L.lim)} limit`+(lnear?`, at or above your ${L.warnPct}% warning level of ${money(lwarn)}. `:'. ')
       +(L.periods.length?`You were over the limit ${L.periods.length} time${L.periods.length===1?'':'s'} before; the most recent period started ${fmtDate(L.pts[L.periods[L.periods.length-1].s].t)}.`:'You have not gone over the limit in the loaded data.');
   }
-  set(tiles,note);
+  set(tiles,note+warningRecoveryMessage(L,lwarn));
   $('#limNote').className='callout'+(ongoing?' over':lnear?' near':(L.has?' ok':''));
   $('#limTable').innerHTML=L.has?(L.periods.length
     ?'<tr>'+sth('Exceeded On','numa')+sth('Peak Total')+sth('Peak Date','numa')+sth('Back Under On','numa')+sth('Days Over')+sth('Status','str')+'</tr>'
@@ -2325,7 +2333,7 @@ function renderVolume(){
       +`You will get a warning at ${Math.ceil(warnCount)} orders (${V.warnPct}%). `
       +(V.periods.length?`You were over the limit ${V.periods.length} time${V.periods.length===1?'':'s'} before; the most recent period started ${fmtDate(pts[V.periods[V.periods.length-1].s].t)}.`:'You have not gone over the limit in the loaded data.');
   }
-  set(tiles,note);
+  set(tiles,note+warningRecoveryMessage(V,warnCount));
   $('#ovNote').className='callout'+(over?' over':near?' near':(V.has?' ok':''));
   $('#ovTable').innerHTML=V.has?(V.periods.length
     ?'<tr>'+sth('Exceeded On','numa')+sth('Peak Count')+sth('Peak Date','numa')+sth('Back Under On','numa')+sth('Days Over')+sth('Status','str')+'</tr>'
