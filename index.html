@@ -210,16 +210,17 @@ td.trunc{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowr
 }
 :root[data-theme="dark"] .i-sun{display:block}
 :root[data-theme="dark"] .i-moon{display:none}
-.callout,.fcmsg:not(:empty),#emptyMsg.err{--ac:#3b82c4;--ic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><circle cx='10' cy='10' r='10' fill='%233b82c4'/><rect x='9' y='9' width='2' height='6' rx='1' fill='%23fff'/><circle cx='10' cy='5.8' r='1.3' fill='%23fff'/></svg>");position:relative;background:var(--surface);color:var(--text);border:1px solid var(--ac);border-left:8px solid var(--ac);border-radius:8px;padding:12px 16px 12px 46px;font-size:14px;font-weight:400;line-height:1.45;margin:0 0 16px;text-align:left}
-.callout::before,.fcmsg:not(:empty)::before,#emptyMsg.err::before{content:"";position:absolute;left:14px;top:13px;width:20px;height:20px;background:var(--ic) center/contain no-repeat}
+.callout,.error-message:not(:empty),#emptyMsg.err{--ac:#3b82c4;--ic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><circle cx='10' cy='10' r='10' fill='%233b82c4'/><rect x='9' y='9' width='2' height='6' rx='1' fill='%23fff'/><circle cx='10' cy='5.8' r='1.3' fill='%23fff'/></svg>");position:relative;background:var(--surface);color:var(--text);border:1px solid var(--ac);border-left:8px solid var(--ac);border-radius:8px;padding:12px 16px 12px 46px;font-size:14px;font-weight:400;line-height:1.45;margin:0 0 16px;text-align:left}
+.callout::before,.error-message:not(:empty)::before,#emptyMsg.err::before{content:"";position:absolute;left:14px;top:13px;width:20px;height:20px;background:var(--ic) center/contain no-repeat}
 .callout.near{--ac:#ffa41c;--ic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M10 1.2l9.2 16.6H.8z' fill='%23ffa41c' stroke='%23ffa41c' stroke-width='1' stroke-linejoin='round'/><rect x='9' y='7' width='2' height='5.6' fill='%230f1111'/><circle cx='10' cy='14.8' r='1.1' fill='%230f1111'/></svg>")}
-.callout.over,.fcmsg:not(:empty),#emptyMsg.err{--ac:#cc0c39;--ic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><circle cx='10' cy='10' r='10' fill='%23cc0c39'/><rect x='9' y='4.5' width='2' height='7' rx='1' fill='%23fff'/><circle cx='10' cy='14.6' r='1.3' fill='%23fff'/></svg>")}
+.callout.over,.error-message:not(:empty),#emptyMsg.err{--ac:#cc0c39;--ic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><circle cx='10' cy='10' r='10' fill='%23cc0c39'/><rect x='9' y='4.5' width='2' height='7' rx='1' fill='%23fff'/><circle cx='10' cy='14.6' r='1.3' fill='%23fff'/></svg>")}
 .callout.ok{--ac:#1d9a1d;--ic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><circle cx='10' cy='10' r='10' fill='%231d9a1d'/><path d='M5.5 10.3l3 3 6-6.3' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>")}
-.fcmsg:empty{display:none}
+.error-message:empty{display:none}
 #fcDup:empty{display:none}
 #fcDup{margin:12px 0}
 #fcDup button{margin-left:10px;vertical-align:baseline}
-.fcmsg:not(:empty){margin:12px 0 0}
+.error-message:not(:empty){margin:12px 0 0}
+#fcRowMsg:not(:empty),.slider-errors .error-message:not(:empty){margin:0 0 12px}
 #emptyMsg.err{margin:12px 0 0}
 .callout b{color:var(--text)}
 .card h3{font-size:14px;color:var(--text2);margin:24px 0 4px;font-weight:650}
@@ -293,7 +294,6 @@ td .pn.open{display:inline-block;max-width:320px}
 #fcTable input{width:100%;box-sizing:border-box;height:30px;padding:3px 10px;font-size:13px;text-align:left}
 #fcTable td.name input{min-width:240px}
 #fcTable input.bad{border-color:#b3261e;box-shadow:0 0 0 1px #b3261e}
-#fcTable .fcerrtxt{color:#b3261e;font-size:12px;margin-top:2px;white-space:normal;text-align:left}
 #fcTable tr.editing .fcact{padding-top:2px}
 #fcTable input[type=date]{min-width:140px}
 #fcTable input[data-f=asin]{min-width:110px}
@@ -306,6 +306,7 @@ td .pn.open{display:inline-block;max-width:320px}
 .frow label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--text2);font-weight:650}
 .frow input,.frow select{text-transform:none;letter-spacing:0;font-weight:400;font-size:14px}
 .frow #fMin,.frow #fMax{width:136px}
+.frow input[aria-invalid="true"]{border-color:var(--bad)}
 .frow input,.frow select,.frow .ms>button{height:38px;box-sizing:border-box}
 .frow .fld{display:flex;flex-direction:column;gap:4px}
 .frow .fl{font-size:13px;color:var(--text2);font-weight:650}
@@ -360,6 +361,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 .slider-control .slider-number{grid-column:2;grid-row:2;width:100%;min-width:0;padding:4px 6px;text-align:right;appearance:textfield}
 .slider-control .slider-number::-webkit-inner-spin-button, .slider-control .slider-number::-webkit-outer-spin-button{appearance:none;margin:0}
 .slider-control .slider-number::placeholder{font-size:12px}
+.slider-control .slider-number[aria-invalid="true"]{border-color:var(--bad)}
 .slider-control input[type=range]{--slider-progress:0%;grid-column:1;grid-row:2;display:block;appearance:none;width:100%;height:28px;margin:0;border:0;padding:0;background:transparent;cursor:pointer}
 .slider-control input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(to right, var(--s1) var(--slider-progress), var(--line) var(--slider-progress))}
 .slider-control input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--line)}
@@ -381,7 +383,6 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 #wipeDlg button,#btnBackup,#btnRestore{box-sizing:border-box;min-height:var(--btn-h);display:inline-flex;align-items:center;justify-content:center}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:9999;max-width:min(560px,calc(100% - 24px));display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:var(--rc);background:var(--surface);color:var(--text);border:1px solid color-mix(in srgb,var(--grn) 55%,var(--surface));border-left:5px solid var(--grn);box-shadow:0 10px 30px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#toast.err{border-color:color-mix(in srgb,var(--bad) 55%,var(--surface));border-left-color:var(--bad)}
 #toast button{margin:-4px -8px -4px 0;border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--muted);min-height:0;padding:2px 8px}
 #wipeGo{background:#c62828;border-color:#c62828;color:#fff}
 #wipeGo:hover{background:#a71f1f;border-color:#a71f1f}
@@ -477,11 +478,12 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
       <div class="fld"><span class="fl">Year</span><div class="ms" id="fYear"></div></div>
       <div class="fld"><span class="fl">Month</span><div class="ms" id="fMon"></div></div>
       <label>Category<select id="fCat"></select></label>
-      <label>Min Value<input id="fMin" type="number" min="0" step="1" placeholder="No minimum"></label>
-      <label>Max Value<input id="fMax" type="number" min="0" step="1" placeholder="No maximum"></label>
+      <label>Min Value<input id="fMin" type="number" step="0.01" placeholder="No minimum" aria-describedby="fValueMsg"></label>
+      <label>Max Value<input id="fMax" type="number" step="0.01" placeholder="No maximum" aria-describedby="fValueMsg"></label>
       <button id="fReset">Reset Filters</button>
       <span class="badge" id="fInfo"></span>
     </div>
+    <div class="error-message" id="fValueMsg" role="alert"></div>
   </div>
 
   <div class="card">
@@ -498,7 +500,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
       <label>Keyword<input id="srKw" type="text" placeholder="Enter a keyword or paste an Amazon search link" autocomplete="off"></label>
       <button id="srAdd" type="button">Save Search</button>
     </div>
-    <div class="fcmsg" id="srMsg" role="alert"></div>
+    <div class="error-message" id="srMsg" role="alert"></div>
     <ul class="srlist" id="srList"></ul>
     <template id="srShortcut">
       <li draggable="true">
@@ -517,17 +519,18 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
   <div class="card" id="fcCard">
     <h2>Unshipped &amp; Forecast Items<span class="info" role="button" tabindex="0" data-i="forecast" aria-label="More information"></span></h2>
     <p class="note">Vine reports only list items after they ship, so anything you have ordered that is still on its way, or plan to order, is missing from your numbers. Add those items here so the Taxable Value Limit Tracker, the Order Quantity Limit Tracker and the Quarterly Estimated Tax Payments include them. Paste the Amazon product link into ASIN and it is filled in for you; the product name is optional. Once an item ships and shows up in your report, delete it here. The In Report badge tells you when that has happened.</p>
-    <div class="frow">
+    <div class="frow" id="fcForm">
       <label>ASIN<input id="fcAsin" type="text" placeholder="Paste Amazon link or ASIN" autocomplete="off" required></label>
       <label>Product Name (Optional)<input id="fcName" type="text" placeholder="Product name" maxlength="300"></label>
       <label>Order Date<input id="fcOd" type="date"></label>
       <label>Ship Date (Estimate)<input id="fcSd" type="date"></label>
-      <label>Value ($)<input id="fcVal" type="number" min="0" step="0.01" placeholder="0.00"></label>
+      <label>Value ($)<input id="fcVal" type="number" min="0" step="0.01" placeholder="0.00" aria-describedby="fcMsg"></label>
       <button id="fcAdd">Add Item</button>
     </div>
-    <div class="fcmsg" id="fcMsg" role="alert"></div>
+    <div class="error-message" id="fcMsg" role="alert"></div>
     <label class="fcchk"><input type="checkbox" id="fcOn" checked>Include unshipped and forecast items in the trackers and tax</label>
     <div class="callout near" id="fcDup" role="status"></div>
+    <div class="error-message" id="fcRowMsg" role="alert"></div>
     <div class="tall" role="region" aria-label="Unshipped and forecast items table" tabindex="0"><table id="fcTable"></table></div>
   </div>
 
@@ -538,7 +541,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
       <div class="slider-control">
         <div class="slider-heading"><label for="limVal">Taxable Value Limit ($)</label></div>
         <input type="range" data-slider-for="limVal" data-slider-format="money" data-slider-clear="limClear" min="0" max="20000" step="100" value="0" aria-label="Taxable value limit slider">
-        <input id="limVal" class="slider-number" type="number" min="0" step="100" placeholder="No limit">
+        <input id="limVal" class="slider-number" type="number" min="0" step="0.01" placeholder="No limit">
       </div>
       <div class="slider-control">
         <div class="slider-heading"><label for="limWin">Window (Days)</label><span class="info" role="button" tabindex="0" data-i="window" aria-label="More information"></span></div>
@@ -548,10 +551,11 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
       <div class="slider-control">
         <div class="slider-heading"><label for="limWarn">Warn At (% of Limit)</label><span class="info" role="button" tabindex="0" data-i="limwarn" aria-label="More information"></span></div>
         <input type="range" data-slider-for="limWarn" data-slider-format="percent" min="1" max="100" step="1" value="80" aria-label="Taxable value warning slider">
-        <input id="limWarn" class="slider-number" type="number" min="1" max="100" step="1" value="80">
+        <input id="limWarn" class="slider-number" type="number" min="1" max="100" step="any" value="80">
       </div>
       <button type="button" class="tracker-clear" id="limClear">Clear Limit</button>
     </div>
+    <div class="slider-errors"></div>
     <div class="callout" id="limNote"></div>
     <div class="pcards auto" id="limTiles"></div>
     <dialog id="reconcileDetails" aria-labelledby="reconcileHeading">
@@ -586,7 +590,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
       <div class="slider-control">
         <div class="slider-heading"><label for="ovThr">Maximum Orders</label></div>
         <input type="range" data-slider-for="ovThr" data-slider-format="count" data-slider-clear="ovClear" min="0" max="500" step="1" value="0" aria-label="Maximum orders slider">
-        <input id="ovThr" class="slider-number" type="number" min="1" step="1" placeholder="No limit">
+        <input id="ovThr" class="slider-number" type="number" min="0" step="1" placeholder="No limit">
       </div>
       <div class="slider-control">
         <div class="slider-heading"><label for="ovWin">Window (Days)</label><span class="info" role="button" tabindex="0" data-i="window" aria-label="More information"></span></div>
@@ -596,10 +600,11 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
       <div class="slider-control">
         <div class="slider-heading"><label for="ovWarn">Warn At (% of Limit)</label><span class="info" role="button" tabindex="0" data-i="warn" aria-label="More information"></span></div>
         <input type="range" data-slider-for="ovWarn" data-slider-format="percent" min="1" max="100" step="1" value="80" aria-label="Order quantity warning slider">
-        <input id="ovWarn" class="slider-number" type="number" min="1" max="100" step="1" value="80">
+        <input id="ovWarn" class="slider-number" type="number" min="1" max="100" step="any" value="80">
       </div>
       <button type="button" class="tracker-clear" id="ovClear">Clear Limit</button>
     </div>
+    <div class="slider-errors"></div>
     <div class="callout" id="ovNote"></div>
     <div class="pcards auto" id="ovTiles"></div>
     <div class="legend" id="ovLegend"></div>
@@ -615,13 +620,14 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
       <div class="slider-control">
         <div class="slider-heading"><label for="taxPct">Taxable Percentage (%)</label><span class="info" role="button" tabindex="0" data-i="taxpct" aria-label="More information"></span></div>
         <input type="range" data-slider-for="taxPct" data-slider-format="percent" min="0" max="100" step="0.5" value="25" aria-label="Taxable percentage slider">
-        <input id="taxPct" class="slider-number" type="number" min="0" max="100" step="0.5" value="25">
+        <input id="taxPct" class="slider-number" type="number" min="0" max="100" step="any" value="25">
       </div>
       <div class="slider-control tax-year-control">
         <label for="taxYear">Tax Year</label>
         <select id="taxYear"></select>
       </div>
     </div>
+    <div class="slider-errors"></div>
     <div class="callout" id="taxNote"></div>
     <div class="pcards auto" id="taxTiles"></div>
     <div class="legend" id="taxLegend"></div>
@@ -747,9 +753,9 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
     <button id="btnBackup" type="button">Download Backup</button>
     <button id="btnRestore" type="button">Restore Backup</button>
     <input id="restoreFile" type="file" accept=".json,application/json" hidden>
-    <span id="restoreMsg" role="status"></span>
     <span>Reset Everything erases everything this dashboard saved in your browser (loaded reports, theme, limits, forecast items, paid tax payments, tile layout) and returns to the file picker.</span>
   </p>
+  <div class="error-message" id="restoreMsg" role="alert"></div>
 </footer>
 <div id="tip"></div>
 
@@ -1007,6 +1013,7 @@ function addDataset(ds){datasets=datasets.filter(d=>d.name!==ds.name);datasets.p
 function resetUI(){
   filt.years=[];filt.months=[];filt.cat='';filt.min=null;filt.max=null;tdState.day='';tdState.n=10;
   ['#fMin','#fMax','#tdDay','#q'].forEach(s=>$(s).value='');$('#tdN').value='10';
+  valueFilterError();
 }
 function rebuild(){
   const combined=new Map();dupCount=0;
@@ -1394,9 +1401,8 @@ const limitDate=order=>order.cx?(order.cd??order.od):order.od;
 const inLimitWindow=(date,start)=>date>=start&&date<=refMs;
 function computeLimit(active,cxs){
   cxs=cxs||[];
-  const lim=parseFloat($('#limVal').value);
-  const w=Math.max(1,Math.min(365,Math.round(parseFloat($('#limWin').value)||30)));
-  const has=!isNaN(lim)&&lim>0,warnPct=Math.max(1,Math.min(100,parseFloat($('#limWarn').value)||80));
+  const lim=trackerValues.limVal,w=trackerValues.limWin;
+  const has=lim>0,warnPct=trackerValues.limWarn;
   const shippedOnly=false;
   const fcs=forecastOrders(),adj=cxs.filter(o=>limitDate(o)<=refMs),upto=active.concat(fcs).filter(o=>o.od<=refMs),used=upto.filter(o=>!shippedOnly||o.sd!=null),nUpto=upto.length,nPending=upto.filter(o=>o.sd==null).length;
   const fut=fcs.filter(o=>o.od>refMs&&(!shippedOnly||o.sd!=null));
@@ -1667,7 +1673,7 @@ function fcResetForm(){
   $('#fcName').value='';$('#fcAsin').value='';$('#fcVal').value='';$('#fcSd').value='';
   delete $('#fcAsin').dataset.asin;delete $('#fcAsin').dataset.auto;
   $('#fcOd').value=isoDate(todayMs());
-  $('#fcMsg').textContent='';
+  fcFormValueError();
 }
 function fcMatches(){
   const m=new Map();
@@ -1714,17 +1720,20 @@ function inReport(asin){
 }
 function fcSubmit(){
   if(fcEditId!==null&&!fcRowSave(null,true))return;
-  const nameIn=$('#fcName').value.trim(),asin=$('#fcAsin').value.trim().toUpperCase(),od=parseDate($('#fcOd').value),sd=parseDate($('#fcSd').value),raw=$('#fcVal').value.trim(),val=parseFloat(raw);
+  const nameIn=$('#fcName').value.trim(),asin=$('#fcAsin').value.trim().toUpperCase(),od=parseDate($('#fcOd').value),sd=parseDate($('#fcSd').value);
+  const value=$('#fcVal');
   const msg=$('#fcMsg');
+  fcFormValueError();
   if(!asin){msg.textContent='Enter an ASIN or paste an Amazon product link.';$('#fcAsin').focus();return;}
   if(!/^[A-Z0-9]{10}$/.test(asin)){msg.textContent='An ASIN is 10 letters and numbers, like B0HC6MZBCC. You can also paste the Amazon product link.';$('#fcAsin').focus();return;}
   if(od==null){msg.textContent='Enter an order date.';$('#fcOd').focus();return;}
-  if(raw===''||isNaN(val)||val<0){msg.textContent='Enter a value of $0 or more.';$('#fcVal').focus();return;}
+  const error=currencyInputError(value,true);
+  if(error){fcFormValueError(error);value.focus();return;}
   if(sd!=null&&sd<od){msg.textContent='The ship date estimate cannot be before the order date.';$('#fcSd').focus();return;}
   const name=nameIn||('Item '+asin);
   if(asin){const d=fcItems.find(i=>(i.asin||'').toUpperCase()===asin);if(d){msg.textContent='This ASIN is already in your unshipped and forecast list ('+d.name.slice(0,60)+(d.name.length>60?'…':'')+'). Vine does not allow ordering the same item twice, so edit or delete the existing item instead.';$('#fcAsin').focus();return;}}
   {const h=inReport(asin);if(h){msg.textContent='This ASIN is already in your report (order '+h.num+', placed '+fmtDate(h.od)+'). Vine does not allow ordering the same item twice, so it cannot be added as a forecast item.';$('#fcAsin').focus();return;}}
-  fcItems.push({id:fcId(),name,asin,od,sd,val});
+  fcItems.push({id:fcId(),name,asin,od,sd,val:value.valueAsNumber});
   const keepSd=$('#fcSd').value;
   fcResetForm();
   $('#fcSd').value=keepSd;
@@ -1766,19 +1775,45 @@ $('#fcAsin').addEventListener('input',()=>{
 });
 $('#fcTable').addEventListener('input',e=>{
   const tr=e.target.closest&&e.target.closest('tr.editing');if(!tr)return;
+  if(e.target.classList.contains('bad'))fcRowErr(tr,null);
   if(!e.target.dataset||e.target.dataset.f!=='asin')return;
   fcLink(tr.querySelector('[data-f=asin]'),tr.querySelector('[data-f=name]'));
 });
-const MONEY_IN='#fMin,#fMax,#fcVal,#limVal,[data-f=val]';
-const cleanMoney=t=>{let c=String(t).trim().replace(/[$,\s]/g,'').replace(/^\((.*)\)$/,'-$1');return /^-?\d*\.?\d*$/.test(c)?c:null;};
+const MONEY_IN='#fMin,#fMax,#fcVal,[data-f=val]';
+const cleanMoney=t=>{const c=t.trim().replace(/[$,\s]/g,'').replace(/^\((.*)\)$/,'-$1');return /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(c)?c:null;};
+function currencyInputError(field,required=false){
+  if(field.validity.badInput||(field.value!==''&&!Number.isFinite(field.valueAsNumber)))return 'Enter a valid dollar amount.';
+  if((required&&field.value==='')||field.validity.rangeUnderflow)return 'Enter a value of $0 or more.';
+  if(field.validity.stepMismatch)return 'Use no more than two decimal places.';
+  return '';
+}
+function fcFormValueError(message=''){
+  const field=$('#fcVal');
+  if(message)field.setAttribute('aria-invalid','true');
+  else field.removeAttribute('aria-invalid');
+  $('#fcMsg').textContent=message;
+}
+$('#fcForm').addEventListener('input',event=>{
+  const field=event.target;
+  fcFormValueError(field.id==='fcVal'?currencyInputError(field):'');
+});
 document.addEventListener('paste',e=>{
   const el=e.target;if(!el||!el.matches||!el.matches(MONEY_IN))return;
   const raw=(e.clipboardData||window.clipboardData).getData('text'),c=cleanMoney(raw);
-  if(c===null||c===String(raw).trim())return;
+  if(c===null){
+    if(!raw.trim())return;
+    e.preventDefault();
+    const message='Enter a valid dollar amount.';
+    if(el.id==='fcVal')fcFormValueError(message);
+    else if(el.id==='fMin'||el.id==='fMax')valueFilterError(el,message);
+    else fcRowErr(el.closest('tr.editing'),el,message);
+    return;
+  }
+  if(c===raw.trim())return;
   e.preventDefault();el.value=c;el.dispatchEvent(new Event('input',{bubbles:true}));
 },true);
 document.addEventListener('keydown',e=>{
-  const el=e.target;if(!el||!el.matches||!el.matches(MONEY_IN)||e.ctrlKey||e.metaKey)return;
+  const el=e.target;if(!el||!el.matches||!el.matches(MONEY_IN+',#limVal')||e.ctrlKey||e.metaKey)return;
   if(e.key==='$'||e.key===',')e.preventDefault();
 },true);
 $('#fcAdd').onclick=fcSubmit;
@@ -1789,12 +1824,17 @@ $('#fcDup').addEventListener('click',e=>{
   fcSave();renderForecast();render();
 });
 function fcRowErr(tr,field,text){
-  tr.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));
-  tr.querySelectorAll('.fcerrtxt').forEach(x=>x.remove());
+  tr.querySelectorAll('.bad').forEach(input=>{
+    input.classList.remove('bad');
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+  });
+  $('#fcRowMsg').textContent=text||'';
   if(!field)return;
   field.classList.add('bad');
-  const d=document.createElement('div');d.className='fcerrtxt';d.setAttribute('role','alert');d.textContent=text;
-  field.after(d);field.focus();
+  field.setAttribute('aria-invalid','true');
+  field.setAttribute('aria-describedby','fcRowMsg');
+  field.focus();
 }
 function fcSaveDraft(){
   const tr=$('#fcTable tr.editing');if(!tr)return;
@@ -1803,20 +1843,22 @@ function fcSaveDraft(){
   if(!changed)return 'unchanged';
 
   const f=k=>tr.querySelector(`[data-f="${k}"]`);
-  const nameIn=f('name').value.trim(),asin=f('asin').value.trim().toUpperCase(),od=parseDate(f('od').value),sd=parseDate(f('sd').value),raw=f('val').value.trim(),val=parseFloat(raw);
+  const nameIn=f('name').value.trim(),asin=f('asin').value.trim().toUpperCase(),od=parseDate(f('od').value),sd=parseDate(f('sd').value);
+  const value=f('val');
   fcRowErr(tr,null);
   const name=nameIn||('Item '+asin);
   if(!asin){fcRowErr(tr,f('asin'),'Enter an ASIN');return;}
   if(!/^[A-Z0-9]{10}$/.test(asin)){fcRowErr(tr,f('asin'),'10 letters/numbers');return;}
   if(od==null){fcRowErr(tr,f('od'),'Enter a date');return;}
-  if(raw===''||!Number.isFinite(val)||val<0){fcRowErr(tr,f('val'),'Enter $0 or more');return;}
+  const error=currencyInputError(value,true);
+  if(error){fcRowErr(tr,value,error);return;}
   if(f('sd').validity.badInput){fcRowErr(tr,f('sd'),'Enter a complete date');return;}
   if(sd!=null&&sd<od){fcRowErr(tr,f('sd'),'Not before order date');return;}
   if(asin&&fcItems.some(i=>i.id!==id&&(i.asin||'').toUpperCase()===asin)){fcRowErr(tr,f('asin'),'Already in list');return;}
   if(inReport(asin)){fcRowErr(tr,f('asin'),'Already in report');return;}
-  const items=fcItems.map(item=>item.id===id?{...item,name,asin,od,sd,val}:item);
+  const items=fcItems.map(item=>item.id===id?{...item,name,asin,od,sd,val:value.valueAsNumber}:item);
   if(!fcSave(items)){
-    $('#fcMsg').textContent='Could not save changes in this browser.';
+    fcRowErr(tr,null,'Could not save changes in this browser.');
     return;
   }
   fcItems=items;
@@ -1824,7 +1866,8 @@ function fcSaveDraft(){
 }
 function fcOpenRow(id){
   fcEditId=id;
-  $('#fcMsg').textContent='';
+  fcFormValueError();
+  $('#fcRowMsg').textContent='';
   renderForecast();
   const name=$('#fcTable tr.editing [data-f="name"]');
   if(name){name.focus();name.select();}
@@ -1835,11 +1878,12 @@ function fcRowSave(nextId=null,clickAway=false){
   const refreshReports=()=>{
     if(result!=='saved')return;
     render();
-    if(clickAway||nextId!==null)toast('Saved',false,2200);
+    if(clickAway||nextId!==null)toast('Saved',2200);
   };
   if(clickAway){
     fcEditId=null;
-    $('#fcMsg').textContent='';
+    fcFormValueError();
+    $('#fcRowMsg').textContent='';
     setTimeout(()=>{
       if(fcEditId===null)renderForecast();
       refreshReports();
@@ -1850,7 +1894,6 @@ function fcRowSave(nextId=null,clickAway=false){
   }
   return true;
 }
-$('#fcTable').addEventListener('input',e=>{const tr=e.target.closest&&e.target.closest('tr.editing');if(tr&&e.target.classList.contains('bad'))fcRowErr(tr,null);});
 $('#fcTable').addEventListener('keydown',e=>{
   const tr=e.target.closest&&e.target.closest('tr.editing');if(!tr)return;
   if(e.key==='Enter'&&!e.isComposing){e.preventDefault();fcRowSave();}
@@ -1911,9 +1954,6 @@ document.addEventListener('click',e=>{
   }
 },true);
 fcLoad();syncReconcileForecastFilter();fcResetForm();renderForecast();
-$('#limVal').oninput=()=>{try{localStorage.setItem('vine-limit',$('#limVal').value);}catch(e){}render();};
-$('#limWin').oninput=()=>{try{localStorage.setItem('vine-limwin',$('#limWin').value);}catch(e){}render();};
-$('#limWarn').oninput=()=>{try{localStorage.setItem('vine-limwarn',$('#limWarn').value);}catch(e){}render();};
 document.querySelectorAll('input,select,textarea').forEach(el=>el.setAttribute('autocomplete','off'));
 // ---- saved Vine searches ----
 const SR_KEY='vine-searches';
@@ -2132,8 +2172,8 @@ $('#srList').addEventListener('keydown',e=>{
 addEventListener('storage',e=>{if(e.key===SR_KEY)srRender();});
 srRender();
 let toastT=null;
-function toast(msg,err,duration=err?8000:7000){
-  const t=$('#toast');$('#toastMsg').textContent=msg;t.classList.toggle('err',!!err);t.classList.add('show');
+function toast(msg,duration=7000){
+  const t=$('#toast');$('#toastMsg').textContent=msg;t.classList.add('show');
   clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),duration);
 }
 $('#toastX').onclick=()=>{clearTimeout(toastT);$('#toast').classList.remove('show');};
@@ -2162,6 +2202,7 @@ $('#wipeGo').onclick=wipeEverything;
 $('#btnRestore').onclick=()=>$('#restoreFile').click();
 $('#restoreFile').onchange=e=>{
   const f=e.target.files[0],msg=$('#restoreMsg');e.target.value='';if(!f)return;
+  msg.textContent='';
   const rd=new FileReader();
   rd.onload=()=>{
     try{
@@ -2173,18 +2214,15 @@ $('#restoreFile').onchange=e=>{
       const when=j.created?new Date(j.created):null,ds=when&&!isNaN(when)?' from '+when.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'';
       try{sessionStorage.setItem('vine-restored','Backup restored'+ds+'. Your saved settings, forecast items and paid payments are back. Load your report files if they are not showing.');}catch(_){}
       location.reload();
-    }catch(err){msg.textContent='That file is not a backup from this dashboard.';toast('That file is not a backup from this dashboard, so nothing was changed.',true);}
+    }catch(err){msg.textContent='That file is not a backup from this dashboard.';}
   };
-  rd.onerror=()=>{msg.textContent='Could not read that file.';toast('Could not read that file, so nothing was changed.',true);};
+  rd.onerror=()=>{msg.textContent='Could not read that file.';};
   rd.readAsText(f);
 };
-$('#limClear').onclick=()=>{$('#limVal').value='';try{localStorage.removeItem('vine-limit');}catch(e){}render();};
-try{const sv=localStorage.getItem('vine-limit'),sw=localStorage.getItem('vine-limwin');if(sv)$('#limVal').value=sv;if(sw)$('#limWin').value=sw;const sx=localStorage.getItem('vine-limwarn');if(sx)$('#limWarn').value=sx;}catch(e){}
 let volState=null;
-function volWindow(){return Math.max(1,Math.min(365,Math.round(parseFloat($('#ovWin').value)||30)));}
 function computeVolume(active){
-  const lim=parseFloat($('#ovThr').value),has=!isNaN(lim)&&lim>0;
-  const w=volWindow(),warnPct=Math.max(1,Math.min(100,parseFloat($('#ovWarn').value)||80));
+  const lim=trackerValues.ovThr,has=lim>0;
+  const w=trackerValues.ovWin,warnPct=trackerValues.ovWarn;
   const shippedOnly=false;
   const fcs=forecastOrders(),upto=active.concat(fcs).filter(o=>o.od<=refMs),used=upto.filter(o=>!shippedOnly||o.sd!=null),nUpto=upto.length,nPending=upto.filter(o=>o.sd==null).length;
   const fut=fcs.filter(o=>o.od>refMs&&(!shippedOnly||o.sd!=null));
@@ -2357,13 +2395,6 @@ function volumeChart(){
   };
   hit.onmouseleave=()=>{g.setAttribute('visibility','hidden');d.setAttribute('visibility','hidden');hideTip();};
 }
-$('#ovThr').oninput=()=>{try{localStorage.setItem('vine-ovThr',$('#ovThr').value);}catch(e){}render();};
-['ovWin','ovWarn'].forEach(id=>{$('#'+id).oninput=()=>{try{localStorage.setItem('vine-'+id,$('#'+id).value);}catch(e){}render();};});
-$('#ovClear').onclick=()=>{$('#ovThr').value='';try{localStorage.removeItem('vine-ovThr');}catch(e){}render();};
-try{
-  const v=localStorage.getItem('vine-ovThr');if(v)$('#ovThr').value=v;
-  ['ovWin','ovWarn'].forEach(id=>{const x=localStorage.getItem('vine-'+id);if(x)$('#'+id).value=x;});
-}catch(e){}
 let taxState=null;
 function nextBizDay(y,m,d){
   const hol=(dt)=>{
@@ -2381,7 +2412,7 @@ function computeTax(){
   const sel=$('#taxYear'),prev=sel.value;
   sel.innerHTML=years.map(y=>`<option>${y}</option>`).join('');
   if(years.length){sel.value=years.map(String).includes(prev)?prev:String(years[0]);}
-  const y=parseInt(sel.value),rate=Math.max(0,Math.min(100,parseFloat($('#taxPct').value)||0))/100;
+  const y=parseInt(sel.value),rate=trackerValues.taxPct/100;
   if(!years.length)return{empty:true};
   const Q=[[0,1,0,3,31,3,15,'Q1','Jan 1 to Mar 31'],[3,1,4,31,31,5,15,'Q2','Apr 1 to May 31'],[5,1,7,31,31,8,15,'Q3','Jun 1 to Aug 31'],[8,1,11,31,31,0,15,'Q4','Sep 1 to Dec 31']];
   const defs=[
@@ -2502,16 +2533,36 @@ function taxChart(){
   };
   hit.onmouseleave=()=>{g.setAttribute('visibility','hidden');hideTip();};
 }
-$('#taxPct').oninput=()=>{try{localStorage.setItem('vine-taxpct',$('#taxPct').value);}catch(e){}render();};
 $('#taxYear').onchange=()=>render();
-try{const sp=localStorage.getItem('vine-taxpct');if(sp)$('#taxPct').value=sp;}catch(e){}
+const trackerValues={};
+const trackerStorageKeys={
+  limVal:'vine-limit',limWin:'vine-limwin',limWarn:'vine-limwarn',
+  ovThr:'vine-ovThr',ovWin:'vine-ovWin',ovWarn:'vine-ovWarn',taxPct:'vine-taxpct'
+};
+function trackerInputError(number,format){
+  if(number.validity.badInput||(number.value!==''&&!Number.isFinite(number.valueAsNumber)))return 'Enter a valid number.';
+  if(number.validity.rangeUnderflow||number.validity.rangeOverflow){
+    if(number.max!=='')return `Enter a value from ${number.min} to ${number.max}.`;
+    return 'Enter a value of 0 or more.';
+  }
+  if(number.validity.stepMismatch)return format==='money'?'Use no more than two decimal places.':'Enter a whole number.';
+  return '';
+}
 function setupTrackerSliders() {
   for (const slider of document.querySelectorAll('[data-slider-for]')) {
     const number = document.getElementById(slider.dataset.sliderFor);
     const clearButton = slider.dataset.sliderClear && document.getElementById(slider.dataset.sliderClear);
+    const storageKey = trackerStorageKeys[number.id];
     const min = Number(slider.min);
     const baseMax = Number(slider.max);
     const format = slider.dataset.sliderFormat;
+    const label = number.labels[0].textContent.trim();
+    const message = document.createElement('div');
+    message.id = number.id + 'Error';
+    message.className = 'error-message';
+    message.setAttribute('role', 'alert');
+    number.setAttribute('aria-describedby', message.id);
+    number.closest('.tracker-card').querySelector('.slider-errors').append(message);
     let pendingFrame = null;
     const formatValue = value => {
       if (clearButton && value === 0) return 'No limit';
@@ -2527,8 +2578,7 @@ function setupTrackerSliders() {
       slider.setAttribute('aria-valuetext', formatValue(value));
     }
     function syncFromNumber() {
-      const fallback = number.min === '0' || clearButton ? 0 : Number(number.defaultValue);
-      const value = Number.isFinite(number.valueAsNumber) ? number.valueAsNumber : fallback;
+      const value = trackerValues[number.id];
       if (clearButton && value > Number(slider.max)) {
         const expanded = Math.ceil(value / baseMax) * baseMax;
         slider.max = String(Number.isFinite(expanded) ? expanded : value);
@@ -2536,9 +2586,28 @@ function setupTrackerSliders() {
       slider.value = String(value);
       paintSlider();
     }
+    function showError(error) {
+      if (error) number.setAttribute('aria-invalid', 'true');
+      else number.removeAttribute('aria-invalid');
+      message.textContent = error ? `${label}. ${error}` : '';
+    }
+    function commitNumber() {
+      const error = trackerInputError(number, format);
+      showError(error);
+      if (error || (!clearButton && number.value === '')) return;
+      const value = number.value === '' ? 0 : number.valueAsNumber;
+      const changed = value !== trackerValues[number.id];
+      trackerValues[number.id] = value;
+      syncFromNumber();
+      try {
+        if (clearButton && value === 0) localStorage.removeItem(storageKey);
+        else if (changed) localStorage.setItem(storageKey, String(value));
+      } catch (e) {}
+      if (changed) render();
+    }
     function commitSlider() {
       pendingFrame = null;
-      number.dispatchEvent(new Event('input', { bubbles: true }));
+      commitNumber();
     }
     slider.addEventListener('input', () => {
       number.value = clearButton && slider.value === '0' ? '' : slider.value;
@@ -2550,11 +2619,41 @@ function setupTrackerSliders() {
       cancelAnimationFrame(pendingFrame);
       commitSlider();
     });
-    number.addEventListener('input', syncFromNumber);
-    clearButton?.addEventListener('click', () => {
-      slider.max = String(baseMax);
-      syncFromNumber();
+    number.addEventListener('input', commitNumber);
+    number.addEventListener('paste', event => {
+      const raw = event.clipboardData.getData('text');
+      if (!raw.trim()) return;
+      const text = format === 'money' ? cleanMoney(raw) : raw.trim();
+      if (text === null || !/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) {
+        event.preventDefault();
+        showError('Enter a valid number.');
+      } else if (text !== raw) {
+        event.preventDefault();
+        number.value = text;
+        commitNumber();
+      }
     });
+    number.addEventListener('blur', () => {
+      if (!clearButton && number.value === '' && !number.validity.badInput) {
+        number.value = String(trackerValues[number.id]);
+        showError('');
+      }
+    });
+    clearButton?.addEventListener('click', () => {
+      if (pendingFrame != null) {
+        cancelAnimationFrame(pendingFrame);
+        pendingFrame = null;
+      }
+      number.value = '';
+      slider.max = String(baseMax);
+      commitNumber();
+    });
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved !== null) number.value = saved;
+    } catch (e) {}
+    if (trackerInputError(number, format) || (!clearButton && number.value === '')) number.value = number.defaultValue;
+    trackerValues[number.id] = number.value === '' ? 0 : number.valueAsNumber;
     syncFromNumber();
   }
 }
@@ -3172,10 +3271,31 @@ $('#fCat').onchange=e=>{filt.cat=e.target.value;render();};
 yearMS=makeMulti($('#fYear'),'All Years','Years',s=>{filt.years=s;fillMonthOpts();render();});
 monthMS=makeMulti($('#fMon'),'All Months','Months',s=>{filt.months=s;render();});
 document.addEventListener('click',()=>MS_ALL.forEach(m=>m.close()));
-const numOrNull=v=>{const x=parseFloat(v);return isNaN(x)?null:x;};
-$('#fMin').oninput=e=>{filt.min=numOrNull(e.target.value);render();};
-$('#fMax').oninput=e=>{filt.max=numOrNull(e.target.value);render();};
-$('#fReset').onclick=()=>{filt.years=[];filt.months=[];fillYearOpts();fillMonthOpts();filt.cat='';filt.min=null;filt.max=null;$('#fCat').value='';$('#fMin').value='';$('#fMax').value='';render();};
+function valueFilterError(field,message=''){
+  $('#fMin').removeAttribute('aria-invalid');
+  $('#fMax').removeAttribute('aria-invalid');
+  if(field)field.setAttribute('aria-invalid','true');
+  $('#fValueMsg').textContent=message;
+}
+function applyValueFilters(){
+  const minField=$('#fMin'),maxField=$('#fMax');
+  for(const field of [minField,maxField]){
+    const error=currencyInputError(field);
+    if(error){valueFilterError(field,error);return;}
+  }
+  const min=minField.value===''?null:minField.valueAsNumber;
+  const max=maxField.value===''?null:maxField.valueAsNumber;
+  if(min!==null&&max!==null&&min>max){
+    valueFilterError(maxField,'Maximum value must be at least the minimum value.');
+    return;
+  }
+  valueFilterError();
+  filt.min=min;filt.max=max;
+  render();
+}
+$('#fMin').oninput=applyValueFilters;
+$('#fMax').oninput=applyValueFilters;
+$('#fReset').onclick=()=>{filt.years=[];filt.months=[];fillYearOpts();fillMonthOpts();filt.cat='';$('#fCat').value='';$('#fMin').value='';$('#fMax').value='';applyValueFilters();};
 $('#tdDay').onchange=e=>{tdState.day=e.target.value;drawTopDays();};
 $('#tdN').onchange=e=>{tdState.n=+e.target.value;drawTopDays();};
 $('#btnCsv').onclick=()=>{
