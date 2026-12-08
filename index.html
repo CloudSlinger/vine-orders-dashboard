@@ -421,6 +421,8 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 .chart .chart-empty{padding:16px;border:1px solid var(--line);border-radius:var(--rc);color:var(--muted);text-align:center}
 .legend > span{display:inline-flex;align-items:center;gap:6px}
 .legend > span > i{margin-right:0}
+#rvCard [hidden]{display:none!important}
+#rvCard .slider-control #rvStart{grid-column:1 / -1;grid-row:2;width:100%!important;min-width:0;box-sizing:border-box;height:31px;padding:2px 8px;text-align:left;font-size:14px}
 #ovTiles{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px 10px}
 #ovTiles > .pcard{flex:0 0 100%;height:auto;min-width:0;padding:12px 14px;border-radius:var(--r)}
 #ovTiles > .pcard .v{font-size:26px;margin-top:4px}
@@ -480,7 +482,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
       <label>Category<select id="fCat"></select></label>
       <label>Min Value<input id="fMin" type="number" step="0.01" placeholder="No minimum" aria-describedby="fValueMsg"></label>
       <label>Max Value<input id="fMax" type="number" step="0.01" placeholder="No maximum" aria-describedby="fValueMsg"></label>
-      <button id="fReset">Reset Filters</button>
+      <button id="fReset">Clear Filters</button>
       <span class="badge" id="fInfo"></span>
     </div>
     <div class="error-message" id="fValueMsg" role="alert"></div>
@@ -613,6 +615,36 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
     <div class="tscroll"><table id="ovTable"></table></div>
   </div>
 
+  <div class="card tracker-card" id="rvCard">
+    <h2>Review Ratio Tracker</h2>
+    <p class="note">Amazon compares the reviews you have completed with the orders you placed over your evaluation period. Enter your Total Reviews from your Vine Account page, the ratio Amazon requires, and the minimum number of orders per evaluation period (Gold is 90% and 80 orders). The tracker divides your reviews by the orders in your report. It uses a rolling 180 days unless you enter the Evaluation Period Start date shown on your Account page, which makes the ratio match Amazon. Check your Vine Account page for your exact requirement.</p>
+    <div class="slider-grid">
+      <div class="slider-control" id="rvRevBox">
+        <div class="slider-heading"><label for="rvRev">Total Reviews</label><span class="info" role="button" tabindex="0" data-i="rvrev" aria-label="More information"></span></div>
+        <input type="range" data-slider-for="rvRev" data-slider-format="count" min="0" max="500" step="1" value="0" aria-label="Total reviews slider">
+        <input id="rvRev" class="slider-number" type="number" min="0" step="1" value="0">
+      </div>
+      <div class="slider-control">
+        <div class="slider-heading"><label for="rvTarget">Ratio Amazon Requires (%)</label><span class="info" role="button" tabindex="0" data-i="rvtarget" aria-label="More information"></span></div>
+        <input type="range" data-slider-for="rvTarget" data-slider-format="percent" min="1" max="100" step="1" value="90" aria-label="Required review ratio slider">
+        <input id="rvTarget" class="slider-number" type="number" min="1" max="100" step="any" value="90">
+      </div>
+      <div class="slider-control">
+        <div class="slider-heading"><label for="rvMin">Orders Amazon Requires</label><span class="info" role="button" tabindex="0" data-i="rvmin" aria-label="More information"></span></div>
+        <input type="range" data-slider-for="rvMin" data-slider-format="count" min="0" max="300" step="1" value="80" aria-label="Minimum orders slider">
+        <input id="rvMin" class="slider-number" type="number" min="0" step="1" value="80">
+      </div>
+      <div class="slider-control" id="rvStartBox">
+        <div class="slider-heading"><label for="rvStart">Evaluation Period Start</label><span class="info" role="button" tabindex="0" data-i="rvstart" aria-label="More information"></span></div>
+        <input id="rvStart" class="slider-number" type="date" style="width:100%;text-align:left" aria-label="Evaluation period start date">
+      </div>
+      <button type="button" class="tracker-clear" id="rvClear">Clear Reviews</button>
+    </div>
+    <div class="slider-errors"></div>
+    <div class="callout" id="rvNote"></div>
+    <div class="pcards auto" id="rvTiles"></div>
+  </div>
+
   <div class="card tracker-card" id="taxCard">
     <h2>Quarterly Estimated Tax Payments</h2>
     <p class="note">Applies your Taxable Percentage to the estimated tax value of orders placed in each IRS payment period (by order date, net of cancelled orders) and shows what to pay on each due date. This report ignores the page filters. It is an estimate for planning, not tax advice.</p>
@@ -724,7 +756,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
       <label>Search<input id="q" placeholder="Product, ASIN, order # or category" style="width:280px;max-width:100%"></label>
       <label>Month<select id="fMonth"></select></label>
       <label>Status<select id="fStatus"><option value="">All Statuses</option><option value="shipped">Shipped</option><option value="cancelled">Cancelled</option><option value="forecast">Forecast</option></select></label>
-      <button id="btnClear">Clear</button>
+      <button id="btnClear">Clear Filters</button>
       <button id="btnCsv">Export CSV</button>
       <span class="badge" id="cnt"></span>
     </div>
@@ -865,6 +897,11 @@ const TIPS={
   taxpct:'The share of your order value treated as taxable income. The estimated tax is order value multiplied by this percentage.',
   income:'Each payment covers a different income period: Jan 1 to Mar 31, Apr 1 to May 31, Jun 1 to Aug 31 and Sep 1 to Dec 31. A due date moves to the next business day when it falls on a weekend or federal holiday.',
   forecast:'Items you have ordered that have not shipped yet, or items you plan to order. Vine reports only include shipped items, so these are not in your report. They count in both limit trackers and the quarterly tax estimate, and nowhere else. Delete an item once it appears in your report. Choose Forecast in the All Orders status filter to list them.',
+  rvrev:'The Total Reviews number on the Reviews or Account page of Amazon Vine. The tracker divides it by your orders in the evaluation period to get your review-to-order ratio.',
+  rvtarget:'The review-to-order ratio Amazon asks you to maintain for your status. Gold is 90%. Check your Vine Account page in case it changes.',
+  rvmin:'The fewest orders Amazon expects in an evaluation period to keep your status. Gold is 80 items.',
+  rvstart:'The start date of your current evaluation period, shown on your Vine Account page as Evaluation period. Amazon does not put this in the report, so enter it once. Clear the date to use the rolling 180 days.',
+  'Total Reviews Needed':'The total number of reviews you need to meet the required ratio across the orders in this period. It rounds up to a whole review.',
   'Sustainable Pace':'Your limit divided by the window length. Staying at or below this many per day keeps you at or under the limit.',
   'Recent Pace':'Your average per day over the last 7 days of orders.',
   'At Current Pace':'The date you would reach the limit, or fall back under it, if you keep ordering at your recent pace.',
@@ -2276,6 +2313,44 @@ function computeVolume(active){
   return Object.assign(base,{fc:fcs.length,fpk,fover,pts,nHist:n,periods,cur,hi,rate,pace,paceHit,freed,freedDate,k7});
 }
 const fmtRate2=v=>String(+Number(v).toFixed(2));
+function renderReview(active0){
+  const fcs=forecastOrders().filter(o=>o.od!=null&&o.od<=refMs),active=active0.concat(fcs);
+  const W=180,asOf=fmtDate(refMs);
+  let dv='';try{dv=localStorage.getItem('vine-rvstart')||'';}catch(e){}
+  const dms=/^\d{4}-\d\d-\d\d$/.test(dv)?Date.parse(dv+'T00:00:00Z'):null,srcDate=dms!=null&&dms<=refMs;
+  const winStart=srcDate?dms:refMs-(W-1)*DAY;
+  {const el=$('#rvStart');if(!dv&&document.activeElement!==el)el.value=isoDate(refMs-(W-1)*DAY);}
+  const revIn=trackerValues.rvRev;
+  let sms=srcDate?dms:null;
+  const custom=sms!=null,start=custom?sms:refMs-(W-1)*DAY;
+  const n=active.filter(o=>o.od!=null&&o.od>=start&&o.od<=refMs).length;
+  const target=trackerValues.rvTarget,revRaw=revIn,rev=Math.min(revRaw,n);
+  const ratio=n?rev/n*100:0,needDone=Math.ceil(n*target/100-1e-9),more=Math.max(0,needDone-rev),pend=n-rev,allowed=Math.floor(n*(1-target/100)+1e-9),spare=allowed-pend;
+  const minN=trackerValues.rvMin,minOk=n>=minN,ok=ratio>=target,have=revRaw>0;
+  const span=custom?`since ${fmtDate(start)}`:'in the last 180 days';
+  const t=[[custom?'Orders In Period':'Orders In 180 Days',String(n),custom?`${srcDate?'period start':'estimated period start'} ${fmtDate(start)}`:`placed ${fmtShort(start)} to ${fmtShort(refMs)}`],
+    ['Total Reviews',have?String(rev):'N/A',have?(revRaw>n?`you entered ${revRaw}; capped at your orders`:'approved reviews you entered'):'enter above'],
+    ['Review Ratio',have&&n?ratio.toFixed(1)+'%':'N/A',have&&n?(ok?`meets your ${target}% requirement`:`below your ${target}% requirement`):'enter your total reviews'],
+    ['Total Reviews Needed',n?String(needDone):'N/A',n?(have?(rev>=needDone?`to reach ${target}% of ${n} orders · you have ${rev}`:`to reach ${target}% of ${n} orders · you have ${rev}, ${needDone-rev} short`):`to reach ${target}% of ${n} orders`):'no orders in this period'],
+    ['Minimum Orders',minOk?'Met':'Not Met',minOk?`${n} placed, ${minN} required`:`${n} placed, ${minN-n} more needed to reach ${minN}`],
+    [ok||!have?'Room Left':'Reviews Needed',have&&n?String(ok?spare:more):'N/A',have?(ok?`more orders can go unreviewed and still meet ${target}%`:`more reviews to reach ${target}%`):'enter your total reviews']];
+  $('#rvTiles').innerHTML=t.map(([l,v,m])=>`<div class="pcard"><div class="l">${l}${info(l)}</div><div class="v">${v}</div><div class="m">${m}</div></div>`).join('');
+  const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  let msg;
+  if(!n)msg='No orders in this period of your report, so there is no ratio to measure.';
+  else if(!have)msg=`You have placed ${n} orders ${span}. Enter your Total Reviews to see your ratio.`;
+  else if(ok)msg=`<b>On track.</b> As of ${asOf}, ${rev} reviews against ${n} orders ${span} is ${ratio.toFixed(1)}%. Up to ${allowed} orders can go unreviewed and still meet ${target}%; you have ${pend}.`;
+  else msg=`<b>Below the requirement.</b> As of ${asOf}, ${rev} reviews against ${n} orders ${span} is ${ratio.toFixed(1)}%. You need ${more} more ${more===1?'review':'reviews'} to reach ${target}%.`;
+  if(n&&!minOk)msg+=` You have placed ${n} of the ${minN} orders required per evaluation period, so you need ${minN-n} more.`;
+  if(fcs.length)msg+=` Includes ${fcs.length} unshipped ${fcs.length===1?'item':'items'} you added, since Amazon counts orders before they ship.`;
+  if(srcDate){const e=new Date(dms);e.setUTCMonth(e.getUTCMonth()+6);const end=e.getTime()-DAY,left=Math.round((end-today)/DAY);msg+=` Using your evaluation period ${fmtDate(dms)} to ${fmtDate(end)}${left>0?` (${left} days left)`:' (ended)'}.`;}
+  $('#rvNote').innerHTML=msg;
+  $('#rvNote').className='callout'+(!n||!have?'':(ok&&minOk)?' ok':ok?' near':' over');
+}
+(function(){const el=document.getElementById('rvStart');try{const v=localStorage.getItem('vine-rvstart');if(v)el.value=v;}catch(e){}
+  document.getElementById('rvClear').addEventListener('click',()=>{const n=document.getElementById('rvRev');n.value='0';n.dispatchEvent(new Event('input',{bubbles:true}));});
+  el.addEventListener('blur',()=>{if(!el.value)render();});
+  el.addEventListener('change',()=>{try{el.value?localStorage.setItem('vine-rvstart',el.value):localStorage.removeItem('vine-rvstart');}catch(e){}render();});})();
 function renderVolume(){
   const V=volState,w=V.w,plural=(n,a,b)=>n===1?a:b,wd=`${w} ${plural(w,'day','days')}`;
   const set=(tiles,note)=>{
@@ -2546,7 +2621,7 @@ $('#taxYear').onchange=()=>render();
 const trackerValues={};
 const trackerStorageKeys={
   limVal:'vine-limit',limWin:'vine-limwin',limWarn:'vine-limwarn',
-  ovThr:'vine-ovThr',ovWin:'vine-ovWin',ovWarn:'vine-ovWarn',taxPct:'vine-taxpct'
+  ovThr:'vine-ovThr',ovWin:'vine-ovWin',ovWarn:'vine-ovWarn',taxPct:'vine-taxpct',rvRev:'vine-rvrev',rvTarget:'vine-rvtarget',rvMin:'vine-rvmin'
 };
 function trackerInputError(number,format){
   if(number.validity.badInput||(number.value!==''&&!Number.isFinite(number.valueAsNumber)))return 'Enter a valid number.';
@@ -3150,7 +3225,7 @@ function render(){
   const ins=insights(active,days);
   limState=computeLimit(active,cancelled);renderLimit();
   if ($('#reconcileDetails').open) renderReconciliation();
-  volState=computeVolume(active);renderVolume();
+  volState=computeVolume(active);renderVolume();renderReview(active);
   renderTax();
   charts=[];
   const drawCharts=()=>{
