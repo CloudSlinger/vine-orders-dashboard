@@ -617,7 +617,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 
   <div class="card tracker-card" id="rvCard">
     <h2>Review Ratio Tracker</h2>
-    <p class="note">Amazon compares the reviews you have completed with the orders you placed over your evaluation period. Enter your Total Reviews from your Vine Account page, the ratio Amazon requires, and the minimum number of orders per evaluation period (Gold is 90% and 80 orders). The tracker divides your reviews by the orders in your report. It uses a rolling 180 days unless you enter the Evaluation Period Start date shown on your Account page, which makes the ratio match Amazon. Check your Vine Account page for your exact requirement.</p>
+    <p class="note">Amazon compares the reviews you have completed with the orders you placed over your evaluation period. Enter your Total Reviews from your Vine Account page, the ratio Amazon requires, and the minimum number of orders per evaluation period. Gold members need 90% and 80 orders to stay Gold, and Silver members need the same to upgrade. To avoid account review, Silver members must keep at least 80% of their orders reviewed (60% until January 6, 2027), so change Ratio Amazon Requires to that number to check how close you are. The tracker divides your reviews by the orders in your report. It uses a rolling 180 days unless you enter the Evaluation Period Start date shown on your Account page, which makes the ratio match Amazon. Check your Vine Account page for your exact requirement.</p>
     <div class="slider-grid">
       <div class="slider-control" id="rvRevBox">
         <div class="slider-heading"><label for="rvRev">Total Reviews</label><span class="info" role="button" tabindex="0" data-i="rvrev" aria-label="More information"></span></div>
@@ -898,8 +898,8 @@ const TIPS={
   income:'Each payment covers a different income period: Jan 1 to Mar 31, Apr 1 to May 31, Jun 1 to Aug 31 and Sep 1 to Dec 31. A due date moves to the next business day when it falls on a weekend or federal holiday.',
   forecast:'Items you have ordered that have not shipped yet, or items you plan to order. Vine reports only include shipped items, so these are not in your report. They count in both limit trackers and the quarterly tax estimate, and nowhere else. Delete an item once it appears in your report. Choose Forecast in the All Orders status filter to list them.',
   rvrev:'The Total Reviews number on the Reviews or Account page of Amazon Vine. The tracker divides it by your orders in the evaluation period to get your review-to-order ratio.',
-  rvtarget:'The review-to-order ratio Amazon asks you to maintain for your status. Gold is 90%. Check your Vine Account page in case it changes.',
-  rvmin:'The fewest orders Amazon expects in an evaluation period to keep your status. Gold is 80 items.',
+  rvtarget:'The review-to-order ratio you want to measure against. Use 90% to stay Gold or to upgrade from Silver. Silver members who want to check the minimum for keeping their account active can set it to 80% (60% until January 6, 2027). Amazon puts accounts under review if the ratio falls below the minimum, and closes them after 30 days of monitoring if reviews do not improve.',
+  rvmin:'The fewest orders Amazon expects in an evaluation period to be Gold or to upgrade from Silver. It is 80 items. Silver members checking only the minimum to keep their account can set it to 0.',
   rvstart:'The start date of your current evaluation period, shown on your Vine Account page as Evaluation period. Amazon does not put this in the report, so enter it once. Clear the date to use the rolling 180 days.',
   'Total Reviews Needed':'The total number of reviews you need to meet the required ratio across the orders in this period. It rounds up to a whole review.',
   'Sustainable Pace':'Your limit divided by the window length. Staying at or below this many per day keeps you at or under the limit.',
