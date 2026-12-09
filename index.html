@@ -422,6 +422,22 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 .legend > span{display:inline-flex;align-items:center;gap:6px}
 .legend > span > i{margin-right:0}
 #rvCard [hidden]{display:none!important}
+.epDet{margin-top:16px;border:1px solid var(--line);border-radius:var(--rc);padding:0 18px 16px;background:var(--surface2)}
+.epDet:not([open]){padding-bottom:0}
+.epDet summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;font-weight:700;font-size:15px}
+.epDet summary::-webkit-details-marker{display:none}
+.epDet summary::before{content:"\25B8";display:inline-block;transition:transform .15s;color:var(--c1)}
+.epDet[open] summary::before{transform:rotate(90deg)}
+.epPeek{font-weight:400;font-size:13px;color:var(--muted)}
+.epDet[open] .epPeek{display:none}
+.epGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.epGrid{grid-template-columns:minmax(0,1fr)}}
+.epRun h3{font-size:15px;margin:14px 0 4px}.epRun svg{width:100%;height:auto;display:block}
+.epLeg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin:6px 0}.epLeg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.epKpi{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.epKpi div{flex:1;min-width:120px;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:var(--surface)}.epKpi small{display:block;font-size:12px;color:var(--muted)}.epKpi b{font-size:17px}
+.epRow{margin:14px 0}.epHead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;margin-bottom:6px}.epHead b{font-weight:700}.epHead span{color:var(--muted)}
+.epBar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.epBar i{display:block;height:100%;border-radius:7px;background:var(--c1)}.epBar i.ok{background:#1a7f37}.epBar i.warn{background:#d98b00}
+.epSub{font-size:13px;color:var(--muted);margin-top:5px}
 #rvCard .slider-control #rvStart{grid-column:1 / -1;grid-row:2;width:100%!important;min-width:0;box-sizing:border-box;height:31px;padding:2px 8px;text-align:left;font-size:14px}
 #ovTiles{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px 10px}
 #ovTiles > .pcard{flex:0 0 100%;height:auto;min-width:0;padding:12px 14px;border-radius:var(--r)}
@@ -443,7 +459,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
       <div class="sub" id="subtitle"></div>
     </div>
     <div class="controls">
-      <label class="ctl-data" for="ref">Count 30/60/90/180 days back from<span class="info" role="button" tabindex="0" data-i="count" aria-label="More information"></span></label>
+      <label class="ctl-data" for="ref">Count 30/60/90/180 Days Back from<span class="info" role="button" tabindex="0" data-i="count" aria-label="More information"></span></label>
       <input class="ctl-data" type="date" id="ref">
       <button class="ctl-data" id="btnLast" title="Use the most recent order date in the data">Latest Order</button>
       <button class="ctl-data" id="btnToday" title="Use today's date">Today</button>
@@ -551,7 +567,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
         <input id="limWin" class="slider-number" type="number" min="1" max="365" step="1" value="30">
       </div>
       <div class="slider-control">
-        <div class="slider-heading"><label for="limWarn">Warn At (% of Limit)</label><span class="info" role="button" tabindex="0" data-i="limwarn" aria-label="More information"></span></div>
+        <div class="slider-heading"><label for="limWarn">Warn at (% of Limit)</label><span class="info" role="button" tabindex="0" data-i="limwarn" aria-label="More information"></span></div>
         <input type="range" data-slider-for="limWarn" data-slider-format="percent" min="1" max="100" step="1" value="80" aria-label="Taxable value warning slider">
         <input id="limWarn" class="slider-number" type="number" min="1" max="100" step="any" value="80">
       </div>
@@ -600,7 +616,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
         <input id="ovWin" class="slider-number" type="number" min="1" max="365" step="1" value="30">
       </div>
       <div class="slider-control">
-        <div class="slider-heading"><label for="ovWarn">Warn At (% of Limit)</label><span class="info" role="button" tabindex="0" data-i="warn" aria-label="More information"></span></div>
+        <div class="slider-heading"><label for="ovWarn">Warn at (% of Limit)</label><span class="info" role="button" tabindex="0" data-i="warn" aria-label="More information"></span></div>
         <input type="range" data-slider-for="ovWarn" data-slider-format="percent" min="1" max="100" step="1" value="80" aria-label="Order quantity warning slider">
         <input id="ovWarn" class="slider-number" type="number" min="1" max="100" step="any" value="80">
       </div>
@@ -617,8 +633,14 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 
   <div class="card tracker-card" id="rvCard">
     <h2>Review Ratio Tracker</h2>
-    <p class="note">Amazon compares the reviews you have completed with the orders you placed over your evaluation period. Enter your Total Reviews from your Vine Account page, the ratio Amazon requires, and the minimum number of orders per evaluation period. Gold members need 90% and 80 orders to stay Gold, and Silver members need the same to upgrade. To avoid account review, Silver members must keep at least 80% of their orders reviewed (60% until January 6, 2027), so change Ratio Amazon Requires to that number to check how close you are. The tracker divides your reviews by the orders in your report. It uses a rolling 180 days unless you enter the Evaluation Period Start date shown on your Account page, which makes the ratio match Amazon. Check your Vine Account page for your exact requirement.</p>
+    <p class="note">Amazon compares the reviews you have completed with the orders you placed over your evaluation period. Enter your Total Reviews from your Vine Account page (or switch to Awaiting Review and enter the number still waiting), the ratio Amazon requires, and the minimum number of orders per evaluation period. Gold members need 90% and 80 orders to stay Gold, and Silver members need the same to upgrade. To avoid account review, Silver members must keep at least 80% of their orders reviewed, so change Ratio Amazon Requires to that number to check how close you are. The tracker divides your reviews by the orders in your report. It uses a rolling 180 days unless you enter the Evaluation Period Start date shown on your Account page, which makes the ratio match Amazon. Check your Vine Account page for your exact requirement.</p>
+    <div class="seg" id="rvMode" role="group" aria-label="Enter reviews as" style="margin-bottom:10px"><button type="button" data-m="total" aria-pressed="true">Total Reviews</button><button type="button" data-m="await" aria-pressed="false">Awaiting Review</button></div>
     <div class="slider-grid">
+      <div class="slider-control" id="rvAwBox" hidden>
+        <div class="slider-heading"><label for="rvAw">Awaiting Review</label><span class="info" role="button" tabindex="0" data-i="rvaw" aria-label="More information"></span></div>
+        <input type="range" data-slider-for="rvAw" data-slider-format="count" min="0" max="300" step="1" value="0" aria-label="Reviews awaiting slider">
+        <input id="rvAw" class="slider-number" type="number" min="0" step="1" value="0">
+      </div>
       <div class="slider-control" id="rvRevBox">
         <div class="slider-heading"><label for="rvRev">Total Reviews</label><span class="info" role="button" tabindex="0" data-i="rvrev" aria-label="More information"></span></div>
         <input type="range" data-slider-for="rvRev" data-slider-format="count" min="0" max="500" step="1" value="0" aria-label="Total reviews slider">
@@ -643,6 +665,11 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
     <div class="slider-errors"></div>
     <div class="callout" id="rvNote"></div>
     <div class="pcards auto" id="rvTiles"></div>
+    <details class="epDet" id="epDet">
+      <summary><span class="epTitle">Evaluation Period Progress</span><span class="epPeek" id="epPeek"></span></summary>
+      <p class="note">How far you are through your evaluation period, and how your orders and reviews compare with what Amazon asks for. Uses the settings above.</p>
+      <div id="epBody"></div>
+    </details>
   </div>
 
   <div class="card tracker-card" id="taxCard">
@@ -677,7 +704,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
   </div>
 
   <div class="grid2">
-    <div class="card"><h2>Orders per Week</h2><p class="note">Weeks start Monday.</p><div class="chart" id="chWeek"></div></div>
+    <div class="card"><h2>Orders per Week</h2><p class="note" id="weekNote">Weeks start Monday.</p><div class="chart" id="chWeek"></div></div>
     <div class="card"><h2>Days from Order to Ship</h2><p class="note" id="shipNote"></p><div class="seg" id="shipMode" role="group" aria-label="Count days as"><button type="button" data-m="cal" aria-pressed="true">Calendar Days</button><button type="button" data-m="biz" aria-pressed="false">Business Days</button></div><div class="chart" id="chShip"></div></div>
   </div>
 
@@ -774,7 +801,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
   <p><b>Trademarks.</b> Amazon, Amazon Vine and related names and colors are trademarks of Amazon.com, Inc. or its affiliates and are used here only to describe the report format this tool reads. Other product names belong to their respective owners.</p>
   <div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastX" aria-label="Dismiss">×</button></div>
   <dialog id="wipeDlg" aria-labelledby="wipeTitle">
-    <h3 id="wipeTitle">Reset everything?</h3>
+    <h3 id="wipeTitle">Reset Everything?</h3>
     <p>This erases everything the dashboard saved in this browser:</p>
     <ul><li>Loaded reports</li><li>Forecast and unshipped items</li><li>Paid tax payments</li><li>Limits and Taxable Percentage</li><li>Theme and tile layout</li></ul>
     <p class="wipeok"><b>Your original report files are not touched.</b> They stay on your computer and you can load them again at any time.</p>
@@ -898,9 +925,10 @@ const TIPS={
   income:'Each payment covers a different income period: Jan 1 to Mar 31, Apr 1 to May 31, Jun 1 to Aug 31 and Sep 1 to Dec 31. A due date moves to the next business day when it falls on a weekend or federal holiday.',
   forecast:'Items you have ordered that have not shipped yet, or items you plan to order. Vine reports only include shipped items, so these are not in your report. They count in both limit trackers and the quarterly tax estimate, and nowhere else. Delete an item once it appears in your report. Choose Forecast in the All Orders status filter to list them.',
   rvrev:'The Total Reviews number on the Reviews or Account page of Amazon Vine. The tracker divides it by your orders in the evaluation period to get your review-to-order ratio.',
-  rvtarget:'The review-to-order ratio you want to measure against. Use 90% to stay Gold or to upgrade from Silver. Silver members who want to check the minimum for keeping their account active can set it to 80% (60% until January 6, 2027). Amazon puts accounts under review if the ratio falls below the minimum, and closes them after 30 days of monitoring if reviews do not improve.',
+  rvaw:'The number shown on the Reviews tab under Awaiting Review. The tracker treats every other order in the period as reviewed, so the result is an estimate and reads a little high if some of your orders never appear on that list.',
+  rvtarget:'The review-to-order ratio you want to measure against. Use 90% to stay Gold or to upgrade from Silver. Silver members who want to check the minimum for keeping their account active can set it to 80%. Amazon puts accounts under review if the ratio falls below the minimum, and closes them after 30 days of monitoring if reviews do not improve.',
   rvmin:'The fewest orders Amazon expects in an evaluation period to be Gold or to upgrade from Silver. It is 80 items. Silver members checking only the minimum to keep their account can set it to 0.',
-  rvstart:'The start date of your current evaluation period, shown on your Vine Account page as Evaluation period. Amazon does not put this in the report, so enter it once. Clear the date to use the rolling 180 days.',
+  rvstart:'The start date of your current evaluation period, shown on your Vine Account page as Evaluation period. Amazon does not put this in the report, so enter it once. The days remaining roll over at midnight Pacific time, as on Amazon, and the tracker does the same. Clear the date to use the rolling 180 days.',
   'Total Reviews Needed':'The total number of reviews you need to meet the required ratio across the orders in this period. It rounds up to a whole review.',
   'Sustainable Pace':'Your limit divided by the window length. Staying at or below this many per day keeps you at or under the limit.',
   'Recent Pace':'Your average per day over the last 7 days of orders.',
@@ -2313,6 +2341,8 @@ function computeVolume(active){
   return Object.assign(base,{fc:fcs.length,fpk,fover,pts,nHist:n,periods,cur,hi,rate,pace,paceHit,freed,freedDate,k7});
 }
 const fmtRate2=v=>String(+Number(v).toFixed(2));
+function epToday(){const l=new Date(),loc=Date.UTC(l.getFullYear(),l.getMonth(),l.getDate());if(refMs!==loc)return refMs;
+  try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(l).split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2]);}catch(e){return loc;}}
 function renderReview(active0){
   const fcs=forecastOrders().filter(o=>o.od!=null&&o.od<=refMs),active=active0.concat(fcs);
   const W=180,asOf=fmtDate(refMs);
@@ -2320,16 +2350,19 @@ function renderReview(active0){
   const dms=/^\d{4}-\d\d-\d\d$/.test(dv)?Date.parse(dv+'T00:00:00Z'):null,srcDate=dms!=null&&dms<=refMs;
   const winStart=srcDate?dms:refMs-(W-1)*DAY;
   {const el=$('#rvStart');if(!dv&&document.activeElement!==el)el.value=isoDate(refMs-(W-1)*DAY);}
-  const revIn=trackerValues.rvRev;
   let sms=srcDate?dms:null;
   const custom=sms!=null,start=custom?sms:refMs-(W-1)*DAY;
   const n=active.filter(o=>o.od!=null&&o.od>=start&&o.od<=refMs).length;
-  const target=trackerValues.rvTarget,revRaw=revIn,rev=Math.min(revRaw,n);
+  let mode='total';try{if(localStorage.getItem('vine-rvmode')==='await')mode='await';}catch(e){}
+  const aw=mode==='await';
+  document.querySelectorAll('#rvMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  $('#rvRevBox').hidden=aw;$('#rvAwBox').hidden=!aw;
+  const target=trackerValues.rvTarget,revRaw=aw?Math.max(0,n-trackerValues.rvAw):trackerValues.rvRev,rev=Math.min(revRaw,n);
   const ratio=n?rev/n*100:0,needDone=Math.ceil(n*target/100-1e-9),more=Math.max(0,needDone-rev),pend=n-rev,allowed=Math.floor(n*(1-target/100)+1e-9),spare=allowed-pend;
-  const minN=trackerValues.rvMin,minOk=n>=minN,ok=ratio>=target,have=revRaw>0;
+  const minN=trackerValues.rvMin,minOk=n>=minN,ok=ratio>=target,have=aw?n>0:revRaw>0;
   const span=custom?`since ${fmtDate(start)}`:'in the last 180 days';
-  const t=[[custom?'Orders In Period':'Orders In 180 Days',String(n),custom?`${srcDate?'period start':'estimated period start'} ${fmtDate(start)}`:`placed ${fmtShort(start)} to ${fmtShort(refMs)}`],
-    ['Total Reviews',have?String(rev):'N/A',have?(revRaw>n?`you entered ${revRaw}; capped at your orders`:'approved reviews you entered'):'enter above'],
+  const t=[[custom?'Orders in Period':'Orders in 180 Days',String(n),custom?`${srcDate?'period start':'estimated period start'} ${fmtDate(start)}`:`placed ${fmtShort(start)} to ${fmtShort(refMs)}`],
+    [aw?'Reviewed (Estimated)':'Total Reviews',have?String(rev):'N/A',have?(aw?`orders minus ${trackerValues.rvAw} awaiting review`:revRaw>n?`you entered ${revRaw}; capped at your orders`:'approved reviews you entered'):'enter above'],
     ['Review Ratio',have&&n?ratio.toFixed(1)+'%':'N/A',have&&n?(ok?`meets your ${target}% requirement`:`below your ${target}% requirement`):'enter your total reviews'],
     ['Total Reviews Needed',n?String(needDone):'N/A',n?(have?(rev>=needDone?`to reach ${target}% of ${n} orders · you have ${rev}`:`to reach ${target}% of ${n} orders · you have ${rev}, ${needDone-rev} short`):`to reach ${target}% of ${n} orders`):'no orders in this period'],
     ['Minimum Orders',minOk?'Met':'Not Met',minOk?`${n} placed, ${minN} required`:`${n} placed, ${minN-n} more needed to reach ${minN}`],
@@ -2343,12 +2376,59 @@ function renderReview(active0){
   else msg=`<b>Below the requirement.</b> As of ${asOf}, ${rev} reviews against ${n} orders ${span} is ${ratio.toFixed(1)}%. You need ${more} more ${more===1?'review':'reviews'} to reach ${target}%.`;
   if(n&&!minOk)msg+=` You have placed ${n} of the ${minN} orders required per evaluation period, so you need ${minN-n} more.`;
   if(fcs.length)msg+=` Includes ${fcs.length} unshipped ${fcs.length===1?'item':'items'} you added, since Amazon counts orders before they ship.`;
-  if(srcDate){const e=new Date(dms);e.setUTCMonth(e.getUTCMonth()+6);const end=e.getTime()-DAY,left=Math.round((end-today)/DAY);msg+=` Using your evaluation period ${fmtDate(dms)} to ${fmtDate(end)}${left>0?` (${left} days left)`:' (ended)'}.`;}
+  if(srcDate){const e=new Date(dms);e.setUTCMonth(e.getUTCMonth()+6);const end=e.getTime()-DAY,left=Math.round((end-epToday())/DAY)+1;msg+=` Using your evaluation period ${fmtDate(dms)} to ${fmtDate(end)}${left>0?` (${left} days left)`:' (ended)'}.`;}
   $('#rvNote').innerHTML=msg;
+  {const pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0,fm=n=>String(n);
+    const row=(h,r2,p,cls,sub)=>`<div class="epRow"><div class="epHead"><b>${h}</b><span>${r2}</span></div><div class="epBar"><i class="${cls}" style="width:${p.toFixed(1)}%"></i></div>${sub?`<div class="epSub">${sub}</div>`:''}</div>`;
+    let h='';
+    if(srcDate){const e=new Date(dms);e.setUTCMonth(e.getUTCMonth()+6);const end=e.getTime()-DAY,tot=Math.round((end-dms)/DAY)+1,gone=Math.max(0,Math.min(tot,Math.round((epToday()-dms)/DAY))),left=Math.max(0,Math.round((end-epToday())/DAY)+1);
+      h+=row('Evaluation Period',`${gone} of ${tot} days elapsed · ${left} ${left===1?'day':'days'} left`,pct(gone,tot),'',`${fmtDate(dms)} to ${fmtDate(end)}`);
+      var left2=left;}
+    else h+=row('Evaluation Period','Rolling 180 days',100,'',`${fmtDate(start)} to ${fmtDate(refMs)}. Enter your Evaluation Period Start above to see days left.`);
+    const needMore=Math.max(0,minN-n),pace=srcDate&&needMore&&left2>0?` To reach ${minN} you need about ${(needMore/left2*7).toFixed(1)} orders per week for the ${left2} days left.`:'';
+    h+=row('Orders Placed',`${n} of ${minN} required`,pct(n,minN),minOk?'ok':'warn',minOk?`Minimum met. ${n-minN} more than required.`:`${needMore} more orders needed.${pace}`);
+    h+=row('Reviews',have?`${rev} of ${needDone} needed for ${target}%`:'Enter your Total Reviews above',have?pct(rev,needDone):0,have?(rev>=needDone?'ok':'warn'):'',have?(rev>=needDone?`Review ratio ${ratio.toFixed(1)}% meets ${target}%. ${spare} more orders can go unreviewed.`:`${needDone-rev} more reviews needed at your current ${n} orders. Each new order raises this by about ${(target/100).toFixed(2)}.`):'');
+    let run='',kpiHtml='';
+    {const sunWk=active0.filter(o=>o.od!=null&&o.od<=refMs).reduce((m,o)=>{const k=weekStart(o.od);m.set(k,(m.get(k)||0)+1);return m;},new Map()),cur=weekStart(refMs),full=[...sunWk.keys()].filter(k=>k<cur).sort((a,b)=>a-b).slice(-4),pace=full.length?full.reduce((a,k)=>a+sunWk.get(k),0)/full.length:0,tg=target/100;
+      let endMs=null;if(srcDate){const e=new Date(dms);e.setUTCMonth(e.getUTCMonth()+6);endMs=e.getTime()-DAY;}
+      const WK=Math.max(1,Math.min(40,endMs!=null?(endMs-refMs)/DAY/7:12));
+      run='<div class="epRun"><h3>Review Runway</h3>';
+      if(!(have&&n>0&&pace>0))run+='<div class="epSub">Enter your Total Reviews (or Awaiting Review) and your report needs at least one full week of orders to draw the runway.</div>';
+      else{
+        const req=w=>Math.ceil(tg*(n+pace*w)-1e-9),behindNow=rev<req(0),rate=behindNow?Math.max(0,(req(WK)-rev)/WK):pace*tg,rateC=Math.ceil(rate),ahead=w=>rev+rate*w;
+        const t0=srcDate?dms:refMs,t1=srcDate?endMs:refMs+WK*7*DAY;
+        const P=[];
+        if(srcDate){const cnt=t=>active.filter(o=>o.od!=null&&o.od>=dms&&o.od<=t).length;for(let t=dms;t<refMs-DAY*2;t+=7*DAY)P.push({t,req:Math.ceil(tg*cnt(t)-1e-9),h:1});}
+        for(let w=0;w<WK;w++)P.push({t:refMs+w*7*DAY,req:req(w),rev,ah:ahead(w)});
+        P.push({t:t1,req:req(WK),rev,ah:ahead(WK)});
+        const all=P.flatMap(p=>[p.req,p.rev,p.ah].filter(v=>v!=null)),ymin=Math.max(0,Math.floor(Math.min(...all)*0.92/50)*50),ystep=Math.max(50,Math.ceil((Math.max(...all)*1.03-ymin)/4/50)*50),ymax=ymin+4*ystep;
+        const W=560,H=250,L=48,R=26,T=10,B=26,X=t=>L+(W-L-R)*(t-t0)/(t1-t0||1),Y=v=>T+(H-T-B)*(1-(v-ymin)/(ymax-ymin||1));
+        const pl=(arr,k,c,d)=>arr.length>1?`<polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" ${d?`stroke-dasharray="${d}"`:''} points="${arr.map(p=>X(p.t).toFixed(1)+','+Y(p[k]).toFixed(1)).join(' ')}"/>`:'';
+        const hist=P.filter(p=>p.h),fut=P.filter(p=>!p.h);
+        let g='';for(let i=0;i<=4;i++){const v=ymin+(ymax-ymin)*i/4,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/><text x="${L-6}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)">${Math.round(v)}</text>`;}
+        for(let i=0;i<=5;i++){const t=t0+(t1-t0)*i/5;g+=`<text x="${X(t).toFixed(1)}" y="${H-6}" text-anchor="${i===0?'start':i===5?'end':'middle'}" font-size="11" fill="var(--muted)">${fmtShort(t)}</text>`;}
+        const tx=X(refMs);
+        if(srcDate)g+=`<line x1="${tx.toFixed(1)}" x2="${tx.toFixed(1)}" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="2 3"/><text x="${(tx+4).toFixed(1)}" y="${T+10}" font-size="11" fill="var(--muted)">Today</text>`;
+        const hw=Math.max(8,(W-L-R)/Math.max(1,P.length));
+        const hits=P.map(p=>`<rect x="${(X(p.t)-hw/2).toFixed(1)}" y="${T}" width="${hw.toFixed(1)}" height="${H-T-B}" fill="transparent"><title>${fmtDate(p.t)}: ${p.req} reviews required${p.h?' (from your orders)':' (projected)'}${p.h?'':`, you have ${p.rev}, adding ${rateC} a week gives about ${Math.round(p.ah)}`}</title></rect>`).join('');
+        const joined=hist.length?hist.concat(fut.slice(0,1)):[];
+        run+=`<div class="epLeg"><span><i style="background:#f47230"></i>Reviews required${srcDate?' (dashed = projected)':''}</span><span><i style="background:#257de0"></i>Your reviews now (${rev})</span><span><i style="background:#008a17"></i>${behindNow?'To catch up by the end':'To stay ahead'}: ${rateC} a week</span></div>`;
+        run+=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Reviews required across your evaluation period compared with your current reviews">${g}${pl(joined,'req','#f47230')}${pl(fut,'req','#f47230',srcDate?'4 3':'')}${pl(fut,'rev','#257de0')}${pl(fut,'ah','#008a17','6 4')}${hits}</svg>`;
+        let behind;if(rev<req(0))behind='Already behind';else{const w0=(rev/tg-n)/pace;behind=w0<=WK?fmtDate(refMs+Math.round(w0*7)*DAY):(endMs!=null?'Not before period ends':'Not in 12 weeks');}
+        const needEnd=Math.max(0,req(WK)-rev);
+        kpiHtml+=`<div class="epKpi"><div><small>You Fall Behind On</small><b>${behind}</b><small>if you review nothing more</small></div><div><small>${endMs!=null?'Reviews Needed by '+fmtDate(endMs):'Reviews Needed in '+WK+' Weeks'}</small><b>${needEnd}</b><small>about ${Math.ceil(needEnd/WK)} a week</small></div></div>`;
+        kpiHtml+=`<div class="epSub">Projection assumes about ${pace.toFixed(1)} new orders a week, your average over the last ${full.length} full ${full.length===1?'week':'weeks'}. Your review count is held flat.</div>`;
+      }
+      run+='</div>';}
+    $('#epBody').innerHTML=`<div class="epGrid"><div>${h}${kpiHtml}</div>${run}</div>`;
+    $('#epPeek').textContent=(srcDate?`${Math.max(0,Math.round((epToday()-dms)/DAY))} days in · `:'')+`${n} of ${minN} orders`+(have?` · ${rev} of ${needDone} reviews`:'');}
   $('#rvNote').className='callout'+(!n||!have?'':(ok&&minOk)?' ok':ok?' near':' over');
 }
+(function(){const d=document.getElementById('epDet');try{if(localStorage.getItem('vine-epopen')==='1')d.open=true;}catch(e){}
+  d.addEventListener('toggle',()=>{try{localStorage.setItem('vine-epopen',d.open?'1':'0');}catch(e){}});})();
+document.getElementById('rvMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('vine-rvmode',b.dataset.m);}catch(_){}render();});
 (function(){const el=document.getElementById('rvStart');try{const v=localStorage.getItem('vine-rvstart');if(v)el.value=v;}catch(e){}
-  document.getElementById('rvClear').addEventListener('click',()=>{const n=document.getElementById('rvRev');n.value='0';n.dispatchEvent(new Event('input',{bubbles:true}));});
+  document.getElementById('rvClear').addEventListener('click',()=>{let m='total';try{if(localStorage.getItem('vine-rvmode')==='await')m='await';}catch(_){}const n=document.getElementById(m==='await'?'rvAw':'rvRev');n.value='0';n.dispatchEvent(new Event('input',{bubbles:true}));});
   el.addEventListener('blur',()=>{if(!el.value)render();});
   el.addEventListener('change',()=>{try{el.value?localStorage.setItem('vine-rvstart',el.value):localStorage.removeItem('vine-rvstart');}catch(e){}render();});})();
 function renderVolume(){
@@ -2374,7 +2454,7 @@ function renderVolume(){
   tiles.push(['Warning Level',V.has?String(Math.ceil(warnCount)):'N/A',V.has?`${V.warnPct}% of the limit`:'set a limit']);
   tiles.push(['Sustainable Pace',V.has?fmtRate2(V.lim/w):'N/A',V.has?`orders per day keeps you at the limit (${fmtRate2(V.lim/w*7)} per week)`:'set a limit']);
   tiles.push(['Recent Pace',rateTxt,`orders per day over the last ${Math.min(7,V.nHist)} days`]);
-  tiles.push([`Room In ${V.k7} ${plural(V.k7,'Day','Days')}`,String(V.freed),V.freed?`${plural(V.freed,'order drops','orders drop')} out of the window by ${fmtShort(V.freedDate)}`:'no orders drop out of the window']);
+  tiles.push([`Room in ${V.k7} ${plural(V.k7,'Day','Days')}`,String(V.freed),V.freed?`${plural(V.freed,'order drops','orders drop')} out of the window by ${fmtShort(V.freedDate)}`:'no orders drop out of the window']);
   const sameBack=!!(!V.fc&&over&&ongoing&&ongoing.back!=null&&V.paceHit!=null&&ongoing.back===nh-1+V.paceHit);
   if(V.has){
     if(sameBack){}
@@ -2529,9 +2609,9 @@ function renderTax(){
     [`Estimated ${T.y} Tax`,money(T.totTax),'sum of the four payments'],
     ['Next Payment Due',next?fmtDate(next.dueA):'None Left',next?`${next.q}: ${money(next.tax)}`:(paidList.length===T.defs.length?`all ${T.y} payments are marked paid`:`no unpaid due dates are coming up`)],
     ['Paid So Far',money(paidSum),`${paidList.length} of 4 payments marked paid`],
-    ['Still To Pay',money(Math.max(0,T.totTax-paidSum)),'estimated, from payments not marked paid'],
+    ['Still to Pay',money(Math.max(0,T.totTax-paidSum)),'estimated, from payments not marked paid'],
     ['Past-Due Estimate',money(sum(pastDue.map(payment=>payment.tax))),`${pastDue.length} of ${T.defs.length} payments past due`],
-    ['Average Per Quarter',money(T.totTax/4),'if paid evenly']];
+    ['Average per Quarter',money(T.totTax/4),'if paid evenly']];
   $('#taxTiles').innerHTML=tiles.map(k=>`<div class="pcard"><div class="l">${k[0]}${info(k[0])}</div><div class="v" style="font-size:24px">${k[1]}</div><div class="m">${k[2]}</div></div>`).join('');
   const q1=T.defs[0];
   $('#taxNote').innerHTML=`<b>${T.y} estimate.</b> At ${pr}%, your order value of ${money(T.totVal)} produces about <b>${money(T.totTax)}</b> in estimated tax. The first payment, for January through March, is <b>${money(q1.tax)}</b> due <b>${fmtDate(q1.dueA)}</b>`+(q1.dueA!==q1.due?` (April 15 falls on a weekend or holiday, so the deadline moves to the next business day)`:` (April 15)`)+'.';
@@ -2621,7 +2701,7 @@ $('#taxYear').onchange=()=>render();
 const trackerValues={};
 const trackerStorageKeys={
   limVal:'vine-limit',limWin:'vine-limwin',limWarn:'vine-limwarn',
-  ovThr:'vine-ovThr',ovWin:'vine-ovWin',ovWarn:'vine-ovWarn',taxPct:'vine-taxpct',rvRev:'vine-rvrev',rvTarget:'vine-rvtarget',rvMin:'vine-rvmin'
+  ovThr:'vine-ovThr',ovWin:'vine-ovWin',ovWarn:'vine-ovWarn',taxPct:'vine-taxpct',rvRev:'vine-rvrev',rvTarget:'vine-rvtarget',rvMin:'vine-rvmin',rvAw:'vine-rvaw'
 };
 function trackerInputError(number,format){
   if(number.validity.badInput||(number.value!==''&&!Number.isFinite(number.valueAsNumber)))return 'Enter a valid number.';
@@ -3236,6 +3316,11 @@ function render(){
     barChart($('#chMonth'),mkeys.map(k=>{const s=stats(mm.get(k));return{label:monthLabel(k),value:byVal?Math.max(0,ev(k)):s.n,tip:`<b>${monthLabel(k)}</b>${s.n} orders<br>${money(ev(k))} est. tax value<br>${money(s.avg)} avg`}}),Object.assign({aria:byVal?'Estimated tax value per month':'Orders per month',h:240,labelW:62},byVal?{axisFmt:v=>money0(v),valFmt:v=>money0(v)}:{}));}
     const wk=new Map();active.forEach(o=>{const k=weekStart(o.od);wk.set(k,(wk.get(k)||[]).concat(o));});
     const wkeys=[...wk.keys()].sort((a,b)=>a-b),wmax=Math.max(...wkeys.map(k=>wk.get(k).length));
+    {const cur=weekStart(refMs),done=wkeys.filter(k=>k<cur).slice(-4),avg=done.length?done.reduce((a,k)=>a+wk.get(k).length,0)/done.length:null,tv=trackerValues,sus=tv.ovThr>0&&tv.ovWin>0?tv.ovThr/tv.ovWin*7:null,thisWk=wk.has(cur)?wk.get(cur).length:0;
+      let t='Weeks start Monday.';
+      if(avg!=null)t+=` Your last ${done.length} full ${done.length===1?'week':'weeks'} averaged ${avg.toFixed(1)} orders a week`+(sus!=null?(avg>sus?`, above the ${sus.toFixed(1)} a week that keeps you under your order limit`:`, under the ${sus.toFixed(1)} a week that keeps you under your order limit`):'')+'.';
+      t+=` This week so far: ${thisWk}.`;
+      $('#weekNote').textContent=t;}
     barChart($('#chWeek'),wkeys.map(k=>{const l=wk.get(k),s=stats(l);const d=new Date(k);return{label:`${MON[d.getUTCMonth()]} ${d.getUTCDate()}${ins.multi?" '"+String(d.getUTCFullYear()).slice(2):''}`,value:l.length,highlight:l.length===wmax&&wkeys.length>1,tip:`<b>Week of ${fmtDate(k)}</b>${l.length} orders<br>${money(s.etv)} est. tax value`}}),{aria:'Orders per week',labelW:ins.multi?66:52});
     const biz=shipMode==='biz',shipsV=biz?active.map(bizDays).filter(x=>x!=null):ships;
     $('#shipMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===shipMode)));
