@@ -2388,7 +2388,7 @@ function renderReview(active0){
     const needMore=Math.max(0,minN-n),pace=srcDate&&needMore&&left2>0?` To reach ${minN} you need about ${(needMore/left2*7).toFixed(1)} orders per week for the ${left2} days left.`:'';
     h+=row('Orders Placed',`${n} of ${minN} required`,pct(n,minN),minOk?'ok':'warn',minOk?`Minimum met. ${n-minN} more than required.`:`${needMore} more orders needed.${pace}`);
     h+=row('Reviews',have?`${rev} of ${needDone} needed for ${target}%`:'Enter your Total Reviews above',have?pct(rev,needDone):0,have?(rev>=needDone?'ok':'warn'):'',have?(rev>=needDone?`Review ratio ${ratio.toFixed(1)}% meets ${target}%. ${spare} more orders can go unreviewed.`:`${needDone-rev} more reviews needed at your current ${n} orders. Each new order raises this by about ${(target/100).toFixed(2)}.`):'');
-    let run='',kpiHtml='';
+    let run='',kpiHtml='',runCtx=null;
     {const sunWk=active0.filter(o=>o.od!=null&&o.od<=refMs).reduce((m,o)=>{const k=weekStart(o.od);m.set(k,(m.get(k)||0)+1);return m;},new Map()),cur=weekStart(refMs),full=[...sunWk.keys()].filter(k=>k<cur).sort((a,b)=>a-b).slice(-4),pace=full.length?full.reduce((a,k)=>a+sunWk.get(k),0)/full.length:0,tg=target/100;
       let endMs=null;if(srcDate){const e=new Date(dms);e.setUTCMonth(e.getUTCMonth()+6);endMs=e.getTime()-DAY;}
       const WK=Math.max(1,Math.min(40,endMs!=null?(endMs-refMs)/DAY/7:12));
@@ -2409,11 +2409,12 @@ function renderReview(active0){
         for(let i=0;i<=5;i++){const t=t0+(t1-t0)*i/5;g+=`<text x="${X(t).toFixed(1)}" y="${H-6}" text-anchor="${i===0?'start':i===5?'end':'middle'}" font-size="11" fill="var(--muted)">${fmtShort(t)}</text>`;}
         const tx=X(refMs);
         if(srcDate)g+=`<line x1="${tx.toFixed(1)}" x2="${tx.toFixed(1)}" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="2 3"/><text x="${(tx+4).toFixed(1)}" y="${T+10}" font-size="11" fill="var(--muted)">Today</text>`;
-        const hw=Math.max(8,(W-L-R)/Math.max(1,P.length));
-        const hits=P.map(p=>`<rect x="${(X(p.t)-hw/2).toFixed(1)}" y="${T}" width="${hw.toFixed(1)}" height="${H-T-B}" fill="transparent"><title>${fmtDate(p.t)}: ${p.req} reviews required${p.h?' (from your orders)':' (projected)'}${p.h?'':`, you have ${p.rev}, adding ${rateC} a week gives about ${Math.round(p.ah)}`}</title></rect>`).join('');
+        const cntAt=t=>active.filter(o=>o.od!=null&&o.od>=t0&&o.od<=t).length;
+        runCtx={t0,t1,W,L,R,fn:t=>{if(srcDate&&t<=refMs){const c=cntAt(t);return{hist:1,orders:c,req:Math.ceil(tg*c-1e-9)};}const w=Math.max(0,(t-refMs)/(7*DAY)),o=Math.round(n+pace*w);return{hist:0,orders:o,req:Math.ceil(tg*(n+pace*w)-1e-9),ahead:Math.round(rev+rate*w),rev};},rev,rateC,behindNow};
+        const hits=`<line id="epG" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--text2)" stroke-width="1" visibility="hidden"/><rect id="epHit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/>`;
         const joined=hist.length?hist.concat(fut.slice(0,1)):[];
-        run+=`<div class="epLeg"><span><i style="background:#f47230"></i>Reviews required${srcDate?' (dashed = projected)':''}</span><span><i style="background:#257de0"></i>Your reviews now (${rev})</span><span><i style="background:#008a17"></i>${behindNow?'To catch up by the end':'To stay ahead'}: ${rateC} a week</span></div>`;
-        run+=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Reviews required across your evaluation period compared with your current reviews">${g}${pl(joined,'req','#f47230')}${pl(fut,'req','#f47230',srcDate?'4 3':'')}${pl(fut,'rev','#257de0')}${pl(fut,'ah','#008a17','6 4')}${hits}</svg>`;
+        run+=`<div class="epLeg"><span><i style="background:#f47230"></i>Reviews you need (${target}% of orders)</span><span><i style="background:#257de0"></i>Reviews you have (${rev})</span><span><i style="background:#008a17"></i>${behindNow?'Pace to catch up by the end':'Pace to stay ahead'}: ${rateC} reviews a week</span></div>`;
+        run+=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Reviews you need across your evaluation period compared with the reviews you have">${g}${pl(joined,'req','#f47230')}${pl(fut,'req','#f47230',srcDate?'4 3':'')}${pl(fut,'rev','#257de0')}${pl(fut,'ah','#008a17','6 4')}${hits}</svg>`;
         let behind;if(rev<req(0))behind='Already behind';else{const w0=(rev/tg-n)/pace;behind=w0<=WK?fmtDate(refMs+Math.round(w0*7)*DAY):(endMs!=null?'Not before period ends':'Not in 12 weeks');}
         const needEnd=Math.max(0,req(WK)-rev);
         kpiHtml+=`<div class="epKpi"><div><small>You Fall Behind On</small><b>${behind}</b><small>if you review nothing more</small></div><div><small>${endMs!=null?'Reviews Needed by '+fmtDate(endMs):'Reviews Needed in '+WK+' Weeks'}</small><b>${needEnd}</b><small>about ${Math.ceil(needEnd/WK)} a week</small></div></div>`;
@@ -2421,6 +2422,14 @@ function renderReview(active0){
       }
       run+='</div>';}
     $('#epBody').innerHTML=`<div class="epGrid"><div>${h}${kpiHtml}</div>${run}</div>`;
+    if(runCtx){const hit=$('#epHit'),gd=$('#epG'),c=runCtx;
+      hit.onmousemove=e=>{const rc=hit.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-rc.left)/rc.width)),t=Math.round((c.t0+f*(c.t1-c.t0))/DAY)*DAY,v=c.fn(t),x=c.L+(c.W-c.L-c.R)*f;
+        gd.setAttribute('x1',x);gd.setAttribute('x2',x);gd.setAttribute('visibility','visible');
+        let html=`<b>${fmtDate(t)}</b>`;
+        if(v.hist)html+=`Orders so far: ${v.orders}<br>Reviews you needed: ${v.req}`;
+        else{const gap=v.rev-v.req;html+=`Projected orders: ${v.orders}<br>Reviews you need: ${v.req}<br>Reviews you have: ${v.rev}<br><b>${gap>=0?'Ahead by '+gap:'Short by '+(-gap)}</b><br>At ${c.rateC} reviews a week: about ${v.ahead}`;}
+        showTip(html,e);};
+      hit.onmouseleave=()=>{gd.setAttribute('visibility','hidden');hideTip();};}
     $('#epPeek').textContent=(srcDate?`${Math.max(0,Math.round((epToday()-dms)/DAY))} days in · `:'')+`${n} of ${minN} orders`+(have?` · ${rev} of ${needDone} reviews`:'');}
   $('#rvNote').className='callout'+(!n||!have?'':(ok&&minOk)?' ok':ok?' near':' over');
 }
