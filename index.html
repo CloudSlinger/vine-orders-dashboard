@@ -422,7 +422,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 .legend > span{display:inline-flex;align-items:center;gap:6px}
 .legend > span > i{margin-right:0}
 #rvCard [hidden]{display:none!important}
-.epDet{margin-top:16px;border:1px solid var(--line);border-radius:var(--rc);padding:0 18px 16px;background:var(--surface2)}
+.epDet{margin-top:16px;border:1px solid var(--line);border-radius:var(--rc);padding:0 18px 16px;background:var(--surface)}
 .epDet:not([open]){padding-bottom:0}
 .epDet summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;font-weight:700;font-size:15px}
 .epDet summary::-webkit-details-marker{display:none}
@@ -924,6 +924,7 @@ const TIPS={
   taxpct:'The share of your order value treated as taxable income. The estimated tax is order value multiplied by this percentage.',
   income:'Each payment covers a different income period: Jan 1 to Mar 31, Apr 1 to May 31, Jun 1 to Aug 31 and Sep 1 to Dec 31. A due date moves to the next business day when it falls on a weekend or federal holiday.',
   forecast:'Items you have ordered that have not shipped yet, or items you plan to order. Vine reports only include shipped items, so these are not in your report. They count in both limit trackers and the quarterly tax estimate, and nowhere else. Delete an item once it appears in your report. Choose Forecast in the All Orders status filter to list them.',
+  'Review Runway':'Shows the reviews you need across your evaluation period compared with the reviews you have. Orange is the reviews required: your required ratio times your orders, taken from your actual orders up to today and projected after that at your average pace over the last 4 full weeks. Blue is the reviews you have now, held flat because future reviews are unknown. Green is the weekly review pace that keeps you ahead, or catches you up by the end if you are behind. When blue is below orange you are under the required ratio. Hover over the chart for the numbers on any date.',
   rvrev:'The Total Reviews number on the Reviews or Account page of Amazon Vine. The tracker divides it by your orders in the evaluation period to get your review-to-order ratio.',
   rvaw:'The number shown on the Reviews tab under Awaiting Review. The tracker treats every other order in the period as reviewed, so the result is an estimate and reads a little high if some of your orders never appear on that list.',
   rvtarget:'The review-to-order ratio you want to measure against. Use 90% to stay Gold or to upgrade from Silver. Silver members who want to check the minimum for keeping their account active can set it to 80%. Amazon puts accounts under review if the ratio falls below the minimum, and closes them after 30 days of monitoring if reviews do not improve.',
@@ -2392,7 +2393,7 @@ function renderReview(active0){
     {const sunWk=active0.filter(o=>o.od!=null&&o.od<=refMs).reduce((m,o)=>{const k=weekStart(o.od);m.set(k,(m.get(k)||0)+1);return m;},new Map()),cur=weekStart(refMs),full=[...sunWk.keys()].filter(k=>k<cur).sort((a,b)=>a-b).slice(-4),pace=full.length?full.reduce((a,k)=>a+sunWk.get(k),0)/full.length:0,tg=target/100;
       let endMs=null;if(srcDate){const e=new Date(dms);e.setUTCMonth(e.getUTCMonth()+6);endMs=e.getTime()-DAY;}
       const WK=Math.max(1,Math.min(40,endMs!=null?(endMs-refMs)/DAY/7:12));
-      run='<div class="epRun"><h3>Review Runway</h3>';
+      run='<div class="epRun"><h3>Review Runway'+info('Review Runway')+'</h3>';
       if(!(have&&n>0&&pace>0))run+='<div class="epSub">Enter your Total Reviews (or Awaiting Review) and your report needs at least one full week of orders to draw the runway.</div>';
       else{
         const req=w=>Math.ceil(tg*(n+pace*w)-1e-9),behindNow=rev<req(0),rate=behindNow?Math.max(0,(req(WK)-rev)/WK):pace*tg,rateC=Math.ceil(rate),ahead=w=>rev+rate*w;
@@ -2408,17 +2409,18 @@ function renderReview(active0){
         let g='';for(let i=0;i<=4;i++){const v=ymin+(ymax-ymin)*i/4,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/><text x="${L-6}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)">${Math.round(v)}</text>`;}
         for(let i=0;i<=5;i++){const t=t0+(t1-t0)*i/5;g+=`<text x="${X(t).toFixed(1)}" y="${H-6}" text-anchor="${i===0?'start':i===5?'end':'middle'}" font-size="11" fill="var(--muted)">${fmtShort(t)}</text>`;}
         const tx=X(refMs);
-        if(srcDate)g+=`<line x1="${tx.toFixed(1)}" x2="${tx.toFixed(1)}" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="2 3"/><text x="${(tx+4).toFixed(1)}" y="${T+10}" font-size="11" fill="var(--muted)">Today</text>`;
+        {const ap=P.map(p=>X(p.t).toFixed(1)+','+Y(p.req).toFixed(1)).join(' ');g=`<defs><linearGradient id="epArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f47230" stop-opacity=".20"/><stop offset="1" stop-color="#f47230" stop-opacity=".02"/></linearGradient></defs><polygon points="${X(P[0].t).toFixed(1)},${Y(ymin).toFixed(1)} ${ap} ${X(P[P.length-1].t).toFixed(1)},${Y(ymin).toFixed(1)}" fill="url(#epArea)"/>`+g;}
+        if(srcDate)g+=`<line x1="${tx.toFixed(1)}" x2="${tx.toFixed(1)}" y1="${T}" y2="${H-B}" stroke="var(--line)" stroke-width="1"/><text x="${(tx-5).toFixed(1)}" y="${T+10}" text-anchor="end" font-size="11" fill="var(--muted)">As of ${fmtShort(refMs)}</text><text x="${(tx+5).toFixed(1)}" y="${T+10}" font-size="11" fill="var(--muted)">Projection</text>`;
         const cntAt=t=>active.filter(o=>o.od!=null&&o.od>=t0&&o.od<=t).length;
         runCtx={t0,t1,W,L,R,fn:t=>{if(srcDate&&t<=refMs){const c=cntAt(t);return{hist:1,orders:c,req:Math.ceil(tg*c-1e-9)};}const w=Math.max(0,(t-refMs)/(7*DAY)),o=Math.round(n+pace*w);return{hist:0,orders:o,req:Math.ceil(tg*(n+pace*w)-1e-9),ahead:Math.round(rev+rate*w),rev};},rev,rateC,behindNow};
         const hits=`<line id="epG" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--text2)" stroke-width="1" visibility="hidden"/><rect id="epHit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/>`;
         const joined=hist.length?hist.concat(fut.slice(0,1)):[];
-        run+=`<div class="epLeg"><span><i style="background:#f47230"></i>Reviews you need (${target}% of orders)</span><span><i style="background:#257de0"></i>Reviews you have (${rev})</span><span><i style="background:#008a17"></i>${behindNow?'Pace to catch up by the end':'Pace to stay ahead'}: ${rateC} reviews a week</span></div>`;
+        run+=`<div class="epLeg"><span><i style="background:#f47230"></i>Reviews you need (${target}% of orders)</span><span><i style="background:#257de0"></i>Reviews you have (${rev})</span><span><i style="background:#008a17"></i>${behindNow?'Pace to catch up by the end':'Pace to stay ahead'}: ${rateC} reviews a week</span></div><div class="epSub" style="margin:0 0 4px">Projected from your average of ${pace.toFixed(1)} orders a week over the last ${full.length} full ${full.length===1?'week':'weeks'}.</div>`;
         run+=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Reviews you need across your evaluation period compared with the reviews you have">${g}${pl(joined,'req','#f47230')}${pl(fut,'req','#f47230',srcDate?'4 3':'')}${pl(fut,'rev','#257de0')}${pl(fut,'ah','#008a17','6 4')}${hits}</svg>`;
         let behind;if(rev<req(0))behind='Already behind';else{const w0=(rev/tg-n)/pace;behind=w0<=WK?fmtDate(refMs+Math.round(w0*7)*DAY):(endMs!=null?'Not before period ends':'Not in 12 weeks');}
         const needEnd=Math.max(0,req(WK)-rev);
         kpiHtml+=`<div class="epKpi"><div><small>You Fall Behind On</small><b>${behind}</b><small>if you review nothing more</small></div><div><small>${endMs!=null?'Reviews Needed by '+fmtDate(endMs):'Reviews Needed in '+WK+' Weeks'}</small><b>${needEnd}</b><small>about ${Math.ceil(needEnd/WK)} a week</small></div></div>`;
-        kpiHtml+=`<div class="epSub">Projection assumes about ${pace.toFixed(1)} new orders a week, your average over the last ${full.length} full ${full.length===1?'week':'weeks'}. Your review count is held flat.</div>`;
+        
       }
       run+='</div>';}
     $('#epBody').innerHTML=`<div class="epGrid"><div>${h}${kpiHtml}</div>${run}</div>`;
