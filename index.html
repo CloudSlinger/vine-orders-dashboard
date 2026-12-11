@@ -451,7 +451,10 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 .rvpick{margin:0 0 14px;border:1px solid var(--line);border-radius:var(--rc);background:var(--surface);padding:12px 14px}
 #rvCard .rvpick[hidden]{display:none!important}
 .rvpick-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.rvpick-count{margin-left:auto;font-size:13px;color:var(--text2)}
+.rvpick-count{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2)}
+.rvpick-count .rvf-l{margin-right:2px}
+.rvpick-count .rvf{height:26px;padding:0 11px;border-radius:13px;font-size:12px;white-space:nowrap}
+.rvpick-count .rvf.on{background:var(--s1);border-color:transparent;color:var(--surface)}
 .rvpick-ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .rvpick-sw{position:relative;flex:1 1 220px;min-width:160px;display:flex}
 .rvpick-sw input[type=search]{flex:1;width:100%;padding-right:34px;-webkit-appearance:none;appearance:none}
@@ -717,7 +720,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
     </div>
     <div class="rvpick" id="rvPick" hidden>
       <div class="rvpick-head"><b>Items You Have Reviewed</b><span class="info" role="button" tabindex="0" data-i="rvpick" aria-label="More information"></span><span class="rvpick-count" id="rvPickCount"></span></div>
-      <div class="rvpick-ctl"><span class="rvpick-sw"><input type="search" id="rvPickSearch" placeholder="Search products, ASIN or Amazon link" aria-label="Search products, ASIN or Amazon link"><button type="button" id="rvPickX" class="rvpick-x" aria-label="Clear Search" title="Clear Search" hidden>&times;</button></span><select id="rvPickFilter" aria-label="Show"><option value="all">All Items</option><option value="sel">Reviewed</option><option value="unsel">Not Reviewed</option></select><button type="button" id="rvPickAll">Select Shown</button><button type="button" id="rvPickNone">Deselect Shown</button><span class="rvpick-cf" id="rvPickConfirm" role="alert" hidden><span id="rvcMsg"></span><button type="button" id="rvcYes">Confirm</button><button type="button" id="rvcNo">Cancel</button></span></div>
+      <div class="rvpick-ctl"><span class="rvpick-sw"><input type="search" id="rvPickSearch" placeholder="Search products, ASIN or Amazon link" aria-label="Search products, ASIN or Amazon link"><button type="button" id="rvPickX" class="rvpick-x" aria-label="Clear Search" title="Clear Search" hidden>&times;</button></span><button type="button" id="rvPickAll">Select Shown</button><button type="button" id="rvPickNone">Deselect Shown</button><span class="rvpick-cf" id="rvPickConfirm" role="alert" hidden><span id="rvcMsg"></span><button type="button" id="rvcYes">Confirm</button><button type="button" id="rvcNo">Cancel</button></span></div>
       <div class="rvpick-paste"><textarea id="rvPickPaste" rows="2" placeholder="Paste ASINs or Amazon product links here, one per line or separated by commas" aria-label="Paste ASINs or product links"></textarea><button type="button" id="rvPickPasteBtn">Select Pasted</button></div>
       <div class="rvpick-msg" id="rvPickMsg" aria-live="polite"></div>
       <div class="rvpick-list" id="rvPickList"></div>
@@ -2408,16 +2411,20 @@ function epToday(){const l=new Date(),loc=Date.UTC(l.getFullYear(),l.getMonth(),
 
 let rvSel=(()=>{try{const a=JSON.parse(localStorage.getItem('vine-rvpick')||'[]');return new Set((Array.isArray(a)?a:[]).map(x=>String(x).includes('|')?String(x).split('|')[1]:String(x)).map(x=>x.toUpperCase()).filter(Boolean));}catch(_){return new Set();}})();
 const rvKey=o=>String(o.asin||('#'+o.num)).toUpperCase();
-let rvPickSig='',rvSortKey='od',rvSortDir=-1,rvSortTick=0;
+let rvFilter='all',rvPickSig='',rvSortKey='od',rvSortDir=-1,rvSortTick=0;
 function rvPickSave(){try{localStorage.setItem('vine-rvpick',JSON.stringify([...rvSel]));}catch(_){}}
 function rvPickApply(){
-  $('#rvPickX').hidden=!$('#rvPickSearch').value;let q=($('#rvPickSearch').value||'').trim();{const m=q.match(/(?:\/(?:dp|gp\/product|gp\/aw\/d|product|d)\/|[?&]asin=)([A-Za-z0-9]{10})(?![A-Za-z0-9])/i);if(m)q=m[1];}q=q.toLowerCase();const f=$('#rvPickFilter').value;
+  $('#rvPickX').hidden=!$('#rvPickSearch').value;let q=($('#rvPickSearch').value||'').trim();{const m=q.match(/(?:\/(?:dp|gp\/product|gp\/aw\/d|product|d)\/|[?&]asin=)([A-Za-z0-9]{10})(?![A-Za-z0-9])/i);if(m)q=m[1];}q=q.toLowerCase();const f=rvFilter;
   $('#rvPickList').querySelectorAll('.rvpick-row').forEach(row=>{
     const on=rvSel.has(row.dataset.k);
     row.querySelector('input').checked=on;
     row.hidden=!((!q||row.dataset.n.includes(q))&&(f==='all'||(f==='sel'?on:!on)));
   });
   const ha=document.getElementById('rvPickHdAll');if(ha){const vis=[...$('#rvPickList').querySelectorAll('.rvpick-row:not([hidden])')],n=vis.filter(x=>rvSel.has(x.dataset.k)).length;ha.checked=vis.length>0&&n===vis.length;ha.indeterminate=n>0&&n<vis.length;ha.disabled=!vis.length;}
+}
+function rvPickChips(rev,total){
+  const el=$('#rvPickCount'),defs=[['all','All',total],['sel','Reviewed',rev],['unsel','Not Reviewed',total-rev]];
+  el.innerHTML='<span class="rvf-l">Show:</span>'+defs.map(([k,l,n])=>`<button type="button" class="rvf${rvFilter===k?' on':''}" data-f="${k}" aria-pressed="${rvFilter===k}">${l} ${n}</button>`).join('');
 }
 function rvPickSync(active0,start,end){
   const list=active0.filter(o=>!o.cx&&o.od!=null&&o.od>=start&&o.od<=end);
@@ -2430,7 +2437,7 @@ function rvPickSync(active0,start,end){
   }
   rvPickApply();
   const count=list.filter(o=>rvSel.has(rvKey(o))).length;
-  $('#rvPickCount').textContent=`${count} of ${list.length} marked reviewed`;
+  rvPickChips(count,list.length);
   const inp=$('#rvRev');if(inp&&+inp.value!==count){inp.value=String(count);inp.dispatchEvent(new Event('input',{bubbles:true}));}
   return{count,total:list.length};
 }
@@ -2440,7 +2447,7 @@ function rvPickSync(active0,start,end){
   host.addEventListener('change',e=>{if(e.target.id==='rvPickHdAll'){const on=e.target.checked;host.querySelectorAll('.rvpick-row:not([hidden])').forEach(row=>on?rvSel.add(row.dataset.k):rvSel.delete(row.dataset.k));rvPickSave();render();return;}const row=e.target.closest('.rvpick-row');if(!row)return;e.target.checked?rvSel.add(row.dataset.k):rvSel.delete(row.dataset.k);rvPickSave();render();});
   document.getElementById('rvPickSearch').addEventListener('input',rvPickApply);
   document.getElementById('rvPickX').addEventListener('click',()=>{const i=document.getElementById('rvPickSearch');i.value='';rvPickApply();i.focus();});
-  document.getElementById('rvPickFilter').addEventListener('change',rvPickApply);
+  document.getElementById('rvPickCount').addEventListener('click',e=>{const b=e.target.closest('.rvf');if(!b)return;rvFilter=b.dataset.f;document.querySelectorAll('#rvPickCount .rvf').forEach(x=>{const on=x.dataset.f===rvFilter;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on));});rvPickApply();});
   const bulk=on=>{host.querySelectorAll('.rvpick-row:not([hidden])').forEach(row=>on?rvSel.add(row.dataset.k):rvSel.delete(row.dataset.k));rvPickSave();render();};
   const cbar=document.getElementById('rvPickConfirm');let cfn=null;
   const ctl=document.querySelector('.rvpick-ctl');const askConfirm=(msg,fn)=>{cfn=fn;document.getElementById('rvcMsg').textContent=msg;cbar.hidden=false;ctl.classList.add('asking');document.getElementById('rvcYes').focus();};
