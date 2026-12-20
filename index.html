@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vine Orders Dashboard</title>
+<title>VineDashboard</title>
 <meta name="author" content="CloudSlinger">
 <style>
 :root{color-scheme:light;--rc:8px;--bg:#eaeaea;--surface:#ffffff;--surface2:#f6f7f7;--line:#d5d8d8;--grid:#e3e5e5;--text:#0b0f14;--text2:#3f4a56;--muted:#68737f;--s1:#2162a1;--s2:#ff9900;--s1soft:#e1edf7;--orsoft:#fff0d4;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a;--c4:#eda100;--c5:#e87ba4;--c6:#008300;--c7:#6250d6;--c8:#e34948;--shadow:0 1px 2px rgba(34,46,61,.07),0 6px 20px rgba(34,46,61,.06);--btn-bg:#ffffff;--btn-border:#888c8c;--btn-text:#0f1111;--btn-hover:#f7fafa;--grn:#007600;--track:#ffffff;--hd:#007185;--warn:#c45500;--bad:#b12704;--yel:#ffd814;--yel-border:#fcd200;--yel-hover:#f7ca00;--yel-text:#0f1111;--r:9px;--table-radius:6px}
@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI Var
 header{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between}
 .eyebrow{font-size:15px;color:#ff9900;font-weight:600;margin-bottom:6px}
 h1{line-height:1.15;margin:0 0 6px;font-size:clamp(25px,2.5vw,40px);font-weight:700;letter-spacing:-.035em}
-.sub{color:#a9b6cc;font-size:13px}
+.sub{color:#d3dcec;font-size:17px;font-weight:600}
 .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .controls label{font-size:12px;color:#a9b6cc}
 input,button,select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:7px 12px;outline:none;transition:border-color .15s,background .15s,box-shadow .15s}
@@ -517,8 +517,8 @@ html{overflow-anchor:none}
 <div class="hero"><div class="wrap">
   <header>
     <div>
-      <div class="eyebrow">Amazon Vine · Order Analytics</div>
-      <h1 id="title">Vine Orders Dashboard</h1>
+      <div class="eyebrow">Amazon Vine ETV Tracker &amp; Analytics</div>
+      <h1 id="title">VineDashboard</h1>
       <div class="sub" id="subtitle"></div>
     </div>
     <div class="controls">
@@ -1039,7 +1039,7 @@ function normalize(rows){
     etv:parseFloat(String(r.etv).replace(/[^0-9.\-]/g,''))||0,hasValue:!isNaN(parseFloat(String(r.etv).replace(/[^0-9.\-]/g,''))),cat:categorize(r.name||"")
   })).filter(o=>o.od!=null);
 }
-let orders=[], title='Vine Orders Dashboard', sortKey='od', sortDir=-1, charts=[];
+let orders=[], title='VineDashboard', sortKey='od', sortDir=-1, charts=[];
 const filt={years:[],months:[],cat:'',min:null,max:null};
 const tdState={day:'',n:10};
 let insCache=null, shown=[];
@@ -1177,7 +1177,7 @@ function showEmpty(msg){
   orders=[];datasets=[];warnings=[];persistData();
   document.body.classList.add('empty');
   const m=$('#emptyMsg');m.textContent=msg;m.classList.remove('err');
-  $('#title').textContent='Vine Orders Dashboard';$('.eyebrow').textContent='Amazon Vine · Order Analytics';$('#subtitle').textContent='';
+  $('#title').textContent='VineDashboard';$('.eyebrow').textContent='Amazon Vine ETV Tracker & Analytics';$('#subtitle').textContent='';
 }
 function fail(msg){const m=$('#emptyMsg');m.textContent=msg;m.classList.add('err');}
 function finish(msgs,added){
@@ -1948,12 +1948,12 @@ document.addEventListener('paste',e=>{
     else fcRowErr(el.closest('tr.editing'),el,message);
     return;
   }
-  if(c===raw.trim())return;
+  if(c===raw)return;
   e.preventDefault();el.value=c;el.dispatchEvent(new Event('input',{bubbles:true}));
 },true);
 document.addEventListener('keydown',e=>{
   const el=e.target;if(!el||!el.matches||!el.matches(MONEY_IN+',#limVal')||e.ctrlKey||e.metaKey)return;
-  if(e.key==='$'||e.key===',')e.preventDefault();
+  if(e.key==='$'||e.key===','||e.key===' ')e.preventDefault();
 },true);
 $('#fcAdd').onclick=fcSubmit;
 $('#fcDup').addEventListener('click',e=>{
@@ -2483,11 +2483,11 @@ function renderReview(active0){
   {$('#rvRev').readOnly=true;$('#rvRevBox').classList.add('ro');}
   const target=trackerValues.rvTarget,revRaw=pk.count,rev=Math.min(revRaw,n);
   const ratio=n?rev/n*100:0,needDone=Math.ceil(n*target/100-1e-9),more=Math.max(0,needDone-rev),pend=n-rev,allowed=Math.floor(n*(1-target/100)+1e-9),spare=allowed-pend;
-  const minN=trackerValues.rvMin,minOk=n>=minN,ok=ratio>=target,have=revRaw>0;
+  const minN=trackerValues.rvMin,minOk=n>=minN,ok=ratio>=target,have=revRaw>0; const rW=(()=>{let v=Math.round(ratio*10)/10;if(!ok&&v>=target)v=Math.floor(ratio*10)/10;if(rev<n&&v>=100)v=99.9;return String(+v.toFixed(1));})();
   const span=custom?`since ${fmtDate(start)}`:'in the last 180 days';
   const t=[[custom?'Orders in Period':'Orders in 180 Days',String(n),custom?`${srcDate?'period start':'estimated period start'} ${fmtDate(start)}`:`placed ${fmtShort(start)} to ${fmtShort(refMs)}`],
     ['Total Reviews',have?String(rev):'N/A',have?`${revRaw} ${revRaw===1?'item':'items'} you checked as reviewed`:'check your reviewed items below'],
-    ['Review Ratio',have&&n?ratio.toFixed(1)+'%':'N/A',have&&n?(ok?`meets your ${target}% requirement`:`below your ${target}% requirement`):'check your reviewed items below'],
+    ['Review Ratio',have&&n?rW+'%':'N/A',have&&n?(ok?`meets your ${target}% requirement`:`below your ${target}% requirement`):'check your reviewed items below'],
     ['Total Reviews Needed',n?String(needDone):'N/A',n?(have?(rev>=needDone?`to reach ${target}% of ${n} orders · you have ${rev}`:`to reach ${target}% of ${n} orders · you have ${rev}, ${needDone-rev} short`):`to reach ${target}% of ${n} orders`):'no orders in this period'],
     ['Minimum Orders',minOk?'Met':'Not Met',minOk?`${n} placed, ${minN} required`:`${n} placed, ${minN-n} more needed to reach ${minN}`],
     [ok||!have?'Room Left':'Reviews Needed',have&&n?String(ok?spare:more):'N/A',have?(ok?`more orders can go unreviewed and still meet ${target}%`:`more reviews to reach ${target}%`):'check your reviewed items below']];
@@ -2496,8 +2496,8 @@ function renderReview(active0){
   let msg;
   if(!n)msg='No orders in this period of your report, so there is no ratio to measure.';
   else if(!have)msg=`You have placed ${n} orders ${span}. Check off your reviewed items to see your ratio.`;
-  else if(ok)msg=`<b>On track.</b> As of ${asOf}, ${rev} reviews against ${n} orders ${span} is ${ratio.toFixed(1)}%. Up to ${allowed} orders can go unreviewed and still meet ${target}%; you have ${pend}.`;
-  else msg=`<b>Below the requirement.</b> As of ${asOf}, ${rev} reviews against ${n} orders ${span} is ${ratio.toFixed(1)}%. You need ${more} more ${more===1?'review':'reviews'} to reach ${target}%.`;
+  else if(ok)msg=`<b>On track.</b> As of ${asOf}, ${rev} reviews against ${n} orders ${span} is ${rW}%. Up to ${allowed} orders can go unreviewed and still meet ${target}%; you have ${pend}.`;
+  else msg=`<b>Below the requirement.</b> As of ${asOf}, ${rev} reviews against ${n} orders ${span} is ${rW}%. You need ${more} more ${more===1?'review':'reviews'} to reach ${target}%.`;
   if(n&&!minOk)msg+=` You have placed ${n} of the ${minN} orders required per evaluation period, so you need ${minN-n} more.`;
   msg+=' Counts shipped items from your loaded reports only.';
   if(srcDate){const e=new Date(dms);e.setUTCMonth(e.getUTCMonth()+6);const end=e.getTime()-DAY,left=Math.round((end-epToday())/DAY)+1;msg+=` Using your evaluation period ${fmtDate(dms)} to ${fmtDate(end)}${left>0?` (${left} days left)`:' (ended)'}.`;}
@@ -2511,7 +2511,7 @@ function renderReview(active0){
     else h+=row('Evaluation Period','Rolling 180 days',100,'',`${fmtDate(start)} to ${fmtDate(refMs)}. Enter your Evaluation Period Start above to see days left.`);
     const needMore=Math.max(0,minN-n),pace=srcDate&&needMore&&left2>0?` To reach ${minN} you need about ${(needMore/left2*7).toFixed(1)} orders per week for the ${left2} days left.`:'';
     h+=row('Orders Placed',`${n} of ${minN} required`,pct(n,minN),minOk?'ok':'warn',minOk?`Minimum met. ${n-minN} more than required.`:`${needMore} more orders needed.${pace}`);
-    h+=row('Reviews',have?`${rev} of ${needDone} needed for ${target}%`:'Check off your reviewed items above',have?pct(rev,needDone):0,have?(rev>=needDone?'ok':'warn'):'',have?(rev>=needDone?`Review ratio ${ratio.toFixed(1)}% meets ${target}%. ${spare} more orders can go unreviewed.`:`${needDone-rev} more reviews needed at your current ${n} orders. Each new order raises this by about ${(target/100).toFixed(2)}.`):'');
+    h+=row('Reviews',have?`${rev} of ${needDone} needed for ${target}%`:'Check off your reviewed items above',have?pct(rev,needDone):0,have?(rev>=needDone?'ok':'warn'):'',have?(rev>=needDone?`Review ratio ${rW}% meets ${target}%. ${spare} more orders can go unreviewed.`:`${needDone-rev} more reviews needed at your current ${n} orders. Each new order raises this by about ${(target/100).toFixed(2)}.`):'');
     let run='',kpiHtml='',runCtx=null;
     {const sunWk=active0.filter(o=>o.od!=null&&o.od<=refMs).reduce((m,o)=>{const k=weekStart(o.od);m.set(k,(m.get(k)||0)+1);return m;},new Map()),cur=weekStart(refMs),full=[...sunWk.keys()].filter(k=>k<cur).sort((a,b)=>a-b).slice(-4),pace=full.length?full.reduce((a,k)=>a+sunWk.get(k),0)/full.length:0,tg=target/100;
       let endMs=null;if(srcDate){const e=new Date(dms);e.setUTCMonth(e.getUTCMonth()+6);endMs=e.getTime()-DAY;}
@@ -3388,15 +3388,15 @@ function setupTiles(){
 setupTiles();
 function render(){
   if(!orders.length){return;}
-  $('#title').textContent=title;
-  $('.eyebrow').textContent=/amazon vine/i.test(title)?'Order Analytics':'Amazon Vine · Order Analytics';
+  $('#title').textContent='VineDashboard';
+  $('.eyebrow').textContent='Amazon Vine ETV Tracker & Analytics';
   renderLoaded();
   const vis=orders.filter(passes);
   const days=coverageDays();
   const active=vis.filter(o=>!o.cx), cancelled=vis.filter(o=>o.cx);
   $('#fInfo').textContent=`Showing ${vis.length} of ${orders.length} orders`;
   const minD=Math.min(...orders.map(o=>o.od)),maxD=Math.max(...orders.map(o=>o.od));
-  $('#subtitle').textContent=`${orders.length} orders · ${fmtDate(minD)} to ${fmtDate(maxD)} · ${datasets.length} report${datasets.length===1?'':'s'}`;
+  $('#subtitle').textContent=`${String(title).replace(/^\s*Amazon\s+Vine\s+/i,'')} · ${orders.length} ${orders.length===1?'Order':'Orders'} · ${fmtDate(minD)} to ${fmtDate(maxD)} · ${datasets.length} ${datasets.length===1?'Report':'Reports'}`;
   if(fcEditId==null)renderForecast();
   const st=stats(active);
   const cxv=f=>sum(cancelled.filter(f).map(o=>o.etv)),cxAll=cxv(()=>true),netTot=st.etv+cxAll;
