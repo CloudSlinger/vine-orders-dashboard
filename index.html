@@ -422,6 +422,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 .legend > span{display:inline-flex;align-items:center;gap:6px}
 .legend > span > i{margin-right:0}
 #rvCard [hidden]{display:none!important}
+
 .epDet{margin-top:16px;border:1px solid var(--line);border-radius:var(--rc);padding:0 18px 16px;background:var(--surface)}
 .epDet:not([open]){padding-bottom:0}
 .epDet summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;font-weight:700;font-size:15px}
@@ -509,6 +510,19 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 .rvpick-msg{font-size:13px;color:var(--text2);margin:0 0 10px}
 .rvpick-msg:empty{display:none}
 .rvpick-empty{padding:14px;color:var(--muted);font-size:13px}
+.rq-days{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--text);margin:0 0 10px;font-weight:500}
+.rq-days input{width:72px;height:28px;font-size:13px;text-align:right}
+.rvpick-list{overflow-x:auto}
+.rvpick-row,.rvpick-hd{min-width:1060px}
+.rvpick-row .ds,.rvpick-hd .ds{flex:none;width:140px;text-align:right;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rvpick-row .rm,.rvpick-hd .rm{flex:none;width:136px;font-size:12px}
+.rvpick-row .ac,.rvpick-hd .ac{flex:none;width:110px;font-size:12px;white-space:nowrap}
+.rvpick-row .rm input{height:26px;font-size:12px;padding:0 4px;margin:0!important;width:128px}
+.rvpick-row .rm .due{color:#b3261e;font-weight:700;margin-left:4px}
+.rvpick-row.ov .ds{color:#b3261e;font-weight:700}
+.rvpick-row .ac a{display:inline-flex;align-items:center;height:26px;padding:0 10px;border:1px solid var(--btn-border,var(--line));border-radius:13px;background:var(--surface);color:var(--text);text-decoration:none;font-size:12px;font-weight:600;white-space:nowrap}
+.rvpick-hd .ac{font-weight:600;color:var(--text2);padding:9px 0}
+.rvpick-hd .hs.ds{text-align:right}
 html{overflow-anchor:none}
 </style>
 </head>
@@ -724,7 +738,7 @@ html{overflow-anchor:none}
     <div class="pcards auto" id="rvTiles"></div>
     <div class="rvpick" id="rvPick">
       <div class="rvpick-head"><b>Items You Have Reviewed</b><span class="info" role="button" tabindex="0" data-i="rvpick" aria-label="More information"></span></div>
-      <div class="rvmodebar"><div class="seg" id="rvMode" role="group" aria-label="Show items" style="margin-bottom:10px"><button type="button" data-f="all" aria-pressed="true">All Items</button><button type="button" data-f="sel" aria-pressed="false">Reviewed</button><button type="button" data-f="unsel" aria-pressed="false">Not Reviewed</button></div></div>
+      <div class="rvmodebar"><div class="seg" id="rvMode" role="group" aria-label="Show items" style="margin-bottom:10px"><button type="button" data-f="all" aria-pressed="true">All Items</button><button type="button" data-f="sel" aria-pressed="false">Reviewed</button><button type="button" data-f="unsel" aria-pressed="false">Not Reviewed</button><button type="button" data-f="over" aria-pressed="false">Overdue</button><button type="button" data-f="due" aria-pressed="false">Reminders Due</button></div><label class="rq-days" for="rqDays">Overdue After (Days Since Shipped)<input id="rqDays" type="number" min="1" step="1" value="30"></label></div>
       <div class="rvpick-ctl"><span class="rvpick-sw"><input type="search" id="rvPickSearch" placeholder="Search products, ASIN or Amazon link" aria-label="Search products, ASIN or Amazon link"><button type="button" id="rvPickX" class="rvpick-x" aria-label="Clear Search" title="Clear Search" hidden>&times;</button></span><button type="button" id="rvPickAll">Select Shown</button><button type="button" id="rvPickNone">Deselect Shown</button><span class="rvpick-cf" id="rvPickConfirm" role="alert" hidden><span id="rvcMsg"></span><button type="button" id="rvcYes">Confirm</button><button type="button" id="rvcNo">Cancel</button></span></div>
       <div class="rvpick-paste"><textarea id="rvPickPaste" rows="2" placeholder="Paste ASINs or Amazon product links here, one per line or separated by commas" aria-label="Paste ASINs or product links"></textarea><button type="button" id="rvPickPasteBtn">Select Pasted</button></div>
       <div class="rvpick-msg" id="rvPickMsg" aria-live="polite"></div>
@@ -2410,35 +2424,42 @@ const fmtRate2=v=>String(+Number(v).toFixed(2));
 function epToday(){const l=new Date(),loc=Date.UTC(l.getFullYear(),l.getMonth(),l.getDate());if(refMs!==loc)return refMs;
   try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(l).split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2]);}catch(e){return loc;}}
 
+const rqLoad=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v;}catch(_){return d;}};
+const rqSave=(k,v)=>{try{localStorage.setItem(k,v);}catch(_){}};
+let rqDays=Math.max(1,parseInt(rqLoad('vine-rqdays','30'),10)||30);
+let rqRem=(()=>{try{const o=JSON.parse(rqLoad('vine-rqrem','{}'));return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(_){return {};}})();
+const rqToday=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');};
+const rqRemSave=()=>rqSave('vine-rqrem',JSON.stringify(rqRem));
 let rvSel=(()=>{try{const a=JSON.parse(localStorage.getItem('vine-rvpick')||'[]');return new Set((Array.isArray(a)?a:[]).map(x=>String(x).includes('|')?String(x).split('|')[1]:String(x)).map(x=>x.toUpperCase()).filter(Boolean));}catch(_){return new Set();}})();
 const rvKey=o=>String(o.asin||('#'+o.num)).toUpperCase();
-let rvFilter=(()=>{try{const v=localStorage.getItem('vine-rvfilter');return v==='sel'||v==='unsel'?v:'all';}catch(_){return 'all';}})(),rvPickSig='',rvSortKey='od',rvSortDir=-1,rvSortTick=0;
+let rvFilter=(()=>{try{const v=localStorage.getItem('vine-rvfilter');return v==='sel'||v==='unsel'||v==='over'||v==='due'?v:'all';}catch(_){return 'all';}})(),rvPickSig='',rvSortKey='od',rvSortDir=-1,rvSortTick=0;
 function rvPickSave(){try{localStorage.setItem('vine-rvpick',JSON.stringify([...rvSel]));}catch(_){}}
 window.rvStay=new Set();
 function rvPickApply(){
   $('#rvPickX').hidden=!$('#rvPickSearch').value;let q=($('#rvPickSearch').value||'').trim();{const m=q.match(/(?:\/(?:dp|gp\/product|gp\/aw\/d|product|d)\/|[?&]asin=)([A-Za-z0-9]{10})(?![A-Za-z0-9])/i);if(m)q=m[1];}q=q.toLowerCase();const f=rvFilter;
   $('#rvPickList').querySelectorAll('.rvpick-row').forEach(row=>{
-    const on=rvSel.has(row.dataset.k);
-    row.querySelector('input').checked=on;
-    row.hidden=!((!q||row.dataset.n.includes(q))&&(f==='all'||window.rvStay.has(row.dataset.k)||(f==='sel'?on:!on)));
+    const on=rvSel.has(row.dataset.k),isOv=!on&&+row.dataset.ss>=rqDays,isDue=!on&&!!row.dataset.rem&&row.dataset.rem<=rqToday();
+    row.querySelector('input').checked=on;row.classList.toggle('ov',isOv);const dd=row.querySelector('.rm .due');if(dd)dd.hidden=!isDue;
+    const fm=f==='all'||(f==='sel'?on:f==='unsel'?!on:f==='over'?isOv:isDue);
+    row.hidden=!((!q||row.dataset.n.includes(q))&&(fm||window.rvStay.has(row.dataset.k)));
   });
   const ha=document.getElementById('rvPickHdAll');if(ha){const vis=[...$('#rvPickList').querySelectorAll('.rvpick-row:not([hidden])')],n=vis.filter(x=>rvSel.has(x.dataset.k)).length;ha.checked=vis.length>0&&n===vis.length;ha.indeterminate=n>0&&n<vis.length;ha.disabled=!vis.length;}
 }
-function rvPickChips(rev,total){
-  [['all','All Items',total],['sel','Reviewed',rev],['unsel','Not Reviewed',total-rev]].forEach(([k,l,n])=>{const b=document.querySelector('#rvMode button[data-f="'+k+'"]');if(b)b.textContent=l+' '+n;});
+function rvPickChips(rev,total,ov,due){
+  [['all','All Items',total],['sel','Reviewed',rev],['unsel','Not Reviewed',total-rev],['over','Overdue',ov],['due','Reminders Due',due]].forEach(([k,l,n])=>{const b=document.querySelector('#rvMode button[data-f="'+k+'"]');if(b)b.textContent=l+' '+n;});
 }
 function rvPickSync(active0,start,end){
   const list=active0.filter(o=>!o.cx&&o.od!=null&&o.od>=start&&o.od<=end);
-  {const k=rvSortKey,d=rvSortDir,g=o=>k==='sel'?(rvSel.has(rvKey(o))?1:0):k==='name'?(o.name||'').toLowerCase():k==='asin'?(o.asin||'').toLowerCase():k==='etv'?o.etv:o.od;list.sort((a,b)=>{const x=g(a),y=g(b);return(x<y?-1:x>y?1:0)*d||b.od-a.od;});}
-  const sig=rvSortKey+rvSortDir+'|'+rvSortTick+'|'+list.length+'|'+start+'|'+(list.length?rvKey(list[0])+rvKey(list[list.length-1]):'');
+  {const k=rvSortKey,d=rvSortDir,g=o=>k==='sel'?(rvSel.has(rvKey(o))?1:0):k==='name'?(o.name||'').toLowerCase():k==='asin'?(o.asin||'').toLowerCase():k==='etv'?o.etv:k==='ds'?(o.sd||0):k==='rm'?(rqRem[rvKey(o)]||'9999'):o.od;list.sort((a,b)=>{const x=g(a),y=g(b);return(x<y?-1:x>y?1:0)*d||b.od-a.od;});}
+  const sig=rvSortKey+rvSortDir+'|'+rvSortTick+'|'+list.length+'|'+start+'|'+(list.length?rvKey(list[0])+rvKey(list[list.length-1]):'')+'|'+rqToday()+'|'+JSON.stringify(rqRem);
   const host=$('#rvPickList');
   if(sig!==rvPickSig){
     rvPickSig=sig;
-    host.innerHTML=`<div class="rvpick-hd"><input type="checkbox" class="hck" id="rvPickHdAll" aria-label="Select all shown" title="Select all shown"><button type="button" class="hs sl${rvSortKey==='sel'?(rvSortDir>0?' asc':' desc'):''}" data-s="sel" aria-label="Sort by Reviewed" title="Sort by Reviewed"></button>${[['name','Product','nm'],['asin','ASIN','as'],['od','Order Date','dt'],['etv','Value','vl']].map(([k,l,c])=>`<button type="button" class="hs ${c}${rvSortKey===k?(rvSortDir>0?' asc':' desc'):''}" data-s="${k}" aria-label="Sort by ${l||'Reviewed'}"${rvSortKey===k?` aria-sort="${rvSortDir>0?'ascending':'descending'}"`:''}>${l||'&#10003;'}</button>`).join('')}</div>`+(list.length?list.map(o=>`<label class="rvpick-row" data-k="${esc(rvKey(o))}" data-a="${esc((o.asin||'').toLowerCase())}" data-n="${esc(((o.name||'')+' '+(o.asin||'')).toLowerCase())}"><input type="checkbox"><span class="nm" title="${esc(o.name||'')}">${esc(o.name||o.asin||'Item')}</span><span class="as">${esc(o.asin||'')}</span><span class="dt">${fmtDate(o.od)}</span><span class="vl">${money(o.etv)}</span></label>`).join(''):'<div class="rvpick-empty">No orders in your evaluation period yet.</div>');
+    host.innerHTML=`<div class="rvpick-hd"><input type="checkbox" class="hck" id="rvPickHdAll" aria-label="Select all shown" title="Select all shown"><button type="button" class="hs sl${rvSortKey==='sel'?(rvSortDir>0?' asc':' desc'):''}" data-s="sel" aria-label="Sort by Reviewed" title="Sort by Reviewed"></button>${[['name','Product','nm'],['asin','ASIN','as'],['od','Order Date','dt'],['ds','Days Since Shipped','ds'],['rm','Reminder','rm'],['etv','Value','vl']].map(([k,l,c])=>`<button type="button" class="hs ${c}${rvSortKey===k?(rvSortDir>0?' asc':' desc'):''}" data-s="${k}" aria-label="Sort by ${l||'Reviewed'}"${rvSortKey===k?` aria-sort="${rvSortDir>0?'ascending':'descending'}"`:''}>${l||'&#10003;'}</button>`).join('')}<span class="ac">Review</span></div>`+(list.length?list.map(o=>`<label class="rvpick-row" data-ss="${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}" data-rem="${esc(rqRem[rvKey(o)]||'')}" data-k="${esc(rvKey(o))}" data-a="${esc((o.asin||'').toLowerCase())}" data-n="${esc(((o.name||'')+' '+(o.asin||'')).toLowerCase())}"><input type="checkbox"><span class="nm" title="${esc(o.name||'')}">${esc(o.name||o.asin||'Item')}</span><span class="as">${esc(o.asin||'')}</span><span class="dt">${fmtDate(o.od)}</span><span class="ds">${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}</span><span class="rm"><input type="date" class="rqd" value="${esc(rqRem[rvKey(o)]||'')}" aria-label="Reminder date"><span class="due" hidden>Due</span></span><span class="vl">${money(o.etv)}</span><span class="ac">${o.asin?`<a href="https://www.amazon.com/review/create-review?asin=${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">Write Review</a>`:''}</span></label>`).join(''):'<div class="rvpick-empty">No orders in your evaluation period yet.</div>');
   }
   rvPickApply();
   const count=list.filter(o=>rvSel.has(rvKey(o))).length;
-  rvPickChips(count,list.length);
+  {const tdy=rqToday(),un=list.filter(o=>!rvSel.has(rvKey(o)));rvPickChips(count,list.length,un.filter(o=>o.sd!=null&&Math.floor((refMs-o.sd)/DAY)>=rqDays).length,un.filter(o=>rqRem[rvKey(o)]&&rqRem[rvKey(o)]<=tdy).length);}
   const inp=$('#rvRev');if(inp&&+inp.value!==count){inp.value=String(count);inp.dispatchEvent(new Event('input',{bubbles:true}));}
   return{count,total:list.length};
 }
@@ -2446,6 +2467,9 @@ function rvPickSync(active0,start,end){
   const host=document.getElementById('rvPickList');
   host.addEventListener('click',e=>{const b=e.target.closest('.hs');if(!b)return;const k=b.dataset.s;if(rvSortKey===k)rvSortDir*=-1;else{rvSortKey=k;rvSortDir=(k==='name'||k==='asin')?1:-1;}rvSortTick++;render();});
   host.addEventListener('change',e=>{if(e.target.id==='rvPickHdAll'){const on=e.target.checked;host.querySelectorAll('.rvpick-row:not([hidden])').forEach(row=>on?rvSel.add(row.dataset.k):rvSel.delete(row.dataset.k));rvPickSave();render();return;}const row=e.target.closest('.rvpick-row');if(!row)return;e.target.checked?rvSel.add(row.dataset.k):rvSel.delete(row.dataset.k);{const k=row.dataset.k;window.rvStay.add(k);setTimeout(()=>{window.rvStay.delete(k);rvPickApply();},900);}rvPickSave();render();});
+  host.addEventListener('change',e=>{if(!e.target.classList.contains('rqd'))return;const row=e.target.closest('.rvpick-row'),k=row.dataset.k;if(e.target.value)rqRem[k]=e.target.value;else delete rqRem[k];rqRemSave();render();});
+  document.getElementById('rqDays').addEventListener('change',e=>{const v=parseInt(e.target.value,10);rqDays=v>0?v:30;e.target.value=rqDays;rqSave('vine-rqdays',String(rqDays));render();});
+  document.getElementById('rqDays').value=rqDays;
   document.getElementById('rvPickSearch').addEventListener('input',rvPickApply);
   document.getElementById('rvPickX').addEventListener('click',()=>{const i=document.getElementById('rvPickSearch');i.value='';rvPickApply();i.focus();});
   const bulk=on=>{host.querySelectorAll('.rvpick-row:not([hidden])').forEach(row=>on?rvSel.add(row.dataset.k):rvSel.delete(row.dataset.k));rvPickSave();render();};
@@ -2468,6 +2492,8 @@ function rvPickSync(active0,start,end){
   });
   document.getElementById('rvPickNone').addEventListener('click',()=>bulkAsk(false));
 })();
+
+/* ===== Review Queue ===== */
 function renderReview(active0){
   const fcs=[],active=active0.filter(o=>o.od!=null&&o.od<=refMs&&o.sd!=null);
   const W=180,asOf=fmtDate(refMs);
