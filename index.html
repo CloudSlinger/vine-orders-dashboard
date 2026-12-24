@@ -533,6 +533,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 #drDlg .dr-pv{margin:0 0 16px;font-size:13px}
 #drDlg .dr-pv summary{cursor:pointer;color:var(--text2);font-weight:600}
 #drDlg .dr-pv pre{white-space:pre-wrap;font:inherit;font-size:12px;background:var(--surface2);border:1px solid var(--line);border-radius:var(--r);padding:10px;margin:8px 0 0;max-height:220px;overflow:auto}
+#drDlg .dr-steps{margin:0 0 14px;padding:10px 12px 10px 30px;font-size:13px;color:var(--text2);background:var(--surface2);border:1px solid var(--line);border-radius:var(--r);line-height:1.5}
 #drDlg .dr-note{font-size:12px;color:var(--muted);margin:0 0 12px}
 #drDlg .dr-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 #drDlg button,#drDlg .dr-act a{height:32px;padding:0 14px;border:1px solid var(--btn-border,var(--line));border-radius:16px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;box-shadow:none}
@@ -947,12 +948,13 @@ html{overflow-anchor:none}
 <dialog id="drDlg" aria-labelledby="drTitle">
   <div class="dr-in">
     <div class="dr-top"><div><div class="dr-eyebrow">AI Review Prompt</div><div class="dr-prod" id="drTitle"></div></div><button type="button" id="drClose" aria-label="Close">Close</button></div>
+    <ol class="dr-steps"><li>Jot down your own impressions of the item in My Notes.</li><li>Click <b>Copy AI Prompt</b>.</li><li>Paste it into an AI chatbot such as ChatGPT, Claude or Gemini.</li><li>Read what it writes and fix anything that is not true.</li><li>Copy the title and review into Amazon, then add your star rating and photos there.</li></ol>
     <div class="dr-sec"><label class="dr-l" for="drNotes">My Notes <span class="dr-m">Your own impressions: what you used it for, what you liked, what you did not, how it held up. Loose bullets are fine.</span></label><textarea id="drNotes" rows="6" spellcheck="true" autocomplete="off" placeholder="- Used it with my iPhone and desktop dock&#10;- Sound is clear, no hum&#10;- Fits fine with the case on"></textarea></div>
     <div class="dr-sec dr-row"><label class="dr-l" for="drLen">Length</label><select id="drLen"><option value="s">Short</option><option value="m">Medium</option><option value="d">Detailed</option></select><label class="dr-l" for="drTone">Tone</label><select id="drTone"><option value="c">Casual</option><option value="b">Balanced</option><option value="p">Professional</option></select></div>
     
     <div class="dr-act"><button type="button" id="drSave" class="dr-main">Save Notes</button><button type="button" id="drCopyPrompt">Copy AI Prompt</button><a id="drOpen" target="_blank" rel="noopener noreferrer">Open Review Page</a><button type="button" id="drClear">Clear Notes</button><span class="dr-st" id="drSt" role="status" aria-live="polite"></span></div>
     <details class="dr-pv"><summary>Preview Prompt</summary><pre id="drPreview"></pre></details>
-    <div class="dr-note">Paste the prompt into your AI chatbot. It will write a title and a review from your notes. Read it, fix anything that is not true, then paste both into Amazon and add your star rating and photos there.</div>
+    
   </div>
 </dialog>
 <script>/*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -2517,11 +2519,12 @@ function drSave(commit){
   const row=document.querySelector('#rvPickList .rvpick-row[data-k="'+(window.CSS&&CSS.escape?CSS.escape(drKey):drKey)+'"] .rqdraft');
   if(row){row.textContent=drLabel(drKey);row.classList.toggle('has',drHas(drKey));}
 }
+const drShort=o=>{let t=String(o.name||o.asin||'item').split(/\s[|\u2013\u2014-]\s|,|\(/)[0].trim().split(/\s+/);if(t.length>7)t=t.slice(0,7);return t.join(' ')||'item';};
 function drOpen(k){
   const o=(window.rvItems&&window.rvItems.get(k))||null;if(!o)return;
   drKey=k;drItem=o;const d=drAll[k]||{},g=id=>document.getElementById(id);
   g('drTitle').textContent=o.name||o.asin||'Item';
-  g('drNotes').value=d.n||'';g('drLen').value=DR_LEN[d.l]?d.l:'m';
+  g('drNotes').value=d.n||'';{const sn=drShort(o);g('drNotes').placeholder='- What I used the '+sn+' for\n- What I liked about it\n- What I did not like\n- How it held up, or how it compared with what I had before';}g('drLen').value=DR_LEN[d.l]?d.l:'m';
   g('drTone').value=DR_TONE[drPref.t]?drPref.t:'c';
   const a=g('drOpen');
   if(o.asin){a.href='https://www.amazon.com/review/create-review?asin='+encodeURIComponent(o.asin);a.removeAttribute('aria-disabled');}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true');}
