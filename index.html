@@ -973,7 +973,7 @@ body.empty main.wrap{padding-bottom:30px}
     <p class="note">Choose a year to review orders by order date. The totals include all loaded reports, regardless of page filters, and exclude forecast items. All other fields are optional.</p>
     <form id="cpaForm" autocomplete="off">
       <div class="cpaFields"><div class="cpaField"><div id="cpaHeadYear"></div><select id="cpaYear" required></select></div>
-      <div class="cpaField"><div id="cpaHeadBox"></div><input type="number" id="cpaBox" min="0" max="999999999.99" step=".01" placeholder="Amount from Box 1"></div>
+      <div class="cpaField"><div id="cpaHeadBox"></div><input type="text" inputmode="decimal" autocomplete="off" class="money-in" id="cpaBox" placeholder="Amount from Box 1"></div>
       </div><div id="taxSnapshot"></div>
       <div id="cpaSummary" aria-live="polite" class="callout"></div>
       <details><summary>Federal tax payments and notes for your tax preparer</summary>
@@ -3085,7 +3085,7 @@ function cpaHeading(key,label,help){
  $('#'+id).setAttribute('aria-describedby',desc);
  $('#cpaHead'+key).innerHTML='<label for="'+id+'">'+label+'</label>'+info(id).replace('aria-label="More information"','aria-label="Help for '+label+'" aria-describedby="'+desc+'"')+'<span hidden id="'+desc+'">'+esc(help)+'</span>';
 }
-$('#cpaAmounts').innerHTML=cpaPeriods.map((p,i)=>'<div class="cpaField"><div id="cpaHeadP'+i+'"></div><input type="number" id="cpaP'+i+'" min="0" max="999999999.99" step=".01" placeholder="Not paid"><small class="cpaHint" id="cpaHintP'+i+'"></small></div>').join('');
+$('#cpaAmounts').innerHTML=cpaPeriods.map((p,i)=>'<div class="cpaField"><div id="cpaHeadP'+i+'"></div><input type="text" inputmode="decimal" autocomplete="off" class="money-in" id="cpaP'+i+'" placeholder="Not paid"><small class="cpaHint" id="cpaHintP'+i+'"></small></div>').join('');
 cpaHeading('Year','Report year','Choose the year on your tax form. The PDF includes orders placed that year across all loaded reports, even if you filtered the dashboard. Forecasts are excluded.');
 cpaHeading('Box','Amazon 1099-NEC, Box 1 ($)','If Amazon sent you a Form 1099 for Vine (usually a 1099-NEC), find Box 1, “Nonemployee compensation.” If your form is a different type, check with your preparer which box applies. Enter that amount to compare it with your order total. For $1,250.50, type 1250.50. This is not tax owed. No form? Leave it blank.');
 cpaHeading('Notes','Notes for your tax preparer','Use this space for a question or something unusual, like a cancellation missing from your report. Your note appears in the PDF. Leave it blank if you have nothing to add. Avoid sensitive details like your Social Security number.');
@@ -3103,7 +3103,7 @@ function cpaLoad(){
  cpaSummary();
 }
 function cpaData(y,rows,entries,paid){
- const cents=v=>Math.round(Number(v)*100), amount=v=>v===''?null:cents(v);
+ const cents=v=>Math.round((parseFloat(v)||0)*100), amount=v=>v===''?null:cents(v);
  const q=cpaPeriods.map((period,i)=>({period,count:0,gross:0,adj:0,actual:amount(entries[i+2]),marked:paid[y+'-Q'+(i+1)]!=null}));
  let missing=0,cancel=0,cross=0,zero=0,first=Infinity,last=-Infinity;
  for(const o of rows){
@@ -3330,6 +3330,14 @@ cpaForm.onsubmit=e=>{
 
 let taxPaid={};
 try{const s=JSON.parse(localStorage.getItem('vine-taxpaid')||'null');if(s&&typeof s==='object'&&!Array.isArray(s))Object.keys(s).forEach(k=>{if(typeof s[k]==='number')taxPaid[k]=s[k];});}catch(e){}
+// money fields: digits and one decimal point only (strips $ , spaces and letters, even when pasted), max 2 decimals
+document.addEventListener('input',e=>{
+  const t=e.target;if(!t||!t.classList||!t.classList.contains('money-in'))return;
+  let v=t.value.replace(/[^0-9.]/g,'');const d=v.indexOf('.');
+  if(d>=0)v=v.slice(0,d+1)+v.slice(d+1).replace(/\./g,'').slice(0,2);
+  v=v.slice(0,13);
+  if(v!==t.value)t.value=v;
+},true);
 let taxAmt={};try{const a=JSON.parse(localStorage.getItem('vine-taxamt')||'null');if(a&&typeof a==='object'&&!Array.isArray(a))Object.keys(a).forEach(k=>{if(typeof a[k]==='number'&&a[k]>=0&&isFinite(a[k]))taxAmt[k]=a[k];});}catch(e){}
 function saveTaxAmt(){try{localStorage.setItem('vine-taxamt',JSON.stringify(taxAmt));}catch(e){}}
 const r2=v=>Math.round(v*100)/100;
@@ -3361,7 +3369,7 @@ function renderTax(){
   const status=d=>d.paid?paidPill:(isPastDue(d)?'<span class="badge bad">Past Due</span>':d.dueA<T.todayMs?'<span class="badge">Nothing Owed</span>':d===next?'<span class="badge warn">Next Due</span>':'Upcoming');
   T.defs.forEach(d=>{d.st=d.paid?4:(d.dueA<T.todayMs?0:(d===next?1:2));});
   $('#taxTable').innerHTML='<tr>'+sth('Quarter','str',true)+sth('Income Period'+info('income'),'num',true)+sth('Orders')+sth('Order Value')+sth('Estimated Payment')+sth('Amount Paid')+sth('Due Date','numa')+sth('Status'+info('Status'),'num')+'<th>Paid</th></tr>'
-    +T.defs.map(d=>`<tr><td data-v="${d.q}">${d.q}</td><td data-v="${d.s}" style="text-align:left">${d.period}</td><td>${d.n}</td><td data-v="${d.val}">${money(d.val)}</td><td data-v="${d.tax}"><b>${money(d.tax)}</b></td><td data-v="${d.paid?d.amt:-1}">${d.paid?`<input type="number" class="amtin" data-key="${d.key}" min="0" step="0.01" value="${d.amt.toFixed(2)}" aria-label="Amount paid for ${d.q}">`:'<span class="amtnone">Not Paid</span>'}</td><td data-v="${d.dueA}">${fmtDate(d.dueA)}${d.dueA!==d.due?` <span style="color:var(--muted)">(statutory ${fmtShort(d.due)})</span>`:''}</td><td data-v="${d.st}">${status(d)}</td><td><button class="paidbtn" data-key="${d.key}" aria-pressed="${d.paid}" title="${d.paid?'Paid on '+fmtDate(taxPaid[d.key])+'. Click to undo.':'Mark this payment as paid'}">${d.paid?'Undo':'Mark Paid'}</button></td></tr>`).join('')
+    +T.defs.map(d=>`<tr><td data-v="${d.q}">${d.q}</td><td data-v="${d.s}" style="text-align:left">${d.period}</td><td>${d.n}</td><td data-v="${d.val}">${money(d.val)}</td><td data-v="${d.tax}"><b>${money(d.tax)}</b></td><td data-v="${d.paid?d.amt:-1}">${d.paid?`<input type="text" inputmode="decimal" autocomplete="off" class="amtin money-in" data-key="${d.key}" value="${d.amt.toFixed(2)}" aria-label="Amount paid for ${d.q}">`:'<span class="amtnone">Not Paid</span>'}</td><td data-v="${d.dueA}">${fmtDate(d.dueA)}${d.dueA!==d.due?` <span style="color:var(--muted)">(statutory ${fmtShort(d.due)})</span>`:''}</td><td data-v="${d.st}">${status(d)}</td><td><button class="paidbtn" data-key="${d.key}" aria-pressed="${d.paid}" title="${d.paid?'Paid on '+fmtDate(taxPaid[d.key])+'. Click to undo.':'Mark this payment as paid'}">${d.paid?'Undo':'Mark Paid'}</button></td></tr>`).join('')
     +`<tr class="tot"><td>Total</td><td>Full Year</td><td>${T.n}</td><td>${money(T.totVal)}</td><td>${money(T.totTax)}</td><td>${paidList.length?money(paidSum):''}</td><td></td><td></td><td></td></tr>`;
   $('#taxLegend').innerHTML=`<span><i style="border-color:var(--s1)"></i>Cumulative Estimated Tax</span><span><i style="border-color:var(--s2);border-top-width:4px"></i>April 15 Due Date</span><span><i style="border-color:var(--text2);border-top-style:dashed"></i>Other Due Dates</span><span><i class="sw" style="background:var(--s1);opacity:.1"></i>Alternating Income Periods</span>`;
 }
