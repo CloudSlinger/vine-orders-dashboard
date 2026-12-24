@@ -513,16 +513,17 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 .rq-days{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--text);margin:0 0 10px;font-weight:500}
 .rq-days input{width:72px;height:28px;font-size:13px;text-align:right}
 .rvpick-list{overflow-x:auto}
-.rvpick-row,.rvpick-hd{min-width:1060px}
-.rvpick-row .ds,.rvpick-hd .ds{flex:none;width:140px;text-align:right;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rvpick-row,.rvpick-hd{min-width:1130px}
+.rvpick-row .ds,.rvpick-hd .ds{flex:none;width:78px;text-align:right;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .rvpick-row .rm,.rvpick-hd .rm{flex:none;width:136px;font-size:12px}
-.rvpick-row .ac,.rvpick-hd .ac{flex:none;width:110px;font-size:12px;white-space:nowrap}
+.rvpick-row .ac,.rvpick-hd .ac{flex:none;width:230px;font-size:12px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.rvpick-row .ac button{height:26px;padding:0 10px;border:1px solid var(--btn-border,var(--line));border-radius:13px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:none}
 .rvpick-row .rm input{height:26px;font-size:12px;padding:0 4px;margin:0!important;width:128px}
 .rvpick-row .rm .due{color:#b3261e;font-weight:700;margin-left:4px}
 .rvpick-row.ov .ds{color:#b3261e;font-weight:700}
 .rvpick-row .ac a{display:inline-flex;align-items:center;height:26px;padding:0 10px;border:1px solid var(--btn-border,var(--line));border-radius:13px;background:var(--surface);color:var(--text);text-decoration:none;font-size:12px;font-weight:600;white-space:nowrap}
 .rvpick-hd .ac{font-weight:600;color:var(--text2);padding:9px 0}
-.rvpick-hd .hs.ds{text-align:right}
+.rvpick-hd .hs.ds{text-align:right;white-space:normal;line-height:1.15;padding:5px 0}
 html{overflow-anchor:none}
 </style>
 </head>
@@ -2439,7 +2440,7 @@ function rvPickApply(){
   $('#rvPickX').hidden=!$('#rvPickSearch').value;let q=($('#rvPickSearch').value||'').trim();{const m=q.match(/(?:\/(?:dp|gp\/product|gp\/aw\/d|product|d)\/|[?&]asin=)([A-Za-z0-9]{10})(?![A-Za-z0-9])/i);if(m)q=m[1];}q=q.toLowerCase();const f=rvFilter;
   $('#rvPickList').querySelectorAll('.rvpick-row').forEach(row=>{
     const on=rvSel.has(row.dataset.k),isOv=!on&&+row.dataset.ss>=rqDays,isDue=!on&&!!row.dataset.rem&&row.dataset.rem<=rqToday();
-    row.querySelector('input').checked=on;row.classList.toggle('ov',isOv);const dd=row.querySelector('.rm .due');if(dd)dd.hidden=!isDue;
+    row.querySelector('input').checked=on;row.classList.toggle('ov',isOv);const mb=row.querySelector('.rqmark');if(mb)mb.textContent=on?'Undo Done':'Mark Done';const dd=row.querySelector('.rm .due');if(dd)dd.hidden=!isDue;
     const fm=f==='all'||(f==='sel'?on:f==='unsel'?!on:f==='over'?isOv:isDue);
     row.hidden=!((!q||row.dataset.n.includes(q))&&(fm||window.rvStay.has(row.dataset.k)));
   });
@@ -2455,7 +2456,7 @@ function rvPickSync(active0,start,end){
   const host=$('#rvPickList');
   if(sig!==rvPickSig){
     rvPickSig=sig;
-    host.innerHTML=`<div class="rvpick-hd"><input type="checkbox" class="hck" id="rvPickHdAll" aria-label="Select all shown" title="Select all shown"><button type="button" class="hs sl${rvSortKey==='sel'?(rvSortDir>0?' asc':' desc'):''}" data-s="sel" aria-label="Sort by Reviewed" title="Sort by Reviewed"></button>${[['name','Product','nm'],['asin','ASIN','as'],['od','Order Date','dt'],['ds','Days Since Shipped','ds'],['rm','Reminder','rm'],['etv','Value','vl']].map(([k,l,c])=>`<button type="button" class="hs ${c}${rvSortKey===k?(rvSortDir>0?' asc':' desc'):''}" data-s="${k}" aria-label="Sort by ${l||'Reviewed'}"${rvSortKey===k?` aria-sort="${rvSortDir>0?'ascending':'descending'}"`:''}>${l||'&#10003;'}</button>`).join('')}<span class="ac">Review</span></div>`+(list.length?list.map(o=>`<label class="rvpick-row" data-ss="${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}" data-rem="${esc(rqRem[rvKey(o)]||'')}" data-k="${esc(rvKey(o))}" data-a="${esc((o.asin||'').toLowerCase())}" data-n="${esc(((o.name||'')+' '+(o.asin||'')).toLowerCase())}"><input type="checkbox"><span class="nm" title="${esc(o.name||'')}">${esc(o.name||o.asin||'Item')}</span><span class="as">${esc(o.asin||'')}</span><span class="dt">${fmtDate(o.od)}</span><span class="ds">${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}</span><span class="rm"><input type="date" class="rqd" value="${esc(rqRem[rvKey(o)]||'')}" aria-label="Reminder date"><span class="due" hidden>Due</span></span><span class="vl">${money(o.etv)}</span><span class="ac">${o.asin?`<a href="https://www.amazon.com/review/create-review?asin=${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">Write Review</a>`:''}</span></label>`).join(''):'<div class="rvpick-empty">No orders in your evaluation period yet.</div>');
+    host.innerHTML=`<div class="rvpick-hd"><input type="checkbox" class="hck" id="rvPickHdAll" aria-label="Select all shown" title="Select all shown"><button type="button" class="hs sl${rvSortKey==='sel'?(rvSortDir>0?' asc':' desc'):''}" data-s="sel" aria-label="Sort by Reviewed" title="Sort by Reviewed"></button>${[['name','Product','nm'],['asin','ASIN','as'],['od','Order Date','dt'],['ds','Days Since Shipped','ds'],['rm','Reminder','rm'],['etv','Value','vl']].map(([k,l,c])=>`<button type="button" class="hs ${c}${rvSortKey===k?(rvSortDir>0?' asc':' desc'):''}" data-s="${k}" aria-label="Sort by ${l||'Reviewed'}"${rvSortKey===k?` aria-sort="${rvSortDir>0?'ascending':'descending'}"`:''}>${l||'&#10003;'}</button>`).join('')}<span class="ac">Review</span></div>`+(list.length?list.map(o=>`<label class="rvpick-row" data-ss="${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}" data-rem="${esc(rqRem[rvKey(o)]||'')}" data-k="${esc(rvKey(o))}" data-a="${esc((o.asin||'').toLowerCase())}" data-n="${esc(((o.name||'')+' '+(o.asin||'')).toLowerCase())}"><input type="checkbox"><span class="nm" title="${esc(o.name||'')}">${esc(o.name||o.asin||'Item')}</span><span class="as">${esc(o.asin||'')}</span><span class="dt">${fmtDate(o.od)}</span><span class="ds">${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}</span><span class="rm"><input type="date" class="rqd" value="${esc(rqRem[rvKey(o)]||'')}" aria-label="Reminder date"><span class="due" hidden>Due</span></span><span class="vl">${money(o.etv)}</span><span class="ac">${o.asin?`<a href="https://www.amazon.com/review/create-review?asin=${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">Write Review</a>`:''}<button type="button" class="rqmark">Mark Done</button></span></label>`).join(''):'<div class="rvpick-empty">No orders in your evaluation period yet.</div>');
   }
   rvPickApply();
   const count=list.filter(o=>rvSel.has(rvKey(o))).length;
@@ -2467,6 +2468,7 @@ function rvPickSync(active0,start,end){
   const host=document.getElementById('rvPickList');
   host.addEventListener('click',e=>{const b=e.target.closest('.hs');if(!b)return;const k=b.dataset.s;if(rvSortKey===k)rvSortDir*=-1;else{rvSortKey=k;rvSortDir=(k==='name'||k==='asin')?1:-1;}rvSortTick++;render();});
   host.addEventListener('change',e=>{if(e.target.id==='rvPickHdAll'){const on=e.target.checked;host.querySelectorAll('.rvpick-row:not([hidden])').forEach(row=>on?rvSel.add(row.dataset.k):rvSel.delete(row.dataset.k));rvPickSave();render();return;}const row=e.target.closest('.rvpick-row');if(!row)return;e.target.checked?rvSel.add(row.dataset.k):rvSel.delete(row.dataset.k);{const k=row.dataset.k;window.rvStay.add(k);setTimeout(()=>{window.rvStay.delete(k);rvPickApply();},900);}rvPickSave();render();});
+  host.addEventListener('click',e=>{const bt=e.target.closest('.rqmark');if(!bt)return;e.preventDefault();const row=bt.closest('.rvpick-row'),k=row.dataset.k;rvSel.has(k)?rvSel.delete(k):rvSel.add(k);window.rvStay.add(k);setTimeout(()=>{window.rvStay.delete(k);rvPickApply();},900);rvPickSave();render();});
   host.addEventListener('change',e=>{if(!e.target.classList.contains('rqd'))return;const row=e.target.closest('.rvpick-row'),k=row.dataset.k;if(e.target.value)rqRem[k]=e.target.value;else delete rqRem[k];rqRemSave();render();});
   document.getElementById('rqDays').addEventListener('change',e=>{const v=parseInt(e.target.value,10);rqDays=v>0?v:30;e.target.value=rqDays;rqSave('vine-rqdays',String(rqDays));render();});
   document.getElementById('rqDays').value=rqDays;
