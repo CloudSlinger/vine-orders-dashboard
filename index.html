@@ -1073,9 +1073,9 @@ Required Notice: © 2026 CloudSlinger · VineDashboard
 <dialog id="drDlg" aria-labelledby="drTitle">
   <div class="dr-in">
     <div class="dr-top"><div><div class="dr-eyebrow">Review Helper</div><div class="dr-prod" id="drTitle"></div></div><button type="button" id="drClose" aria-label="Close">Close</button></div>
-    <ol class="dr-steps"><li>Jot down your own impressions of the item in My Notes.</li><li>Click <b>Copy AI Prompt</b>.</li><li>Paste it into an AI chatbot such as ChatGPT, Claude or Gemini.</li><li>Read what it writes and fix anything that is not true.</li><li>Copy the title and review into Amazon, then add your star rating and photos there.</li></ol>
+    <ol class="dr-steps"><li>Jot down your own impressions of the item in My Notes and pick your star rating.</li><li>Click <b>Copy AI Prompt</b>.</li><li>Paste it into an AI chatbot such as ChatGPT, Claude or Gemini.</li><li>Read what it writes and fix anything that is not true.</li><li>Copy the title and review into Amazon, then add your star rating and photos there.</li></ol>
     <div class="dr-sec"><label class="dr-l" for="drNotes">My Notes <span class="dr-m">Your own impressions: what you used it for, what you liked, what you did not, how it held up. Loose bullets are fine.</span></label><textarea id="drNotes" rows="6" spellcheck="true" autocomplete="off" placeholder="- Used it with my iPhone and desktop dock&#10;- Sound is clear, no hum&#10;- Fits fine with the case on"></textarea></div>
-    <div class="dr-sec dr-row"><label class="dr-l" for="drLen">Length</label><select id="drLen"><option value="s">Short</option><option value="m">Medium</option><option value="d">Detailed</option></select><label class="dr-l" for="drTone">Tone</label><select id="drTone"><option value="c">Casual</option><option value="b">Balanced</option><option value="p">Professional</option></select></div>
+    <div class="dr-sec dr-row"><label class="dr-l" for="drLen">Length</label><select id="drLen"><option value="s">Short</option><option value="m">Medium</option><option value="d">Detailed</option></select><label class="dr-l" for="drTone">Tone</label><select id="drTone"><option value="c">Casual</option><option value="b">Balanced</option><option value="p">Professional</option></select><label class="dr-l" for="drRate">Star Rating</label><select id="drRate"><option value="">Let AI Choose</option><option value="5">5 Stars</option><option value="4">4 Stars</option><option value="3">3 Stars</option><option value="2">2 Stars</option><option value="1">1 Star</option></select></div>
     
     <div class="dr-act"><button type="button" id="drSave" class="dr-main"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Save Notes</button><button type="button" id="drCopyPrompt"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy AI Prompt</button><a id="drOpen" target="_blank" rel="noopener noreferrer">Open Review Page</a><button type="button" id="drClear">Clear Notes</button><span class="dr-st" id="drSt" role="status" aria-live="polite"></span></div>
     <details class="dr-pv"><summary>Preview Prompt</summary><pre id="drPreview"></pre></details>
@@ -2623,11 +2623,11 @@ const drHas=k=>{const d=drAll[k];return !!(d&&d.n&&d.n.trim());};
 const drLabel=k=>'Review Helper';
 const drTip=k=>!drHas(k)?'Add notes and copy an AI prompt for a review':(drAll[k].ok===true?'Notes saved. Click to edit.':'Draft autosaved. Click to continue.');
 const drPersist=()=>{rqSave('vine-drafts',JSON.stringify(drAll));rqSave('vine-drprefs',JSON.stringify(drPref));};
-const DR_LEN={s:'Short: 2 to 3 sentences',m:'Medium: one short paragraph of about 80 to 120 words',d:'Detailed: 2 to 3 short paragraphs of about 150 to 250 words'};
+const DR_LEN={s:'Short: one short paragraph of 2 to 4 sentences',m:'Medium: 2 short paragraphs, about 100 to 150 words in all',d:'Detailed: 3 to 4 short paragraphs, about 200 to 300 words in all'};
 const DR_TONE={c:'Casual and friendly, like talking to a friend',b:'Balanced and matter-of-fact, fair about both good and bad points',p:'Professional and polished, but still personal'};
 const drPrompt=()=>{
   const g=id=>document.getElementById(id);
-  const name=(drItem&&(drItem.name||drItem.asin))||'this product',notes=g('drNotes').value.trim(),len=DR_LEN[g('drLen').value]||DR_LEN.m,tone=DR_TONE[g('drTone').value]||DR_TONE.c;
+  const name=(drItem&&(drItem.name||drItem.asin))||'this product',notes=g('drNotes').value.trim(),len=DR_LEN[g('drLen').value]||DR_LEN.m,tone=DR_TONE[g('drTone').value]||DR_TONE.c,rate=g('drRate').value;
   return `Write an honest Amazon product review for me, based only on my notes below.
 
 PRODUCT: ${name}
@@ -2635,29 +2635,32 @@ PRODUCT: ${name}
 
 LENGTH: ${len}
 TONE: ${tone}
+MY STAR RATING: ${rate?rate+' out of 5':'(not set)'}
 
 MY NOTES:
 ${notes||'(none yet)'}
 
 RULES:
 1. Use only the facts and opinions in my notes. Do not add features, specifications, results, comparisons or experiences that are not in them.
-2. Write in the first person, as me. Plain text only: no emojis, markdown, bullet points, hashtags, or quotation marks around the text.
+2. Write in the first person, as me, in plain language. No emojis, bullet points, hashtags, or quotation marks around the text. The only bold text allowed is the title and the rating line.
 3. If my notes are too thin for a good review, ask me up to 3 short questions first and wait for my answers.
 4. Do not mention that you are an AI, and do not mention that these are notes.
+5. If I gave a star rating, use it exactly. If it says not set, choose a whole-number rating from 1 to 5 that fits how positive or negative my notes are, and do not mention that you chose it.
 
-REPLY FORMAT (use these exact labels, with nothing before them):
-TITLE: a review title of 80 characters or fewer
-REVIEW: the review text
-CHECK: any claim in the review that you were not sure came from my notes, or "None"`;
+REPLY FORMAT (nothing before the title, no labels such as TITLE or REVIEW):
+1. A bold heading: the review title, 80 characters or fewer, that sums up my verdict.
+2. The review text, in the number of paragraphs the length asks for, separated by blank lines.
+3. A final line in bold, in exactly this form: **Rating: ${rate?rate:'X'} out of 5 stars**${rate?'':' (replace X with your chosen rating)'}
+4. After a blank line, a short line starting with "Check:" naming any claim you were not sure came from my notes, or "Check: None"`;
 };
 let drKey=null,drItem=null,drTimer=null;
 function drStatus(t){const e=document.getElementById('drSt');if(e){e.textContent=t;clearTimeout(drTimer);if(t)drTimer=setTimeout(()=>{e.textContent='';},2200);}}
 function drSave(commit){
   if(!drKey)return;
   const g=id=>document.getElementById(id);
-  const d={n:g('drNotes').value,l:g('drLen').value,ok:commit===true};
+  const d={n:g('drNotes').value,l:g('drLen').value,r:g('drRate').value,ok:commit===true};
   if(d.n.trim())drAll[drKey]=d;else delete drAll[drKey];
-  drPref={t:g('drTone').value};
+  drPref={t:g('drTone').value,l:g('drLen').value};
   drPersist();g('drPreview').textContent=drPrompt();drStatus(!drHas(drKey)?'Saved':commit===true?'Saved':'Notes Autosaved. Click Save Notes to finish.');
   const row=document.querySelector('#rvPickList .rvpick-row[data-k="'+(window.CSS&&CSS.escape?CSS.escape(drKey):drKey)+'"] .rqdraft');
   if(row){row.textContent=drLabel(drKey);row.title=drTip(drKey);row.classList.toggle('has',drHas(drKey));}
@@ -2667,8 +2670,8 @@ function drOpen(k){
   const o=(window.rvItems&&window.rvItems.get(k))||null;if(!o)return;
   drKey=k;drItem=o;const d=drAll[k]||{},g=id=>document.getElementById(id);
   g('drTitle').textContent=o.name||o.asin||'Item';
-  g('drNotes').value=d.n||'';{const sn=drShort(o);g('drNotes').placeholder='- What I used the '+sn+' for\n- What I liked about it\n- What I did not like\n- How it held up, or how it compared with what I had before';}g('drLen').value=DR_LEN[d.l]?d.l:'m';
-  g('drTone').value=DR_TONE[drPref.t]?drPref.t:'c';
+  g('drNotes').value=d.n||'';{const sn=drShort(o);g('drNotes').placeholder='- What I used the '+sn+' for\n- What I liked about it\n- What I did not like\n- How it held up, or how it compared with what I had before';}g('drLen').value=DR_LEN[drPref.l]?drPref.l:(DR_LEN[d.l]?d.l:'m');
+  g('drTone').value=DR_TONE[drPref.t]?drPref.t:'c';g('drRate').value=/^[1-5]$/.test(d.r||'')?d.r:'';
   const a=g('drOpen');
   if(o.asin){a.href='https://www.amazon.com/review/create-review?asin='+encodeURIComponent(o.asin);a.removeAttribute('aria-disabled');}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true');}
   g('drClear').textContent='Clear Notes';g('drPreview').textContent=drPrompt();drStatus('');
@@ -2686,13 +2689,13 @@ function drCopy(text,label){
   dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
   dlg.addEventListener('close',()=>{drKey=null;drItem=null;clearTimeout(ask);ask=null;});
   ['drNotes'].forEach(id=>g(id).addEventListener('input',()=>drSave()));
-  ['drLen','drTone'].forEach(id=>g(id).addEventListener('change',()=>drSave()));
+  ['drLen','drTone','drRate'].forEach(id=>g(id).addEventListener('change',()=>drSave()));
   g('drSave').addEventListener('click',()=>{if(!g('drNotes').value.trim()){drStatus('Add a few notes first');g('drNotes').focus();return;}drSave(true);});
   g('drCopyPrompt').addEventListener('click',()=>{if(!g('drNotes').value.trim()){drStatus('Add a few notes first');g('drNotes').focus();return;}drCopy(drPrompt(),'Prompt');});
   let ask=null;
   g('drClear').addEventListener('click',e=>{
     if(!ask){ask=setTimeout(()=>{ask=null;e.target.textContent='Clear Notes';},5000);e.target.textContent='Confirm Clear?';return;}
-    clearTimeout(ask);ask=null;g('drNotes').value='';g('drLen').value='m';drSave(true);e.target.textContent='Clear Notes';drStatus('Notes Cleared');
+    clearTimeout(ask);ask=null;g('drNotes').value='';g('drRate').value='';drSave(true);e.target.textContent='Clear Notes';drStatus('Notes Cleared');
   });
 })();
 let rvSel=(()=>{try{const a=JSON.parse(localStorage.getItem('vine-rvpick')||'[]');return new Set((Array.isArray(a)?a:[]).map(x=>String(x).includes('|')?String(x).split('|')[1]:String(x)).map(x=>x.toUpperCase()).filter(Boolean));}catch(_){return new Set();}})();
