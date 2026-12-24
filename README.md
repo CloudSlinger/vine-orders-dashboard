@@ -42,6 +42,7 @@ A browser-based dashboard for Amazon Vine itemized reports. Track orders, shipme
 - See **Days Since Order** and **Days Since Shipped**. Set an **Overdue After** number of days to highlight items that have waited too long.
 - Set a reminder date on any item. It shows as **Due** when you open the dashboard. The dashboard cannot send alerts.
 - **Write Review** opens the item's Amazon review page. Product names link to the product page.
+- Set a reminder date on any item with **+ Set Reminder**; it is flagged **Due** when the date arrives.
 
 ### Review Helper
 
@@ -49,6 +50,13 @@ A browser-based dashboard for Amazon Vine itemized reports. Track orders, shipme
 - Paste the prompt into any AI chatbot. It asks for a title and a review written only from your notes, with a check list of anything it was unsure about.
 - Notes autosave as you type and are marked as saved when you select **Save Notes**. The button shows a blue outline when an item has notes.
 - The dashboard does not contact any AI service and does not write reviews for you. You read the result, correct anything that is not true, and post it on Amazon yourself. Reviews should reflect your own experience with the product.
+
+### CPA Tax Report
+
+- Pick a year to review orders by order date across all loaded reports, whatever the page filters are set to. Forecast items are left out.
+- Optionally enter your Form 1099 Box 1 amount to compare it with your net estimated tax value, add the federal payments you made for each estimated tax period, and leave notes for your tax preparer.
+- Download a **Summary PDF**, a **Detailed PDF**, or a **ZIP** package with both PDFs, a separate 1099 comparison, Excel records, fillable expense and item disposition templates, and your notes.
+- Everything is built in your browser and works offline. What you type stays in the open tab and is not saved. It is for review only and is not tax advice.
 
 ### Layout and Data
 
@@ -68,7 +76,7 @@ This project is provided "as is," without warranty of any kind. To the fullest e
 
 ## Trademarks
 
-Amazon, Amazon Vine, and related names and colors are trademarks of Amazon.com, Inc. or its affiliates and are used only to describe the report format this tool reads. This project is not affiliated with or endorsed by Amazon.
+Amazon, Amazon Vine, and related names are trademarks of Amazon.com, Inc. or its affiliates and are used only to describe the report format this tool reads. This project is not affiliated with or endorsed by Amazon.
 
 ## Third-Party Software
 

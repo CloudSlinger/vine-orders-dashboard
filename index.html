@@ -684,6 +684,32 @@ body.empty main.wrap{padding-bottom:30px}
 .rvpick-row .ac .rqmark.undo{background:transparent;border-color:var(--btn-border,var(--line));color:var(--text)}
 .rvpick-paste textarea{padding:10px 12px;line-height:1.4;background:var(--surface,#fff);border:1px solid var(--line);border-radius:10px;color:var(--text)}
 .rvpick-paste textarea::placeholder{color:var(--muted)}
+#cpaForm,#cpaForm details[open]{display:grid;gap:12px;min-width:0}
+.cpaFields{display:flex;align-items:end;flex-wrap:wrap;gap:14px}
+#cpaForm .cpaField{display:grid;gap:6px;font-weight:600;font-size:13px;flex:1 1 155px;min-width:0}
+#cpaForm input,#cpaForm select{width:100%;box-sizing:border-box;min-width:0;padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:inherit}
+#cpaGet{background:var(--yel);color:var(--yel-text);border:1px solid var(--yel-border);border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer}
+#cpaGet:hover{background:var(--yel-hover)}
+#cpaForm summary{cursor:pointer;font-weight:600;margin-bottom:10px}
+#cpaForm .cpaField>div{display:flex;align-items:center}
+#cpaForm .cpaField label{font-size:13px;font-weight:600}
+#cpaForm .info{padding:5px;margin-left:2px;flex:none}
+#cpaForm .info:focus-visible{outline:2px solid var(--s1)}
+#cpaForm details{padding-top:5px}
+#cpaAmounts{margin:12px 0}
+#cpaError:empty{display:none}
+#winTable .periodBand{background:var(--s1soft);text-align:left;padding:7px 12px;font-size:13px;font-weight:600;color:var(--text)}
+.periodBand>span{display:inline-flex;align-items:center;gap:8px}
+.periodBand .info{margin:0;padding:4px;color:#246fb6}
+.periodBand .info:focus-visible{outline:2px solid currentColor}
+:root[data-theme="dark"] .periodBand .info{color:#87caff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .periodBand .info{color:#87caff}}
+#taxSnapshot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+#taxSnapshot>div{padding:14px;border-radius:12px;background:var(--surface2);font-size:13px;color:var(--text2)}
+#taxSnapshot b{display:block;font-size:20px;color:var(--text);margin-top:5px;overflow-wrap:anywhere}
+#taxSnapshot>div:nth-child(3){background:var(--s1soft)}
+#taxSnapshot>div:nth-child(3) b{color:var(--s1)}
+#cpaForm button[type=submit]{min-height:43px;padding:10px 16px;font-weight:600}
 </style>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 </head>
@@ -935,6 +961,24 @@ body.empty main.wrap{padding-bottom:30px}
     <div class="tscroll"><table id="taxTable"></table></div>
   </div>
 
+  <div class="card tracker-card" id="cpaCard">
+    <h2><svg class="vdi" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h6"/></svg>CPA Tax Report</h2>
+    <p class="note">Choose a year to review orders by order date. The totals include all loaded reports, regardless of page filters, and exclude forecast items. All other fields are optional.</p>
+    <form id="cpaForm" autocomplete="off">
+      <div class="cpaFields"><div class="cpaField"><div id="cpaHeadYear"></div><select id="cpaYear" required></select></div>
+      <div class="cpaField"><div id="cpaHeadBox"></div><input type="number" id="cpaBox" min="0" max="999999999.99" step=".01" placeholder="Amount from Box 1"></div>
+      </div><div id="taxSnapshot"></div>
+      <div id="cpaSummary" aria-live="polite" class="callout"></div>
+      <details><summary>Federal tax payments and notes for your tax preparer (optional)</summary>
+      <p class="note">Use your IRS payment confirmations. Enter what you paid for each period. Skip these fields if you didn’t make estimated payments or aren’t sure.</p>
+      <div class="cpaFields" id="cpaAmounts"></div>
+      <div class="cpaField"><div id="cpaHeadNotes"></div><input id="cpaNotes" maxlength="220" placeholder="Example: I ordered an item in December and it shipped in January. Which year should I check?"></div></details>
+      <p class="note">Entries stay in this tab until you reload or clear all reports. Keep a copy of your PDF. This summary is for review only and does not provide tax advice.</p>
+      <div class="cpaFields"><button id="cpaGet" type="submit" value="zip">Download CPA Package (ZIP)</button><button type="submit" value="detail">Detailed PDF</button><button type="submit" value="summary">Summary PDF</button></div>
+      <p class="note">Summary PDF includes one page. Detailed PDF adds monthly totals, itemized orders, cancellations and cross-year records. The ZIP includes both PDFs, a separate 1099 comparison, Excel records, fillable expense and disposition templates, and your notes. Share securely.</p>
+      <div role="alert" id="cpaError"></div>
+    </form>
+  </div>
   <div class="card">
     <h2><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v17h17M9 15v-4m5 4V5m5 10V9"/></svg>Orders by Month</h2>
     <p class="note">Grouped by order date. “Shipped” shows how many of that month's orders, including cancelled ones, have a ship date.</p>
@@ -1060,7 +1104,7 @@ body.empty main.wrap{padding-bottom:30px}
 <script>(() => {
   const first = 2026;
   const year = new Date().getFullYear();
-  const years = year > first ? first + '–' + year : String(first);
+  const years = year > first ? first + '-' + year : String(first);
   document.querySelector('meta[name="copyright"]').content = '© ' + years + ' CloudSlinger';
   document.getElementById('copyrightYears').textContent = years;
 })();</script>
@@ -1180,6 +1224,8 @@ const statusPill = ongoing => ongoing
   : '<span class="stat"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="currentColor"/><path d="M5 9.2l2.7 2.7L13 6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Ended</span>';
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TIPS={
+  winSingle:'Each order appears in one row here. An order placed 45 days before the selected date appears only in 31 to 60 Days Ago. Last 30 Days includes the selected date and the 30 days before it.',
+  winTotal:'Each longer period includes the shorter ones. For example, Last 90 Days includes every order in Last 30 Days and Last 60 Days. Do not add these rows together.', 
   searches:'Keywords you search for on Amazon Vine. Click one to open the Vine items page for it in a new tab. Saved searches stay in this browser and are included in the backup file.',
   count:'The as-of date for the 30, 60, 90 and 180 day totals and for both limit trackers. Today uses the current date. Latest Order uses the date of your newest order.',
   window:'The number of days counted in each rolling total.',
@@ -1373,6 +1419,7 @@ function renderLoaded(){
   $('#loadNote').textContent=[...(dupCount?[`${dupCount} order${dupCount===1?'':'s'} appeared in more than one report and ${dupCount===1?'was':'were'} merged (ship and cancel dates are kept from whichever report has them).`]:[]),...warnings].join(' ');
 }
 function showEmpty(msg){
+  cpaDrafts.clear();cpaForm.reset();cpaFields.forEach(f=>f.value="");cpaYear.innerHTML="";
   orders=[];datasets=[];warnings=[];persistData();
   document.body.classList.add('empty');
   const m=$('#emptyMsg');m.textContent=msg;m.classList.remove('err');
@@ -2642,7 +2689,7 @@ ${notes||'(none yet)'}
 
 RULES:
 1. Use only the facts and opinions in my notes. Do not add features, specifications, results, comparisons or experiences that are not in them.
-2. Write in the first person, as me, in plain language. No emojis, bullet points, hashtags, or quotation marks around the text. The only bold text allowed is the title and the rating line.
+2. Write in the first person, as me, in plain language. Avoid em dashes and en dashes in the title and review. Use commas, periods or the word "to" for ranges. No emojis, bullet points, hashtags, or quotation marks around the text. The only bold text allowed is the title and the rating line.
 3. If my notes are too thin for a good review, ask me up to 3 short questions first and wait for my answers.
 4. Do not mention that you are an AI, and do not mention that these are notes.
 5. If I gave a star rating, use it exactly. If it says not set, choose a whole-number rating from 1 to 5 that fits how positive or negative my notes are, and do not mention that you chose it.
@@ -3023,6 +3070,238 @@ function computeTax(){
   const totVal=sum(defs.map(d=>d.val)),today=new Date(),todayMs=Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
   return{cxN:cxY.length,fcN:fcY.length,fcVal:sum(fcY.map(o=>o.etv)),years,y,rate,defs,cum,totVal,totTax:totVal*rate,todayMs,n:inYear.length,lastOd:inYear.length?inYear[inYear.length-1].od:null};
 }
+const cpaDrafts=new Map(), cpaYear=$('#cpaYear'), cpaForm=$('#cpaForm');
+const cpaPeriods=['Jan - Mar','Apr - May','Jun - Aug','Sep - Dec'];
+function cpaHeading(key,label,help){
+ const id='cpa'+key,desc=id+'Help';
+ TIPS[id]=help;
+ $('#'+id).setAttribute('aria-describedby',desc);
+ $('#cpaHead'+key).innerHTML='<label for="'+id+'">'+label+'</label>'+info(id).replace('aria-label="More information"','aria-label="Help for '+label+'" aria-describedby="'+desc+'"')+'<span hidden id="'+desc+'">'+esc(help)+'</span>';
+}
+$('#cpaAmounts').innerHTML=cpaPeriods.map((p,i)=>'<div class="cpaField"><div id="cpaHeadP'+i+'"></div><input type="number" id="cpaP'+i+'" min="0" max="999999999.99" step=".01" placeholder="Amount paid"></div>').join('');
+cpaHeading('Year','Report year','Choose the year on your tax form. The PDF includes orders placed that year across all loaded reports, even if you filtered the dashboard. Forecasts are excluded.');
+cpaHeading('Box','Amazon 1099-NEC, Box 1 ($)','If Amazon sent you a Form 1099 for Vine (usually a 1099-NEC), find Box 1, “Nonemployee compensation.” If your form is a different type, check with your preparer which box applies. Enter that amount to compare it with your order total. For $1,250.50, type 1250.50. This is not tax owed. No form? Leave it blank.');
+cpaHeading('Notes','Notes for your tax preparer','Use this space for a question or something unusual, like a cancellation missing from your report. Your note appears in the PDF. Leave it blank if you have nothing to add. Avoid sensitive details like your Social Security number.');
+cpaPeriods.forEach((p,i)=>cpaHeading('P'+i,'Q'+(i+1)+' · '+p+' ($)','For the '+p+' income period, add the federal estimated payments you made to the IRS for this tax year. For example, two $150 payments total $300. Enter 300. Exclude state payments and paycheck withholding.'+(i===3?' A January payment may cover the previous year. Check your confirmation.':'')));
+const cpaFields=['Box','Notes','P0','P1','P2','P3'].map(k=>$('#cpa'+k));
+function cpaRefresh(){
+ const prev=cpaYear.value, years=[...new Set(orders.filter(o=>o.od!=null&&!o.fc).map(o=>new Date(o.od).getUTCFullYear()))].sort((a,b)=>b-a);
+ cpaYear.innerHTML=years.map(y=>'<option>'+y+'</option>').join('');
+ if(years.includes(+prev))cpaYear.value=prev;
+ if(cpaYear.value!==prev)cpaLoad();else cpaSummary();
+}
+function cpaLoad(){
+ const row=cpaDrafts.get(cpaYear.value)||[];
+ cpaFields.forEach((f,i)=>f.value=row[i]||'');
+ cpaSummary();
+}
+function cpaData(y,rows,entries,paid){
+ const cents=v=>Math.round(Number(v)*100), amount=v=>v===''?null:cents(v);
+ const q=cpaPeriods.map((period,i)=>({period,count:0,gross:0,adj:0,actual:amount(entries[i+2]),marked:paid[y+'-Q'+(i+1)]!=null}));
+ let missing=0,cancel=0,cross=0,zero=0,first=Infinity,last=-Infinity;
+ for(const o of rows){
+  if(o.fc||o.od==null)continue;
+  const d=new Date(o.od);
+  if(d.getUTCFullYear()!==y)continue;
+  const m=d.getUTCMonth(),r=q[m<3?0:m<5?1:m<8?2:3];
+  first=Math.min(first,o.od);last=Math.max(last,o.od);
+  if([o.sd,o.cd].some(t=>t!=null&&new Date(t).getUTCFullYear()!==y))cross++;
+  if(o.cx)cancel++;else r.count++;
+  if(o.hasValue===false||!Number.isFinite(o.etv)){missing++;continue}
+  if(!o.cx&&o.etv===0)zero++;
+  r[o.cx?'adj':'gross']+=cents(o.etv);
+ }
+ const total=k=>q.reduce((a,r)=>a+(r[k]??0),0),gross=total('gross'),adj=total('adj'),net=gross+adj,box=amount(entries[0]);
+ return {y,q,first,last,missing,cancel,cross,zero,count:total('count'),gross,adj,net,box,diff:box==null?null:net-box,notes:entries[1].trim(),actual:q.some(r=>r.actual!=null)?total('actual'):null};
+}
+const cpaCash=v=>v==null?'Not entered':money(v/100);
+function cpaRead(){
+ const a=cpaData(+cpaYear.value,orders,cpaFields.map(f=>f.value),taxPaid);
+ a.items=orders.filter(o=>!o.fc&&o.od!=null&&new Date(o.od).getUTCFullYear()===a.y).map(o=>({...o,value:o.hasValue===false||!Number.isFinite(o.etv)?null:Math.round(o.etv*100),cross:[o.sd,o.cd].some(t=>t!=null&&new Date(t).getUTCFullYear()!==a.y)})).sort((x,y)=>x.od-y.od);
+ a.months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').map(name=>({name,n:0,cx:0,g:0,c:0}));
+ for(const o of a.items){const m=a.months[new Date(o.od).getUTCMonth()];m[o.cx?'cx':'n']++;m[o.cx?'c':'g']+=o.value??0}
+ return a;
+}
+function cpaSummary(){
+ const a=cpaRead();
+ $('#cpaError').textContent='';
+ for(const button of cpaForm.querySelectorAll('button[type=submit]'))button.disabled=!a.items.length;
+ $('#taxSnapshot').innerHTML=a.items.length?[[a.count+' order rows',a.gross],[a.cancel+' cancellation rows',a.adj],['Net estimated tax value',a.net],['Net ETV minus Box 1',a.diff]].map(([t,v])=>'<div>'+t+'<b>'+(v==null?'No comparison':cpaCash(v))+'</b></div>').join(''):'';
+ $('#cpaSummary').className='callout'+(a.missing||a.cross||a.diff?' near':'');
+ $('#cpaSummary').textContent=!a.items.length?'No dated records available.':(a.diff==null?'Box 1 is optional.':a.diff?'Review the difference with your preparer.':'Box 1 matches the recorded total.')+' Orders from '+fmtDate(a.first)+' to '+fmtDate(a.last)+' · Missing values: '+a.missing+' · Shipped or canceled in another year: '+a.cross+'. Check that all reports are loaded.';
+}
+cpaYear.onchange=cpaLoad;
+cpaForm.oninput=e=>{
+ if(e.target===cpaYear)return;
+ cpaDrafts.set(cpaYear.value,cpaFields.map(f=>f.value));cpaSummary();
+};
+function cpaPdf(a,mode='summary'){
+ const ink='0.09 0.09 0.19',purple='0.38 0.08 0.75',gray='0.27 0.3 0.4';
+ let stream='';
+ function rect(x,y,w,h,c='0.955 0.94 1'){stream+=c+' rg '+x+' '+(792-y-h)+' '+w+' '+h+' re f\n'}
+ function line(x,y,s,size=10,b=false,c=ink){
+  let str=String(s).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...');
+  if(/[^\x20-\x7e\xa0-\xff]/.test(str))str=str.replace(/[^\x20-\x7e\xa0-\xff]/g,'?');
+  const hex=Array.from(str,k=>k.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+  stream+='BT /F'+(b?2:1)+' '+size+' Tf '+c+' rg '+x+' '+(792-y)+' Td <'+hex+'> Tj ET\n';
+ }
+ const title=(y,t)=>line(40,y,t,14,true);
+ rect(0,0,612,6,purple);
+ line(40,39,'VineDashboard',15,true,purple);line(428,39,'Prepared '+new Date().toLocaleDateString('en-US'),10,false,gray);
+ line(40,76,'CPA Tax Report  /  '+a.y,24,true);
+ line(40,97,'Imported order dates: '+fmtDate(a.first)+' to '+fmtDate(a.last)+'     |     All loaded reports, excluding forecasts',10,false,gray);
+ rect(40,116,532,65);
+ ['Order ETV','Cancellation entries','Net ETV'].forEach((t,i)=>{
+  line(52+i*176,138,t,10,true,gray);line(52+i*176,163,cpaCash([a.gross,a.adj,a.net][i]),15,true,purple);
+ });
+ line(40,201,'Order rows: '+a.count+'     /     Cancellation rows: '+a.cancel+'     /     $0 orders: '+a.zero);
+ title(236,'Form 1099-NEC comparison');
+ line(40,258,'Box 1 (user entry): '+cpaCash(a.box));line(295,258,'Net ETV minus Box 1: '+(a.diff==null?'N/A':cpaCash(a.diff)),10,true,purple);
+ line(40,278,a.diff==null?'No form amount provided.':a.diff?'Review the difference against the original form and itemized reports.':'Amounts agree. Verify the source records for completeness.',10,false,gray);
+ title(314,'Estimated payment periods');
+ const row=(y,vals,b=false)=>vals.forEach((t,i)=>line([46,133,180,276,373,474][i],y,t,9,b));
+ rect(40,326,532,24);row(342,['Period','Orders','Order ETV','Adjustments','Net ETV','Paid (entered)'],true);
+ a.q.forEach((r,i)=>{
+  if(i%2)rect(40,350+i*25,532,25,'0.975 0.975 0.99');
+  row(367+i*25,[r.period,r.count,...[r.gross,r.adj,r.gross+r.adj,r.actual].map(cpaCash)]);
+ });
+ row(469,['Total',a.count,...[a.gross,a.adj,a.net,a.actual].map(cpaCash)],true);
+ line(40,494,'Marked paid in tracker: '+(a.q.map((r,i)=>r.marked?'Q'+(i+1):'').filter(Boolean).join(', ')||'None')+'. Flags are not proof of payment.',10,false,gray);
+ line(40,510,'Federal payment total includes only the amounts entered. Verify with payment confirmations.',10,false,gray);
+ title(545,'Items to verify');
+ line(40,565,'Missing ETV: '+a.missing+' (excluded from amounts). Cross-year shipments or cancellations: '+a.cross+'.');
+ line(40,583,'Signed cancellation entries are added as reported. All periods use order date, not shipment date.');
+ title(617,'Notes for your CPA');
+ let note=a.notes||'None provided.';
+ for(let y=637;note;y+=14){
+  let n=note.length>55?note.lastIndexOf(' ',55):note.length;
+  if(n<35&&note.length>55)n=55;
+  line(40,y,note.slice(0,n),9);note=note.slice(n).trimStart();
+ }
+ rect(40,738,532,1,'0.85 0.85 0.92');
+ line(40,759,'For review only. ETV is not a determination of taxable income. No tax advice is provided.',9,false,gray);
+ const pages=[];
+ function finish(){pages.push(stream);stream=''}
+ if(mode!=='recon')finish();else stream='';
+ function start(name,sub){
+  rect(0,0,612,6,purple);
+  line(40,40,'VineDashboard    /    '+a.y,14,true,purple);
+  line(40,76,name,22,true);
+  line(40,98,sub,10,false,gray);
+ }
+ function footer(){
+  rect(40,738,532,1,'0.85 0.85 0.92');
+  line(40,759,'For review only. Verify against original records. No tax advice is provided.',9,false,gray);
+  finish();
+ }
+ if(mode!=='summary'){
+  start('1099-NEC reconciliation','Compare the amount you entered with the estimated tax value (ETV) in your reports.');
+  [['Order ETV',a.gross],['Signed cancellation entries',a.adj],['Net ETV',a.net],['Form 1099-NEC, Box 1',a.box],['Net ETV minus Box 1',a.diff]].forEach(([label,v],i)=>{
+   if(i%2===0)rect(40,118+i*28,532,28);
+   line(50,136+i*28,label,11,true);line(401,136+i*28,v==null&&i===4?'No comparison':cpaCash(v),11,true,purple);
+  });
+  line(40,282,a.box==null?'No form amount entered.':a.diff?'Amounts differ. Check coverage, cancellations and timing.':'Amounts agree. Check that all source reports are present.',11,true);
+  title(317,'Monthly breakdown by order date');
+  const monthRow=(y,arr,b)=>arr.forEach((v,i)=>line([47,122,176,264,357,450][i],y,v,9,b));
+  rect(40,330,532,24);
+  monthRow(346,['Month','Orders','Cancellations','Order ETV','Adjustments','Net ETV'],true);
+  a.months.forEach((m,i)=>{
+   if(i%2)rect(40,354+i*22,532,22,'0.97 0.97 0.99');
+   monthRow(369+i*22,[m.name,m.n,m.cx,...[m.g,m.c,m.g+m.c].map(cpaCash)]);
+  });
+  monthRow(638,['Total',a.count,a.cancel,...[a.gross,a.adj,a.net].map(cpaCash)],true);
+  line(40,676,'Missing ETV: '+a.missing+'     /     Cross-year entries: '+a.cross+'     /     Cancellation entries: '+a.cancel,10,true);
+  line(40,697,'Blank values are excluded from amounts. A zero monthly total does not establish complete coverage.',9);
+  line(40,713,'Use the original tax form. This comparison does not change the amount reported by the payer.',9);
+  footer();
+ }
+ if(mode==='detail'){
+  const glyphWidths=[278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 556, 537, 278, 333, 333, 365, 556, 834, 834, 834, 611, 667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278, 556, 556, 556, 556, 556, 556, 556, 584, 611, 556, 556, 556, 556, 500, 556, 500];
+  function productLabel(value){
+   const name=String(value||'').replace(/\s+/g,' ').trim().replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/[^\x20-\x7e\xa0-\xff]/g,'?');
+   const limit=278*1000/9,dots=3*glyphWidths[14];
+   let width=0,end=0;
+   for(let i=0;i<name.length;i++){
+    width+=glyphWidths[name.charCodeAt(i)-32];
+    if(width>limit)return name.slice(0,end).trimEnd()+'...';
+    if(width+dots<=limit)end=i+1;
+   }
+   return name;
+  }
+  function ledger(name,list){
+   for(let k=0;k<list.length;k+=17){
+    start(name,'Order date basis. Names may be shortened. Full text and dates are in the Excel package.');
+    rect(40,112,532,24);
+    const cells=(y,arr,b=false)=>arr.forEach((v,i)=>line([46,116,404,494][i],y,v,9,b));
+    cells(128,['Order date','Product / order ID','ETV','Ship / cancel'],true);
+    list.slice(k,k+17).forEach((o,i)=>{
+     const y=151+34*i;
+     if(i%2)rect(40,y-13,532,34,'0.97 0.97 0.99');
+     cells(y,[fmtDate(o.od),productLabel(o.name),o.value==null?'Missing':cpaCash(o.value),fmtDate(o.sd)||'-']);
+     line(46,y+12,o.cx?'Cancellation':'Order',8,true,o.cx?purple:gray);
+     line(116,y+12,(o.num||'')+'    '+(o.asin||''),8,false,gray);
+     line(494,y+12,fmtDate(o.cd)||'-',8,false,gray);
+    });
+    line(40,727,'Rows '+(k+1)+' to '+Math.min(k+17,list.length)+' of '+list.length+'    /    Cross-year entries are also listed separately for review.',9,false,gray);
+    footer();
+   }
+  }
+  ledger('Itemized orders',a.items.filter(o=>!o.cx));
+  ledger('Cancellation adjustments',a.items.filter(o=>o.cx));
+  ledger('Cross-year records (already counted)',a.items.filter(o=>o.cross));
+ }
+ const objs=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids['+pages.map((_,i)=>(5+2*i)+' 0 R').join(' ')+']/Count '+pages.length+'>>',...['Helvetica','Helvetica-Bold'].map(f=>'<</Type/Font/Subtype/Type1/BaseFont/'+f+'/Encoding/WinAnsiEncoding>>')];
+ pages.forEach((content,i)=>{
+  stream=content;line(524,759,(i+1)+' / '+pages.length,9,true);
+  objs.push('<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents '+(6+i*2)+' 0 R>>','<</Length '+stream.length+'>>\nstream\n'+stream+'endstream');
+ });
+ let pdf='%PDF-1.4\n',xref='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n';
+ objs.forEach((o,i)=>{xref+=String(pdf.length).padStart(10,'0')+' 00000 n \n';pdf+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
+ return pdf+xref+'trailer\n<</Size '+(objs.length+1)+'/Root 1 0 R>>\nstartxref\n'+pdf.length+'\n%%EOF\n';
+}
+function cpaPackage(a){
+ const C=XLSX.CFB,z=C.utils.cfb_new(),add=(name,data)=>C.utils.cfb_add(z,name,typeof data==='string'?new TextEncoder().encode(data):new Uint8Array(data));
+ const dollars=n=>n==null?null:n/100;
+ function book(name,tabs){
+  const wb=XLSX.utils.book_new();
+  for(const [label,rows,amounts] of tabs){
+   const ws=XLSX.utils.aoa_to_sheet(rows);
+   ws['!cols']=rows[0].map((h,i)=>({wch:Math.min(66,rows.reduce((n,r)=>Math.max(n,String(r[i]??'').length+3),16))}));
+   ws['!autofilter']={ref:ws['!ref']};
+   for(const k of Object.keys(ws))if(ws[k].t==='n'&&amounts.includes(XLSX.utils.decode_cell(k).c))ws[k].z='"$"#,##0.00;[Red]("$"#,##0.00);"$"0.00';
+   XLSX.utils.book_append_sheet(wb,ws,label);
+  }
+  add(name+'.xlsx',XLSX.write(wb,{bookType:'xlsx',type:'array',compression:true}));
+ }
+ add('Annual-Tax-Summary.pdf',cpaPdf(a));
+ add('1099-Reconciliation.pdf',cpaPdf(a,'recon'));
+ add('Detailed-Tax-Report.pdf',cpaPdf(a,'detail'));
+ const date=t=>t==null?'':new Date(t).toISOString().slice(0,10);
+ const tab=(label,list)=>[label,[['Order ID','ASIN','Product','Order date','Shipment date','Cancellation date','Entry','Signed ETV','Review flags'],...list.map(o=>[String(o.num||''),String(o.asin||''),o.name,date(o.od),date(o.sd),date(o.cd),o.cx?'Cancellation':'Order',dollars(o.value),[o.cross?'Cross-year':'',o.value==null?'Missing ETV':''].filter(Boolean).join(', ')])],[7]];
+ const active=a.items.filter(o=>!o.cx);
+ book('Itemized-Orders',[tab('Orders',active),tab('Review only - included',a.items.filter(o=>o.cross||o.value==null)),['Monthly totals',[['Month','Orders','Cancellation rows','Order ETV','Adjustments','Net ETV'],...a.months.map(m=>[m.name,m.n,m.cx,m.g/100,m.c/100,(m.g+m.c)/100])],[3,4,5]]]);
+ book('Cancelled-Orders',[tab('Signed adjustments',a.items.filter(o=>o.cx))]);
+ book('Quarterly-Payments',[['Federal payments',[['Tax year','Income period','Net ETV','Entered payments','Tracker marked paid','Payment dates (fill in)','Confirmation (fill in)'],...a.q.map(r=>[a.y,r.period,(r.gross+r.adj)/100,dollars(r.actual),r.marked?'Yes':'No','',''])],[2,3]]]);
+ book('Item-Disposition',[['Template',[['Order ID','ASIN','Product','Ordered','Original ETV','Disposition','Date','Sale proceeds','Evidence or notes'],...active.map(o=>[o.num,o.asin,o.name,date(o.od),dollars(o.value),'','','',''])],[4,7]]]);
+ book('Expenses',[['Template',[['Date','Payee','Category','Purpose','Amount','Receipt reference','Notes for preparer'],['','','','','','','']],[4]]]);
+ add('CPA-Notes.txt',['VineDashboard | '+a.y,'',a.notes||'No notes entered.','','Include original reports and any 1099 separately. Check year coverage and payment confirmations.','Order date determines inclusion. Forecasts are excluded. Add signed cancellation amounts to order ETV once. Review tabs repeat records. Missing ETV is blank.','Payment flags do not verify payments. Disposition and expense sheets are worksheets to complete, not tax adjustments.','PDF labels may be shortened or use ? for unsupported characters. See Excel for original text.','For review only. No tax advice is provided.'].join('\r\n'));
+ return new Uint8Array(C.write(z,{fileType:'zip',type:'array'}));
+}
+cpaForm.onsubmit=e=>{
+ e.preventDefault();
+ try{
+  const data=cpaRead();
+  if(!Number.isFinite(data.first))return;
+  const a=document.createElement('a');
+  const mode=e.submitter?.value||'zip',zip=mode==='zip';
+  $('#cpaError').textContent='';
+  const output=zip?cpaPackage(data):cpaPdf(data,mode);
+  a.href=URL.createObjectURL(new Blob([output],{type:zip?'application/zip':'application/pdf'}));
+  a.download='VineDashboard-'+data.y+'-'+(zip?'CPA.zip':mode==='detail'?'Detailed.pdf':'Summary.pdf');
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ }catch(err){$('#cpaError').textContent='Export could not be created. '+err.message}
+};
+
 let taxPaid={};
 try{const s=JSON.parse(localStorage.getItem('vine-taxpaid')||'null');if(s&&typeof s==='object'&&!Array.isArray(s))Object.keys(s).forEach(k=>{if(typeof s[k]==='number')taxPaid[k]=s[k];});}catch(e){}
 function saveTaxPaid(){try{localStorage.setItem('vine-taxpaid',JSON.stringify(taxPaid));}catch(e){}}
@@ -3713,15 +3992,16 @@ function render(){
   const age=o=>Math.floor((refMs-o.od)/DAY);
   const inRange=(lo,hi)=>active.filter(o=>{const a=age(o);return a>=lo&&a<=hi;});
   const after=active.filter(o=>age(o)<0).length;
-  const bands=[['Last 30 Days (0-30)',0,30],['31-60 Days Ago',31,60],['61-90 Days Ago',61,90],['91-180 Days Ago',91,180],['Older than 180 Days',181,1e9]];
+  const bands=[['Last 30 Days',0,30],['31 to 60 Days Ago',31,60],['61 to 90 Days Ago',61,90],['91 to 180 Days Ago',91,180],['Older than 180 Days',181,1e9]];
   const cum=[['Last 30 Days',0,30],['Last 60 Days',0,60],['Last 90 Days',0,90],['Last 180 Days (About 6 Months)',0,180]];
   const tot=st.n||1;
   const row=(lbl,list,lo,hi)=>{const s=stats(list),ne=s.etv+cxv(o=>{const a=age(o);return a>=lo&&a<=hi;});return `<tr><td>${lbl}</td><td>${s.n}</td><td>${pct(s.n/tot)}</td><td>${money(ne)}</td><td>${money(s.avg)}</td><td>${s.n?money(s.max):'N/A'}</td></tr>`;};
-  const head='<tr><th>Window</th><th>Orders</th><th>% of Orders</th><th>Est. Tax Value</th><th>Avg / Order</th><th>Largest</th></tr>';
+  const head='<tr><th>Time Period</th><th>Orders</th><th>% of Orders</th><th>Est. Tax Value</th><th>Avg / Order</th><th>Largest</th></tr>';
+  const periodBand=(key,label,path)=>`<tr><td colspan="6" class="periodBand"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--s1)" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>${label}${info(key).replace('aria-label="More information"','aria-label="About '+label+'" aria-describedby="'+key+'Help"')}<span hidden id="${key}Help">${esc(TIPS[key])}</span></span></td></tr>`;
   $('#winTable').innerHTML=head
-    +`<tr><td colspan="6" style="font-size:13px;font-weight:600;color:var(--muted);text-align:left;border:0;padding-top:10px">Non-Overlapping Buckets</td></tr>`
+    +periodBand('winSingle','Individual Periods','M2 5h4v14H2zM10 5h4v14h-4zM18 5h4v14h-4z')
     +bands.map(b=>row(b[0],inRange(b[1],b[2]),b[1],b[2])).join('')
-    +`<tr><td colspan="6" style="font-size:13px;font-weight:600;color:var(--muted);text-align:left;border:0;padding-top:12px">Cumulative</td></tr>`
+    +periodBand('winTotal','Cumulative Totals','M2 15h4v5H2zM10 10h4v10h-4zM18 5h4v15h-4zM10 15h4m4 0h4m-4-5h4')
     +cum.map(b=>row(b[0],inRange(b[1],b[2]),b[1],b[2])).join('');
   $('#pcards').innerHTML=cum.map(b=>{const s=stats(inRange(b[1],b[2])),ne=s.etv+cxv(o=>{const a=age(o);return a>=b[1]&&a<=b[2];});return `<div class="pcard"><div class="l">${b[0]}</div><div class="v">${s.n}<small>orders</small></div><div class="e">${money(ne)}</div><div class="m">${money(s.avg)} avg · ${pct(s.n/tot)} of all orders</div><div class="meter"><i style="width:${s.n/tot*100}%"></i></div></div>`}).join('');
   $('#winNote').textContent=`Counted back from ${fmtDate(refMs)}${after?` (${after} orders are dated after this and excluded)`:''}. Change the date above to see any other point in time. “Today” shows how old each order is right now.`;
@@ -3739,7 +4019,7 @@ function render(){
   limState=computeLimit(active,cancelled);renderLimit();
   if ($('#reconcileDetails').open) renderReconciliation();
   volState=computeVolume(active);renderVolume();renderReview(active);
-  renderTax();
+  renderTax();cpaRefresh();
   charts=[];
   const drawCharts=()=>{
     drawCatChart();
