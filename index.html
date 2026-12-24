@@ -452,6 +452,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 .rvpick{margin:0 0 14px;border:1px solid var(--line);border-radius:var(--rc);background:var(--surface);padding:12px 14px}
 #rvCard .rvpick[hidden]{display:none!important}
 .rvpick-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.rvpick-head b{font-size:14px;font-weight:650;color:var(--text2)}
 .rvmodebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 12px}
 .rvmodebar #rvMode{margin:0!important}
 #rvCard #rvMode{display:flex;flex-wrap:wrap;gap:6px;border:0;border-radius:0;overflow:visible;margin:0 0 12px}
@@ -476,8 +477,8 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 .rvpick-row .as{flex:none;width:104px;color:var(--text2);font-size:12px;font-variant-numeric:tabular-nums}
 .rvpick-row .dt,.rvpick-row .vl{flex:none;color:var(--muted);font-size:12px}
 .rvpick-row .vl{min-width:64px;text-align:right}
-.rvpick-hd{display:flex;gap:10px;align-items:center;padding:0 12px;position:sticky;top:0;z-index:1;background:var(--surface2);border-bottom:1px solid var(--line);font-size:12px}
-.rvpick-hd .hs{border:0;background:transparent;border-radius:0;padding:9px 0;font:inherit;font-weight:600;color:var(--text2);cursor:pointer;text-align:left;white-space:nowrap;box-shadow:none}
+.rvpick-hd{display:flex;gap:10px;align-items:center;padding:0 12px;position:sticky;top:0;z-index:1;background:var(--surface2);border-bottom:1px solid var(--line);font-size:13px;min-height:38px}
+.rvpick-hd .hs{border:0;background:transparent;border-radius:0;padding:9px 0;font:inherit;font-size:13px;font-weight:650;line-height:20px;color:var(--text2);cursor:pointer;text-align:left;white-space:nowrap;box-shadow:none}
 .rvpick-hd .hs:hover{color:var(--text)}
 .rvpick-hd .hs::after{content:" \2195";opacity:.35}
 .rvpick-hd .hs.asc::after{content:" \25B2";opacity:1}
@@ -552,9 +553,15 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 .rvpick-row .rm .due{color:#b3261e;font-weight:700;margin-left:4px}
 .rvpick-row.ov .ds{color:#b3261e;font-weight:700}
 .rvpick-row .ac a{display:inline-flex;align-items:center;height:26px;padding:0 10px;border:1px solid var(--btn-border,var(--line));border-radius:13px;background:var(--surface);color:var(--text);text-decoration:none;font-size:12px;font-weight:600;white-space:nowrap}
-.rvpick-hd .ac{font-weight:600;color:var(--text2);padding:9px 0}
-.rvpick-hd .hs.ds{text-align:right;white-space:nowrap;padding:9px 0;color:var(--text2);font-size:12px}
+.rvpick-hd .ac{font-size:13px;font-weight:650;line-height:20px;color:var(--text2);padding:9px 0}
+.rvpick-hd .hs.ds{text-align:right;white-space:nowrap;font-size:13px;color:var(--text2)}
 html{overflow-anchor:none}
+:root{--si:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233f4a56' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M20 20l-4.8-4.8'/%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--si:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b9c3ce' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M20 20l-4.8-4.8'/%3E%3C/svg%3E")}}
+:root[data-theme="dark"]{--si:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b9c3ce' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M20 20l-4.8-4.8'/%3E%3C/svg%3E")}
+input.si{-webkit-appearance:none;appearance:none;background-image:var(--si);background-repeat:no-repeat;background-position:11px center;background-size:16px 16px;padding-left:34px;text-overflow:ellipsis}
+input.si::-webkit-search-decoration,input.si::-webkit-search-cancel-button,input.si::-webkit-search-results-button,input.si::-webkit-search-results-decoration{-webkit-appearance:none;display:none}
+input.si::-ms-clear{display:none}
 </style>
 </head>
 <body class="empty">
@@ -623,7 +630,7 @@ html{overflow-anchor:none}
     <h2>Saved Vine Searches<span class="info" role="button" tabindex="0" data-i="searches" aria-label="More information"></span></h2>
     <p class="note">Save the keywords you search for on Amazon Vine and open any of them in one click. Drag a saved search to put them in the order you like. Each saved search opens the Vine items page for that keyword in a new tab, and you need to be signed in to Amazon. Double-click a saved keyword to edit it.</p>
     <div class="frow">
-      <label>Keyword<input id="srKw" type="text" placeholder="Enter a keyword or paste an Amazon search link" autocomplete="off"></label>
+      <label>Keyword<input id="srKw" class="si" type="search" placeholder="Enter a keyword or paste an Amazon search link" aria-label="Search keyword or Amazon search link" autocomplete="off"></label>
       <button id="srAdd" type="button">Save Search</button>
     </div>
     <div class="error-message" id="srMsg" role="alert"></div>
@@ -770,7 +777,7 @@ html{overflow-anchor:none}
     <div class="rvpick" id="rvPick">
       <div class="rvpick-head"><b>Items You Have Reviewed</b><span class="info" role="button" tabindex="0" data-i="rvpick" aria-label="More information"></span></div>
       <div class="rvmodebar"><div class="seg" id="rvMode" role="group" aria-label="Show items" style="margin-bottom:10px"><button type="button" data-f="all" aria-pressed="true">All Items</button><button type="button" data-f="sel" aria-pressed="false">Reviewed</button><button type="button" data-f="unsel" aria-pressed="false">Not Reviewed</button><button type="button" data-f="over" aria-pressed="false">Overdue</button><button type="button" data-f="due" aria-pressed="false">Reminders Due</button></div><label class="rq-days" for="rqDays">Overdue After (Days Since Shipped)<input id="rqDays" type="number" min="1" step="1" value="30"></label></div>
-      <div class="rvpick-ctl"><span class="rvpick-sw"><input type="search" id="rvPickSearch" placeholder="Search products, ASIN or Amazon link" aria-label="Search products, ASIN or Amazon link"><button type="button" id="rvPickX" class="rvpick-x" aria-label="Clear Search" title="Clear Search" hidden>&times;</button></span><button type="button" id="rvPickAll">Select Shown</button><button type="button" id="rvPickNone">Deselect Shown</button><span class="rvpick-cf" id="rvPickConfirm" role="alert" hidden><span id="rvcMsg"></span><button type="button" id="rvcYes">Confirm</button><button type="button" id="rvcNo">Cancel</button></span></div>
+      <div class="rvpick-ctl"><span class="rvpick-sw"><input type="search" id="rvPickSearch" class="si" placeholder="Search products, ASIN or Amazon link" aria-label="Search products, ASIN or Amazon link"><button type="button" id="rvPickX" class="rvpick-x" aria-label="Clear Search" title="Clear Search" hidden>&times;</button></span><button type="button" id="rvPickAll">Select Shown</button><button type="button" id="rvPickNone">Deselect Shown</button><span class="rvpick-cf" id="rvPickConfirm" role="alert" hidden><span id="rvcMsg"></span><button type="button" id="rvcYes">Confirm</button><button type="button" id="rvcNo">Cancel</button></span></div>
       <div class="rvpick-paste"><textarea id="rvPickPaste" rows="2" placeholder="Paste ASINs or Amazon product links here, one per line or separated by commas" aria-label="Paste ASINs or product links"></textarea><button type="button" id="rvPickPasteBtn">Select Pasted</button></div>
       <div class="rvpick-msg" id="rvPickMsg" aria-live="polite"></div>
       <div class="rvpick-list" id="rvPickList"></div>
@@ -890,7 +897,7 @@ html{overflow-anchor:none}
     <h2>All Orders</h2>
     <p class="note">Shows the orders that match the filters above plus the filters below. Click a column heading to sort. Export CSV saves exactly the rows you see.</p>
     <div class="frow" style="margin-bottom:14px">
-      <label>Search<input id="q" placeholder="Product, ASIN, order # or category" style="width:280px;max-width:100%"></label>
+      <label>Search<input id="q" class="si" type="search" placeholder="Product, ASIN, order # or category" aria-label="Search orders by product, ASIN, order number or category" style="width:280px;max-width:100%"></label>
       <label>Month<select id="fMonth"></select></label>
       <label>Status<select id="fStatus"><option value="">All Statuses</option><option value="shipped">Shipped</option><option value="cancelled">Cancelled</option><option value="forecast">Forecast</option></select></label>
       <button id="btnClear">Clear Filters</button>
