@@ -710,6 +710,13 @@ body.empty main.wrap{padding-bottom:30px}
 #taxSnapshot>div:nth-child(3){background:var(--s1soft)}
 #taxSnapshot>div:nth-child(3) b{color:var(--s1)}
 #cpaForm button[type=submit]{min-height:43px;padding:10px 16px;font-weight:600}
+
+#cpaAmounts{align-items:start}
+.cpaHint{font-size:12px;font-weight:500;color:var(--muted)}
+.cpaHint.paid{color:var(--good,#0b7a5a);font-weight:600}
+
+#taxTable input.amtin{width:104px;height:28px;text-align:right;font-size:13px;font-weight:700;padding:0 6px;font-variant-numeric:tabular-nums}
+#taxTable .amtnone{color:var(--muted);font-size:12px}
 </style>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 </head>
@@ -969,11 +976,11 @@ body.empty main.wrap{padding-bottom:30px}
       <div class="cpaField"><div id="cpaHeadBox"></div><input type="number" id="cpaBox" min="0" max="999999999.99" step=".01" placeholder="Amount from Box 1"></div>
       </div><div id="taxSnapshot"></div>
       <div id="cpaSummary" aria-live="polite" class="callout"></div>
-      <details><summary>Federal tax payments and notes for your tax preparer (optional)</summary>
-      <p class="note">Use your IRS payment confirmations. Enter what you paid for each period. Skip these fields if you didn’t make estimated payments or aren’t sure.</p>
+      <details><summary>Federal tax payments and notes for your tax preparer</summary>
+      <p class="note">Enter what you paid for each period, matching your IRS confirmation. These amounts are shared with the Quarterly Estimated Tax Payments tracker: entering one here marks that quarter Paid there, and editing Amount Paid there updates it here. Clearing a field marks the quarter not paid.</p>
       <div class="cpaFields" id="cpaAmounts"></div>
       <div class="cpaField"><div id="cpaHeadNotes"></div><input id="cpaNotes" maxlength="220" placeholder="Example: I ordered an item in December and it shipped in January. Which year should I check?"></div></details>
-      <p class="note">Entries stay in this tab until you reload or clear all reports. Keep a copy of your PDF. This summary is for review only and does not provide tax advice.</p>
+      <p class="note">Box 1 and notes stay in this tab until you reload or clear all reports. Payment amounts are saved in your browser with the tracker. Keep a copy of your PDF. This summary is for review only and does not provide tax advice.</p>
       <div class="cpaFields"><button id="cpaGet" type="submit" value="zip">Download CPA Package (ZIP)</button><button type="submit" value="detail">Detailed PDF</button><button type="submit" value="summary">Summary PDF</button></div>
       <p class="note">Summary PDF includes one page. Detailed PDF adds monthly totals, itemized orders, cancellations and cross-year records. The ZIP includes both PDFs, a separate 1099 comparison, Excel records, fillable expense and disposition templates, and your notes. Share securely.</p>
       <div role="alert" id="cpaError"></div>
@@ -3078,11 +3085,11 @@ function cpaHeading(key,label,help){
  $('#'+id).setAttribute('aria-describedby',desc);
  $('#cpaHead'+key).innerHTML='<label for="'+id+'">'+label+'</label>'+info(id).replace('aria-label="More information"','aria-label="Help for '+label+'" aria-describedby="'+desc+'"')+'<span hidden id="'+desc+'">'+esc(help)+'</span>';
 }
-$('#cpaAmounts').innerHTML=cpaPeriods.map((p,i)=>'<div class="cpaField"><div id="cpaHeadP'+i+'"></div><input type="number" id="cpaP'+i+'" min="0" max="999999999.99" step=".01" placeholder="Amount paid"></div>').join('');
+$('#cpaAmounts').innerHTML=cpaPeriods.map((p,i)=>'<div class="cpaField"><div id="cpaHeadP'+i+'"></div><input type="number" id="cpaP'+i+'" min="0" max="999999999.99" step=".01" placeholder="Not paid"><small class="cpaHint" id="cpaHintP'+i+'"></small></div>').join('');
 cpaHeading('Year','Report year','Choose the year on your tax form. The PDF includes orders placed that year across all loaded reports, even if you filtered the dashboard. Forecasts are excluded.');
 cpaHeading('Box','Amazon 1099-NEC, Box 1 ($)','If Amazon sent you a Form 1099 for Vine (usually a 1099-NEC), find Box 1, “Nonemployee compensation.” If your form is a different type, check with your preparer which box applies. Enter that amount to compare it with your order total. For $1,250.50, type 1250.50. This is not tax owed. No form? Leave it blank.');
 cpaHeading('Notes','Notes for your tax preparer','Use this space for a question or something unusual, like a cancellation missing from your report. Your note appears in the PDF. Leave it blank if you have nothing to add. Avoid sensitive details like your Social Security number.');
-cpaPeriods.forEach((p,i)=>cpaHeading('P'+i,'Q'+(i+1)+' · '+p+' ($)','For the '+p+' income period, add the federal estimated payments you made to the IRS for this tax year. For example, two $150 payments total $300. Enter 300. Exclude state payments and paycheck withholding.'+(i===3?' A January payment may cover the previous year. Check your confirmation.':'')));
+cpaPeriods.forEach((p,i)=>cpaHeading('P'+i,'Q'+(i+1)+' · '+p+' ($)','Federal estimated payment for the '+p+' income period, shared with the Amount Paid in the Quarterly Estimated Tax Payments tracker. Exclude state payments and paycheck withholding.'+(i===3?' A January payment may cover the previous year. Check your confirmation.':'')));
 const cpaFields=['Box','Notes','P0','P1','P2','P3'].map(k=>$('#cpa'+k));
 function cpaRefresh(){
  const prev=cpaYear.value, years=[...new Set(orders.filter(o=>o.od!=null&&!o.fc).map(o=>new Date(o.od).getUTCFullYear()))].sort((a,b)=>b-a);
@@ -3116,13 +3123,25 @@ function cpaData(y,rows,entries,paid){
 }
 const cpaCash=v=>v==null?'Not entered':money(v/100);
 function cpaRead(){
+ cpaHints();
  const a=cpaData(+cpaYear.value,orders,cpaFields.map(f=>f.value),taxPaid);
  a.items=orders.filter(o=>!o.fc&&o.od!=null&&new Date(o.od).getUTCFullYear()===a.y).map(o=>({...o,value:o.hasValue===false||!Number.isFinite(o.etv)?null:Math.round(o.etv*100),cross:[o.sd,o.cd].some(t=>t!=null&&new Date(t).getUTCFullYear()!==a.y)})).sort((x,y)=>x.od-y.od);
  a.months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').map(name=>({name,n:0,cx:0,g:0,c:0}));
  for(const o of a.items){const m=a.months[new Date(o.od).getUTCMonth()];m[o.cx?'cx':'n']++;m[o.cx?'c':'g']+=o.value??0}
  return a;
 }
+function cpaHints(){
+ const y=+cpaYear.value;
+ for(let i=0;i<4;i++){
+  const el=$('#cpaHintP'+i),f=$('#cpaP'+i);if(!el||!f)continue;
+  const k=y+'-Q'+(i+1),when=taxPaid[k];
+  if(document.activeElement!==f)f.value=when!=null&&taxAmt[k]!=null?taxAmt[k].toFixed(2):'';
+  el.className='cpaHint'+(when!=null?' paid':'');
+  el.textContent=when!=null?'Paid in tracker '+fmtDate(when)+(taxAmt[k]==null?' · Amount not set':''):'Not marked Paid in tracker';
+ }
+}
 function cpaSummary(){
+ cpaHints();
  const a=cpaRead();
  $('#cpaError').textContent='';
  for(const button of cpaForm.querySelectorAll('button[type=submit]'))button.disabled=!a.items.length;
@@ -3131,6 +3150,13 @@ function cpaSummary(){
  $('#cpaSummary').textContent=!a.items.length?'No dated records available.':(a.diff==null?'Box 1 is optional.':a.diff?'Review the difference with your preparer.':'Box 1 matches the recorded total.')+' Orders from '+fmtDate(a.first)+' to '+fmtDate(a.last)+' · Missing values: '+a.missing+' · Shipped or canceled in another year: '+a.cross+'. Check that all reports are loaded.';
 }
 cpaYear.onchange=cpaLoad;
+cpaForm.addEventListener('change',e=>{
+ const m=/^cpaP([0-3])$/.exec(e.target.id||'');if(!m)return;
+ const k=cpaYear.value+'-Q'+(+m[1]+1),v=parseFloat(e.target.value);
+ if(e.target.value!==''&&isFinite(v)&&v>=0){taxAmt[k]=r2(v);if(taxPaid[k]==null)taxPaid[k]=todayMs();}
+ else{delete taxPaid[k];delete taxAmt[k];}
+ saveTaxAmt();saveTaxPaid();renderTax();balanceGrids();cpaHints();cpaSummary();
+});
 cpaForm.oninput=e=>{
  if(e.target===cpaYear)return;
  cpaDrafts.set(cpaYear.value,cpaFields.map(f=>f.value));cpaSummary();
@@ -3304,6 +3330,9 @@ cpaForm.onsubmit=e=>{
 
 let taxPaid={};
 try{const s=JSON.parse(localStorage.getItem('vine-taxpaid')||'null');if(s&&typeof s==='object'&&!Array.isArray(s))Object.keys(s).forEach(k=>{if(typeof s[k]==='number')taxPaid[k]=s[k];});}catch(e){}
+let taxAmt={};try{const a=JSON.parse(localStorage.getItem('vine-taxamt')||'null');if(a&&typeof a==='object'&&!Array.isArray(a))Object.keys(a).forEach(k=>{if(typeof a[k]==='number'&&a[k]>=0&&isFinite(a[k]))taxAmt[k]=a[k];});}catch(e){}
+function saveTaxAmt(){try{localStorage.setItem('vine-taxamt',JSON.stringify(taxAmt));}catch(e){}}
+const r2=v=>Math.round(v*100)/100;
 function saveTaxPaid(){try{localStorage.setItem('vine-taxpaid',JSON.stringify(taxPaid));}catch(e){}}
 function renderTax(){
   const T=taxState=computeTax();
@@ -3311,7 +3340,8 @@ function renderTax(){
   const pr=(T.rate*100).toLocaleString('en-US',{maximumFractionDigits:2});
   T.defs.forEach(d=>{d.key=T.y+'-'+d.q;d.paid=taxPaid[d.key]!=null;});
   const next=T.defs.find(d=>!d.paid&&d.dueA>=T.todayMs);
-  const paidList=T.defs.filter(d=>d.paid),paidSum=sum(paidList.map(d=>d.tax));
+  T.defs.forEach(d=>{d.amt=d.paid?(taxAmt[d.key]!=null?taxAmt[d.key]:r2(d.tax)):null;});
+  const paidList=T.defs.filter(d=>d.paid),paidSum=sum(paidList.map(d=>d.amt));
   const isPastDue = payment => !payment.paid && payment.dueA < T.todayMs && payment.tax > 0;
   const pastDue = T.defs.filter(isPastDue);
   const tiles=[
@@ -3320,7 +3350,7 @@ function renderTax(){
     [`Estimated ${T.y} Tax`,money(T.totTax),'sum of the four payments'],
     ['Next Payment Due',next?fmtDate(next.dueA):'None Left',next?`${next.q}: ${money(next.tax)}`:(paidList.length===T.defs.length?`all ${T.y} payments are marked paid`:`no unpaid due dates are coming up`)],
     ['Paid So Far',money(paidSum),`${paidList.length} of 4 payments marked paid`],
-    ['Still to Pay',money(Math.max(0,T.totTax-paidSum)),'estimated, from payments not marked paid'],
+    ['Still to Pay',money(Math.max(0,T.totTax-paidSum)),'estimated tax minus amounts paid'],
     ['Past-Due Estimate',money(sum(pastDue.map(payment=>payment.tax))),`${pastDue.length} of ${T.defs.length} payments past due`],
     ['Average per Quarter',money(T.totTax/4),'if paid evenly']];
   $('#taxTiles').innerHTML=tiles.map(k=>`<div class="pcard"><div class="l">${k[0]}${info(k[0])}</div><div class="v" style="font-size:24px">${k[1]}</div><div class="m">${k[2]}</div></div>`).join('');
@@ -3330,16 +3360,22 @@ function renderTax(){
   const paidPill='<span class="stat"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="currentColor"/><path d="M5 9.2l2.7 2.7L13 6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Paid</span>';
   const status=d=>d.paid?paidPill:(isPastDue(d)?'<span class="badge bad">Past Due</span>':d.dueA<T.todayMs?'<span class="badge">Nothing Owed</span>':d===next?'<span class="badge warn">Next Due</span>':'Upcoming');
   T.defs.forEach(d=>{d.st=d.paid?4:(d.dueA<T.todayMs?0:(d===next?1:2));});
-  $('#taxTable').innerHTML='<tr>'+sth('Quarter','str',true)+sth('Income Period'+info('income'),'num',true)+sth('Orders')+sth('Order Value')+sth('Estimated Payment')+sth('Due Date','numa')+sth('Status'+info('Status'),'num')+'<th>Paid</th></tr>'
-    +T.defs.map(d=>`<tr><td data-v="${d.q}">${d.q}</td><td data-v="${d.s}" style="text-align:left">${d.period}</td><td>${d.n}</td><td data-v="${d.val}">${money(d.val)}</td><td data-v="${d.tax}"><b>${money(d.tax)}</b></td><td data-v="${d.dueA}">${fmtDate(d.dueA)}${d.dueA!==d.due?` <span style="color:var(--muted)">(statutory ${fmtShort(d.due)})</span>`:''}</td><td data-v="${d.st}">${status(d)}</td><td><button class="paidbtn" data-key="${d.key}" aria-pressed="${d.paid}" title="${d.paid?'Paid on '+fmtDate(taxPaid[d.key])+'. Click to undo.':'Mark this payment as paid'}">${d.paid?'Undo':'Mark Paid'}</button></td></tr>`).join('')
-    +`<tr class="tot"><td>Total</td><td>Full Year</td><td>${T.n}</td><td>${money(T.totVal)}</td><td>${money(T.totTax)}</td><td></td><td></td><td></td></tr>`;
+  $('#taxTable').innerHTML='<tr>'+sth('Quarter','str',true)+sth('Income Period'+info('income'),'num',true)+sth('Orders')+sth('Order Value')+sth('Estimated Payment')+sth('Amount Paid')+sth('Due Date','numa')+sth('Status'+info('Status'),'num')+'<th>Paid</th></tr>'
+    +T.defs.map(d=>`<tr><td data-v="${d.q}">${d.q}</td><td data-v="${d.s}" style="text-align:left">${d.period}</td><td>${d.n}</td><td data-v="${d.val}">${money(d.val)}</td><td data-v="${d.tax}"><b>${money(d.tax)}</b></td><td data-v="${d.paid?d.amt:-1}">${d.paid?`<input type="number" class="amtin" data-key="${d.key}" min="0" step="0.01" value="${d.amt.toFixed(2)}" aria-label="Amount paid for ${d.q}">`:'<span class="amtnone">Not Paid</span>'}</td><td data-v="${d.dueA}">${fmtDate(d.dueA)}${d.dueA!==d.due?` <span style="color:var(--muted)">(statutory ${fmtShort(d.due)})</span>`:''}</td><td data-v="${d.st}">${status(d)}</td><td><button class="paidbtn" data-key="${d.key}" aria-pressed="${d.paid}" title="${d.paid?'Paid on '+fmtDate(taxPaid[d.key])+'. Click to undo.':'Mark this payment as paid'}">${d.paid?'Undo':'Mark Paid'}</button></td></tr>`).join('')
+    +`<tr class="tot"><td>Total</td><td>Full Year</td><td>${T.n}</td><td>${money(T.totVal)}</td><td>${money(T.totTax)}</td><td>${paidList.length?money(paidSum):''}</td><td></td><td></td><td></td></tr>`;
   $('#taxLegend').innerHTML=`<span><i style="border-color:var(--s1)"></i>Cumulative Estimated Tax</span><span><i style="border-color:var(--s2);border-top-width:4px"></i>April 15 Due Date</span><span><i style="border-color:var(--text2);border-top-style:dashed"></i>Other Due Dates</span><span><i class="sw" style="background:var(--s1);opacity:.1"></i>Alternating Income Periods</span>`;
 }
 $('#taxTable').addEventListener('click',e=>{
   const b=e.target.closest('button.paidbtn');if(!b)return;
   const k=b.dataset.key;
-  if(taxPaid[k]!=null)delete taxPaid[k];else taxPaid[k]=todayMs();
-  saveTaxPaid();renderTax();balanceGrids();
+  if(taxPaid[k]!=null)delete taxPaid[k];else{taxPaid[k]=todayMs();if(taxAmt[k]==null&&taxState){const d=taxState.defs.find(x=>x.key===k);if(d){taxAmt[k]=r2(d.tax);saveTaxAmt();}}}
+  saveTaxPaid();renderTax();balanceGrids();cpaSummary();
+});
+$('#taxTable').addEventListener('change',e=>{
+  const inp=e.target.closest('input.amtin');if(!inp)return;
+  const k=inp.dataset.key,v=parseFloat(inp.value);
+  if(isFinite(v)&&v>=0)taxAmt[k]=r2(v);else{const d=taxState&&taxState.defs.find(x=>x.key===k);if(d)taxAmt[k]=r2(d.tax);else delete taxAmt[k];}
+  saveTaxAmt();renderTax();balanceGrids();cpaSummary();
 });
 // smooth curve through points that never dips or overshoots (monotone cubic)
 function monoPath(p){

@@ -23,6 +23,7 @@ A browser-based dashboard for Amazon Vine itemized reports. Track orders, shipme
 - **Taxable Value Limit Tracker:** set a rolling estimated tax value limit and window, get a warning at a percentage of your limit, see when you go over it and when you will be back under, and switch between **All Items** and **Shipped Items Only**. Cancelled orders are netted against the total.
 - **Order Quantity Limit Tracker:** set a maximum number of orders over a rolling window of days, with a warning point. It shows when you fall back under the limit if you place no new orders.
 - View quarterly estimated tax payments for planning. Enter your own **Taxable Percentage**. The chart marks every due date, with April 15 highlighted.
+- Mark a quarter **Paid** and edit its **Amount Paid** to match what you actually paid. The CPA Tax Report shows the same amounts, and you can edit them there too.
 
 ### Review Ratio Tracker
 
@@ -54,9 +55,9 @@ A browser-based dashboard for Amazon Vine itemized reports. Track orders, shipme
 ### CPA Tax Report
 
 - Pick a year to review orders by order date across all loaded reports, whatever the page filters are set to. Forecast items are left out.
-- Optionally enter your Form 1099 Box 1 amount to compare it with your net estimated tax value, add the federal payments you made for each estimated tax period, and leave notes for your tax preparer.
+- Optionally enter your Form 1099 Box 1 amount to compare it with your net estimated tax value, see the federal payments you recorded in the tracker, and leave notes for your tax preparer.
 - Download a **Summary PDF**, a **Detailed PDF**, or a **ZIP** package with both PDFs, a separate 1099 comparison, Excel records, fillable expense and item disposition templates, and your notes.
-- Everything is built in your browser and works offline. What you type stays in the open tab and is not saved. It is for review only and is not tax advice.
+- Everything is built in your browser and works offline. Box 1 and notes stay in the open tab and are not saved. Payment amounts are saved in your browser with the tracker. It is for review only and is not tax advice.
 
 ### Layout and Data
 
