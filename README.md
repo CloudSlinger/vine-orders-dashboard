@@ -43,11 +43,11 @@ A browser-based dashboard for Amazon Vine itemized reports. Track orders, shipme
 - Set a reminder date on any item. It shows as **Due** when you open the dashboard. The dashboard cannot send alerts.
 - **Write Review** opens the item's Amazon review page. Product names link to the product page.
 
-### AI Review Prompt
+### Review Helper
 
-- Each item has an **AI Review Prompt** button. Type your own notes about the product, choose a length and tone, and select **Copy AI Prompt**.
+- Each item has a **Review Helper** button. Type your own notes about the product, choose a length and tone, and select **Copy AI Prompt**.
 - Paste the prompt into any AI chatbot. It asks for a title and a review written only from your notes, with a check list of anything it was unsure about.
-- Notes autosave as you type and are marked as saved when you select **Save Notes**.
+- Notes autosave as you type and are marked as saved when you select **Save Notes**. The button shows a blue outline when an item has notes.
 - The dashboard does not contact any AI service and does not write reviews for you. You read the result, correct anything that is not true, and post it on Amazon yourself. Reviews should reflect your own experience with the product.
 
 ### Layout and Data

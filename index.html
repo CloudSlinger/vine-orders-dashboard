@@ -547,7 +547,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 .rvpick-row,.rvpick-hd{min-width:1090px}
 .rvpick-row .ds,.rvpick-hd .ds{flex:none;width:100px;text-align:right;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .rvpick-row .rm,.rvpick-hd .rm{flex:none;width:136px;font-size:12px}
-.rvpick-row .ac,.rvpick-hd .ac{flex:none;width:330px;font-size:12px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.rvpick-row .ac,.rvpick-hd .ac{flex:none;width:300px;font-size:12px;white-space:nowrap;display:flex;gap:6px;align-items:center}
 .rvpick-row .ac button,.rvpick-row .ac a{height:26px;padding:0 10px;border:1px solid var(--btn-border,var(--line));border-radius:13px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:none}
 .rvpick-row .rm input{height:26px;font-size:12px;padding:0 4px;margin:0!important;width:128px}
 .rvpick-row .rm .due{color:#b3261e;font-weight:700;margin-left:4px}
@@ -954,7 +954,7 @@ input.si::-ms-clear{display:none}
 </section>
 <dialog id="drDlg" aria-labelledby="drTitle">
   <div class="dr-in">
-    <div class="dr-top"><div><div class="dr-eyebrow">AI Review Prompt</div><div class="dr-prod" id="drTitle"></div></div><button type="button" id="drClose" aria-label="Close">Close</button></div>
+    <div class="dr-top"><div><div class="dr-eyebrow">Review Helper</div><div class="dr-prod" id="drTitle"></div></div><button type="button" id="drClose" aria-label="Close">Close</button></div>
     <ol class="dr-steps"><li>Jot down your own impressions of the item in My Notes.</li><li>Click <b>Copy AI Prompt</b>.</li><li>Paste it into an AI chatbot such as ChatGPT, Claude or Gemini.</li><li>Read what it writes and fix anything that is not true.</li><li>Copy the title and review into Amazon, then add your star rating and photos there.</li></ol>
     <div class="dr-sec"><label class="dr-l" for="drNotes">My Notes <span class="dr-m">Your own impressions: what you used it for, what you liked, what you did not, how it held up. Loose bullets are fine.</span></label><textarea id="drNotes" rows="6" spellcheck="true" autocomplete="off" placeholder="- Used it with my iPhone and desktop dock&#10;- Sound is clear, no hum&#10;- Fits fine with the case on"></textarea></div>
     <div class="dr-sec dr-row"><label class="dr-l" for="drLen">Length</label><select id="drLen"><option value="s">Short</option><option value="m">Medium</option><option value="d">Detailed</option></select><label class="dr-l" for="drTone">Tone</label><select id="drTone"><option value="c">Casual</option><option value="b">Balanced</option><option value="p">Professional</option></select></div>
@@ -2485,7 +2485,8 @@ const rqRemSave=()=>rqSave('vine-rqrem',JSON.stringify(rqRem));
 let drAll=(()=>{try{const o=JSON.parse(rqLoad('vine-drafts','{}'));return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(_){return {};}})();
 let drPref=(()=>{try{const o=JSON.parse(rqLoad('vine-drprefs','{}'));return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(_){return {};}})();
 const drHas=k=>{const d=drAll[k];return !!(d&&d.n&&d.n.trim());};
-const drLabel=k=>!drHas(k)?'AI Review Prompt':(drAll[k].ok===true?'Edit Prompt':'Resume Prompt');
+const drLabel=k=>'Review Helper';
+const drTip=k=>!drHas(k)?'Add notes and copy an AI prompt for a review':(drAll[k].ok===true?'Notes saved. Click to edit.':'Notes autosaved but not saved yet. Click to continue.');
 const drPersist=()=>{rqSave('vine-drafts',JSON.stringify(drAll));rqSave('vine-drprefs',JSON.stringify(drPref));};
 const DR_LEN={s:'Short: 2 to 3 sentences',m:'Medium: one short paragraph of about 80 to 120 words',d:'Detailed: 2 to 3 short paragraphs of about 150 to 250 words'};
 const DR_TONE={c:'Casual and friendly, like talking to a friend',b:'Balanced and matter-of-fact, fair about both good and bad points',p:'Professional and polished, but still personal'};
@@ -2524,7 +2525,7 @@ function drSave(commit){
   drPref={t:g('drTone').value};
   drPersist();g('drPreview').textContent=drPrompt();drStatus(!drHas(drKey)?'Saved':commit===true?'Saved':'Notes Autosaved. Click Save Notes to finish.');
   const row=document.querySelector('#rvPickList .rvpick-row[data-k="'+(window.CSS&&CSS.escape?CSS.escape(drKey):drKey)+'"] .rqdraft');
-  if(row){row.textContent=drLabel(drKey);row.classList.toggle('has',drHas(drKey));}
+  if(row){row.textContent=drLabel(drKey);row.title=drTip(drKey);row.classList.toggle('has',drHas(drKey));}
 }
 const drShort=o=>{let t=String(o.name||o.asin||'item').split(/\s[|\u2013\u2014-]\s|,|\(/)[0].trim().split(/\s+/);if(t.length>7)t=t.slice(0,7);return t.join(' ')||'item';};
 function drOpen(k){
@@ -2568,7 +2569,7 @@ function rvPickApply(){
   $('#rvPickX').hidden=!$('#rvPickSearch').value;let q=($('#rvPickSearch').value||'').trim();{const m=q.match(/(?:\/(?:dp|gp\/product|gp\/aw\/d|product|d)\/|[?&]asin=)([A-Za-z0-9]{10})(?![A-Za-z0-9])/i);if(m)q=m[1];}q=q.toLowerCase();const f=rvFilter;
   $('#rvPickList').querySelectorAll('.rvpick-row').forEach(row=>{
     const on=rvSel.has(row.dataset.k),isOv=!on&&+row.dataset.ss>=rqDays,isDue=!on&&!!row.dataset.rem&&row.dataset.rem<=rqToday();
-    row.querySelector('input').checked=on;row.classList.toggle('ov',isOv);const dbn=row.querySelector('.rqdraft');if(dbn){dbn.textContent=drLabel(row.dataset.k);dbn.classList.toggle('has',drHas(row.dataset.k));}const mb=row.querySelector('.rqmark');if(mb)mb.textContent=on?'Undo Done':'Mark Done';const dd=row.querySelector('.rm .due');if(dd)dd.hidden=!isDue;
+    row.querySelector('input').checked=on;row.classList.toggle('ov',isOv);const dbn=row.querySelector('.rqdraft');if(dbn){dbn.textContent=drLabel(row.dataset.k);dbn.title=drTip(row.dataset.k);dbn.classList.toggle('has',drHas(row.dataset.k));}const mb=row.querySelector('.rqmark');if(mb)mb.textContent=on?'Undo Done':'Mark Done';const dd=row.querySelector('.rm .due');if(dd)dd.hidden=!isDue;
     const fm=f==='all'||(f==='sel'?on:f==='unsel'?!on:f==='over'?isOv:isDue);
     row.hidden=!((!q||row.dataset.n.includes(q))&&(fm||window.rvStay.has(row.dataset.k)));
   });
@@ -2585,7 +2586,7 @@ function rvPickSync(active0,start,end){
   const host=$('#rvPickList');
   if(sig!==rvPickSig){
     rvPickSig=sig;
-    host.innerHTML=`<div class="rvpick-hd"><input type="checkbox" class="hck" id="rvPickHdAll" aria-label="Select all shown" title="Select all shown"><button type="button" class="hs sl${rvSortKey==='sel'?(rvSortDir>0?' asc':' desc'):''}" data-s="sel" aria-label="Sort by Reviewed" title="Sort by Reviewed"></button>${[['name','Product','nm'],['asin','ASIN','as'],['od','Order Date','dt'],['ds','Days Shipped','ds'],['rm','Reminder','rm'],['etv','Value','vl']].map(([k,l,c])=>`<button type="button" class="hs ${c}${rvSortKey===k?(rvSortDir>0?' asc':' desc'):''}" data-s="${k}" aria-label="Sort by ${k==='ds'?'Days Since Shipped':(l||'Reviewed')}"${k==='ds'?' title="Days Since Shipped"':''}${rvSortKey===k?` aria-sort="${rvSortDir>0?'ascending':'descending'}"`:''}>${l||'&#10003;'}</button>`).join('')}<span class="ac">Review</span></div>`+(list.length?list.map(o=>`<label class="rvpick-row" data-ss="${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}" data-rem="${esc(rqRem[rvKey(o)]||'')}" data-k="${esc(rvKey(o))}" data-a="${esc((o.asin||'').toLowerCase())}" data-n="${esc(((o.name||'')+' '+(o.asin||'')).toLowerCase())}"><input type="checkbox"><span class="nm" title="${esc(o.name||'')}">${o.asin?`<a class="pl" href="https://www.amazon.com/dp/${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">${esc(o.name||o.asin)}</a>`:esc(o.name||'Item')}</span><span class="as">${esc(o.asin||'')}</span><span class="dt">${fmtDate(o.od)}</span><span class="ds">${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}</span><span class="rm"><input type="date" class="rqd" value="${esc(rqRem[rvKey(o)]||'')}" aria-label="Reminder date"><span class="due" hidden>Due</span></span><span class="vl">${money(o.etv)}</span><span class="ac">${o.asin?`<a href="https://www.amazon.com/review/create-review?asin=${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">Write Review</a>`:''}<button type="button" class="rqmark">Mark Done</button><button type="button" class="rqdraft">AI Review Prompt</button></span></label>`).join(''):'<div class="rvpick-empty">No orders in your evaluation period yet.</div>');
+    host.innerHTML=`<div class="rvpick-hd"><input type="checkbox" class="hck" id="rvPickHdAll" aria-label="Select all shown" title="Select all shown"><button type="button" class="hs sl${rvSortKey==='sel'?(rvSortDir>0?' asc':' desc'):''}" data-s="sel" aria-label="Sort by Reviewed" title="Sort by Reviewed"></button>${[['name','Product','nm'],['asin','ASIN','as'],['od','Order Date','dt'],['ds','Days Shipped','ds'],['rm','Reminder','rm'],['etv','Value','vl']].map(([k,l,c])=>`<button type="button" class="hs ${c}${rvSortKey===k?(rvSortDir>0?' asc':' desc'):''}" data-s="${k}" aria-label="Sort by ${k==='ds'?'Days Since Shipped':(l||'Reviewed')}"${k==='ds'?' title="Days Since Shipped"':''}${rvSortKey===k?` aria-sort="${rvSortDir>0?'ascending':'descending'}"`:''}>${l||'&#10003;'}</button>`).join('')}<span class="ac">Review</span></div>`+(list.length?list.map(o=>`<label class="rvpick-row" data-ss="${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}" data-rem="${esc(rqRem[rvKey(o)]||'')}" data-k="${esc(rvKey(o))}" data-a="${esc((o.asin||'').toLowerCase())}" data-n="${esc(((o.name||'')+' '+(o.asin||'')).toLowerCase())}"><input type="checkbox"><span class="nm" title="${esc(o.name||'')}">${o.asin?`<a class="pl" href="https://www.amazon.com/dp/${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">${esc(o.name||o.asin)}</a>`:esc(o.name||'Item')}</span><span class="as">${esc(o.asin||'')}</span><span class="dt">${fmtDate(o.od)}</span><span class="ds">${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}</span><span class="rm"><input type="date" class="rqd" value="${esc(rqRem[rvKey(o)]||'')}" aria-label="Reminder date"><span class="due" hidden>Due</span></span><span class="vl">${money(o.etv)}</span><span class="ac">${o.asin?`<a href="https://www.amazon.com/review/create-review?asin=${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">Write Review</a>`:''}<button type="button" class="rqmark">Mark Done</button><button type="button" class="rqdraft" title="Add notes and copy an AI prompt for a review">Review Helper</button></span></label>`).join(''):'<div class="rvpick-empty">No orders in your evaluation period yet.</div>');
   }
   rvPickApply();
   const count=list.filter(o=>rvSel.has(rvKey(o))).length;
