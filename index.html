@@ -630,7 +630,7 @@ input.si::-ms-clear{display:none}
     <h2>Saved Vine Searches<span class="info" role="button" tabindex="0" data-i="searches" aria-label="More information"></span></h2>
     <p class="note">Save the keywords you search for on Amazon Vine and open any of them in one click. Drag a saved search to put them in the order you like. Each saved search opens the Vine items page for that keyword in a new tab, and you need to be signed in to Amazon. Double-click a saved keyword to edit it.</p>
     <div class="frow">
-      <label>Keyword<input id="srKw" class="si" type="search" placeholder="Enter a keyword or paste an Amazon search link" aria-label="Search keyword or Amazon search link" autocomplete="off"></label>
+      <label>Keyword<input id="srKw" type="text" placeholder="Keyword to save, or paste an Amazon search link" aria-label="Keyword to save, or Amazon search link" autocomplete="off"></label>
       <button id="srAdd" type="button">Save Search</button>
     </div>
     <div class="error-message" id="srMsg" role="alert"></div>
@@ -778,7 +778,7 @@ input.si::-ms-clear{display:none}
       <div class="rvpick-head"><b>Items You Have Reviewed</b><span class="info" role="button" tabindex="0" data-i="rvpick" aria-label="More information"></span></div>
       <div class="rvmodebar"><div class="seg" id="rvMode" role="group" aria-label="Show items" style="margin-bottom:10px"><button type="button" data-f="all" aria-pressed="true">All Items</button><button type="button" data-f="sel" aria-pressed="false">Reviewed</button><button type="button" data-f="unsel" aria-pressed="false">Not Reviewed</button><button type="button" data-f="over" aria-pressed="false">Overdue</button><button type="button" data-f="due" aria-pressed="false">Reminders Due</button></div><label class="rq-days" for="rqDays">Overdue After (Days Since Shipped)<input id="rqDays" type="number" min="1" step="1" value="30"></label></div>
       <div class="rvpick-ctl"><span class="rvpick-sw"><input type="search" id="rvPickSearch" class="si" placeholder="Search products, ASIN or Amazon link" aria-label="Search products, ASIN or Amazon link"><button type="button" id="rvPickX" class="rvpick-x" aria-label="Clear Search" title="Clear Search" hidden>&times;</button></span><button type="button" id="rvPickAll">Select Shown</button><button type="button" id="rvPickNone">Deselect Shown</button><span class="rvpick-cf" id="rvPickConfirm" role="alert" hidden><span id="rvcMsg"></span><button type="button" id="rvcYes">Confirm</button><button type="button" id="rvcNo">Cancel</button></span></div>
-      <div class="rvpick-paste"><textarea id="rvPickPaste" rows="2" placeholder="Paste ASINs or Amazon product links here, one per line or separated by commas" aria-label="Paste ASINs or product links"></textarea><button type="button" id="rvPickPasteBtn">Select Pasted</button></div>
+      <div class="rvpick-paste"><textarea id="rvPickPaste" rows="2" placeholder="Paste the ASINs or Amazon links of items you have reviewed, one per line or separated by commas" aria-label="Paste ASINs or Amazon links of items you have reviewed"></textarea><button type="button" id="rvPickPasteBtn">Mark Pasted Reviewed</button></div>
       <div class="rvpick-msg" id="rvPickMsg" aria-live="polite"></div>
       <div class="rvpick-list" id="rvPickList"></div>
     </div>
