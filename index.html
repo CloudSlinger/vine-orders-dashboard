@@ -796,8 +796,8 @@ body.empty #sideNav,body.empty #navTab,body.empty #navScrim,html.cz #sideNav,htm
 .card{scroll-margin-top:16px}
 @media(min-width:1100px){
   body{transition:padding .22s ease}
-  html.nv-open:not(.nv-r) body{padding-left:var(--navw)}
-  html.nv-open.nv-r body{padding-right:var(--navw)}
+  html.nv-open:not(.cz):not(.nv-r) body:not(.empty){padding-left:var(--navw)}
+  html.nv-open:not(.cz).nv-r body:not(.empty){padding-right:var(--navw)}
 }
 @media(prefers-reduced-motion:reduce){#sideNav,body{transition:none !important}}
 @media print{#sideNav,#navTab,#navScrim{display:none !important}html body{padding:0 !important}}
