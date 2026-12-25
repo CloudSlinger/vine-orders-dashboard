@@ -67,10 +67,16 @@ A browser-based dashboard for Amazon Vine itemized reports. Track orders, shipme
 - Download a **Summary PDF**, a **Detailed PDF**, or a **ZIP** package with both PDFs, a separate 1099 comparison, Excel records, fillable expense and item disposition templates, and your notes.
 - Everything is built in your browser and works offline. Box 1 and notes stay in the open tab and are not saved. Payment amounts are saved in your browser with the tracker. It is for review only and is not tax advice.
 
+### New Cancellation Detection
+
+- The dashboard remembers which cancellations it has already seen, by order number and ASIN only, never the full report. Your first load sets the baseline, so nothing is flagged then.
+- When you import another report and it contains cancellations you have not seen, the Cancelled Orders card shows how many are new, their total cancelled value, and a **View New** list. New rows are tagged in the table. **Mark All as Seen** clears them.
+- The bell shows the same alert, and **Dismiss** on it marks the cancellations as seen. Adding an older report can flag its cancellations as new; use Mark All as Seen if they are not.
+
 ### Alert Bell
 
 - A bell at the top right of the dashboard shows a badge with the number of alerts that need attention. Click it to see them, and click an alert's title to jump to its report.
-- Alerts: **Silver: Gold Upgrade Runway** and **Gold: Keep Gold Runway** (not enough days left to reach the orders Amazon requires; only the one for your tier appears), **Review Reminders** that have arrived for items you have not reviewed, **Duplicate ASINs in Forecast**, **Limit Warnings** (Taxable Value and Order Quantity are separate alerts, each at or past your warning level), **Quarterly Estimated Tax** payments that are overdue or due within 14 days, and **Gift, Donate or Sell** items that have passed six months.
+- Alerts: **New Cancellations** (cancelled orders that were not in your earlier imports), **Silver: Gold Upgrade Runway** and **Gold: Keep Gold Runway** (not enough days left to reach the orders Amazon requires; only the one for your tier appears), **Review Reminders** that have arrived for items you have not reviewed, **Duplicate ASINs in Forecast**, **Limit Warnings** (Taxable Value and Order Quantity are separate alerts, each at or past your warning level), **Quarterly Estimated Tax** payments that are overdue or due within 14 days, and **Gift, Donate or Sell** items that have passed six months.
 - Each alert can be **dismissed** (it returns if the items change), **snoozed** for a day, or **turned off** for good. **Show Hidden** brings dismissed and snoozed alerts back.
 - **Customize** has a bell on each report that has an alert. Click it to turn that report's alerts on or off. Hiding a report also stops its alerts. A separate Alert Bell switch turns the whole bell off.
 - Alerts only update while the dashboard is open. Your choices are saved in your browser and included in Download Backup.

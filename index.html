@@ -950,7 +950,7 @@ body.empty #alertWrap{display:none !important}
 
   <div class="card loaded">
     <div class="frow" style="align-items:center">
-      <span class="lbl"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M2 7l10-5 10 5-10 5z"/><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Loaded Reports</span>
+      <span class="lbl"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M2 7l10-5 10 5-10 5z"/><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Loaded Reports</span><small id="cxImported" style="color:var(--text2)"></small>
       <div class="chips" id="chips"></div>
       <button id="btnLoad" class="primary-lg add-btn" title="Add one or more Vine reports (hold Ctrl or Shift to select several years)"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg>Add Reports</button>
       <button id="btnClearAll">Clear All</button>
@@ -1255,7 +1255,12 @@ body.empty #alertWrap{display:none !important}
 
   <div class="card" id="cancelCard">
     <h2><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 8l8 8M16 8l-8 8"/></svg>Cancelled Orders</h2>
-    <p class="note" id="cxNote"></p>
+    <div id="cxInbox" hidden style="margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:12px">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b id="cxSummary" aria-live="polite" style="flex:1 1 220px"></b>
+<button type="button" class="ctl-data" id="cxView" aria-expanded="false" aria-controls="cxPending">View New</button>
+<button type="button" class="ctl-data" id="cxSeen">Mark All as Seen</button></div>
+<div id="cxPending" hidden><p class="note">Newly detected across all loaded reports, regardless of page filters. Dates shown are cancellation dates when available.</p><div class="tscroll"><table id="cxDetails"></table></div></div></div>
+<p class="note" id="cxNote"></p>
     <div class="reconcile-filter">
       <label for="cxScope">Date Range</label>
       <select id="cxScope" aria-controls="cxTiles cxMonth cxTable">
@@ -1619,7 +1624,53 @@ function resetUI(){
   ['#fMin','#fMax','#tdDay','#q'].forEach(s=>$(s).value='');$('#tdN').value='10';
   valueFilterError();
 }
-function rebuild(){
+// Store only cancellation identities and acknowledgment state, never the full report.
+const cxKey='vine-cancel-history';
+let cxHistory={ready:false,last:0,known:[],pending:[]},cxUnsaved=false,cxNew=new Map();
+function cxRead(){
+ try{const h=JSON.parse(localStorage.getItem(cxKey));if(h&&h.ready===true&&Array.isArray(h.known)&&Array.isArray(h.pending))cxHistory=h;}catch(_){}
+}
+cxRead();
+function cxSave(){
+ try{localStorage.setItem(cxKey,JSON.stringify(cxHistory));cxUnsaved=false;}catch(_){cxUnsaved=true;}
+}
+function cxScan(imported){
+ if(!cxUnsaved)cxRead();
+ const known=new Set(cxHistory.known),pending=new Set(cxHistory.pending),counts=new Map();
+ cxNew=new Map();
+ const rows=orders.filter(o=>o.cx&&!o.fc).sort((a,b)=>(a.cd??0)-(b.cd??0));
+ for(const o of rows){
+   const group=JSON.stringify([String(o.num).trim(),String(o.asin||'').trim().toUpperCase()]);
+   const n=(counts.get(group)||0)+1;counts.set(group,n);
+   const id=group+'#'+n;
+   if(imported&&cxHistory.ready&&!known.has(id))pending.add(id);
+   if(imported||!cxHistory.ready)known.add(id);
+   if(pending.has(id))cxNew.set(o,id);
+ }
+ if(imported||!cxHistory.ready){
+   cxHistory={ready:true,last:imported?Date.now():0,known:[...known],pending:[...pending]};cxSave();
+ }
+}
+function cxAck(){
+ if(!cxUnsaved)cxRead();
+ const seen=new Set(cxNew.values());
+ cxHistory.pending=cxHistory.pending.filter(id=>!seen.has(id));cxSave();cxNew.clear();
+}
+function cxValue(){
+ const rows=[...cxNew.keys()],v=rows.filter(o=>o.hasValue);
+ return (v.length?(v.length===rows.length?'Total cancelled ETV: ':'Known cancelled ETV: ')+money(sum(v.map(o=>o.etv))):'ETV unavailable')+(v.length&&v.length<rows.length?' · '+(rows.length-v.length)+' missing':'');
+}
+function cxDisplay(){
+ const n=cxNew.size;
+ $('#cxImported').textContent=(cxHistory.last?'Last imported '+new Date(cxHistory.last).toLocaleString():'')+(cxUnsaved?' Cancellation history could not be saved in this browser.':'');
+ $('#cxInbox').hidden=!n;
+ $('#cxSummary').textContent=n?n+' new cancellation'+(n===1?'':'s')+' · '+cxValue():'';
+ if(!n){$('#cxPending').hidden=true;$('#cxView').textContent='View New';$('#cxView').setAttribute('aria-expanded','false');}
+ $('#cxDetails').innerHTML=n?'<tr><th>Product</th><th>Order #</th><th>ASIN</th><th>Cancelled</th><th>ETV</th></tr>'+[...cxNew.keys()].map(o=>'<tr><td class="name">'+esc(o.name||'Item')+'</td><td>'+esc(o.num)+'</td><td>'+esc(o.asin||'')+'</td><td>'+(o.cd!=null?fmtDate(o.cd):'Unknown')+'</td><td>'+(o.hasValue?money(o.etv):'Unknown')+'</td></tr>').join(''):'';
+}
+$('#cxView').onclick=()=>{const p=$('#cxPending');p.hidden=!p.hidden;$('#cxView').textContent=p.hidden?'View New':'Hide New';$('#cxView').setAttribute('aria-expanded',String(!p.hidden));};
+$('#cxSeen').onclick=()=>{cxAck();render();window.alertsRefresh();};
+function rebuild(imported=false){
   const combined=new Map();dupCount=0;
   datasets.forEach(ds=>{
     const occ=new Map();
@@ -1634,7 +1685,7 @@ function rebuild(){
         etv:o.hasValue?o.etv:prev.etv,hasValue:o.hasValue||prev.hasValue});
     });
   });
-  orders=[...combined.values()];
+  orders=[...combined.values()];cxScan(imported);
   const yrs=[...new Set(orders.map(o=>new Date(o.od).getUTCFullYear()))].sort();
   title=datasets.length===1?datasets[0].title:`Amazon Vine Itemized Reports, ${yrs[0]}${yrs.length>1?' to '+yrs[yrs.length-1]:''}`;
   document.body.classList.remove('empty');
@@ -1648,7 +1699,7 @@ function renderLoaded(){
 }
 function showEmpty(msg){
   cpaDrafts.clear();cpaForm.reset();cpaFields.forEach(f=>f.value="");cpaYear.innerHTML="";
-  orders=[];datasets=[];warnings=[];persistData();
+  orders=[];datasets=[];warnings=[];cxNew.clear();cxDisplay();persistData();
   document.body.classList.add('empty');
   const m=$('#emptyMsg');m.textContent=msg;m.classList.remove('err');
   $('#title').textContent='VineDashboard';$('.eyebrow').textContent='Amazon Vine ETV Tracker & Analytics';$('#subtitle').textContent='';
@@ -1657,7 +1708,7 @@ function fail(msg){const m=$('#emptyMsg');m.textContent=msg;m.classList.add('err
 function finish(msgs,added){
   warnings=msgs;
   if(!datasets.length){fail(msgs.join(' ')||'No reports were loaded.');return;}
-  if(added){persistData();rebuild();}else renderLoaded();
+  if(added){persistData();rebuild(true);if(window.alertsRefresh)window.alertsRefresh();}else renderLoaded();
 }
 async function addFiles(list){
   const files=[...list].filter(f=>/\.(xlsx|xls|csv|pdf)$/i.test(f.name));
@@ -3423,6 +3474,7 @@ function renderElig(){
 (function(){
   const KEY='vine-alerts';
   const TYPES=[
+    {id:'cancelNew',name:'New Cancellations',sel:'#cxNote'},
     {id:'rem',name:'Review Reminders',sel:'#rvPickList'},
     {id:'runS',name:'Silver: Gold Upgrade Runway',sel:'#rvPickList'},
     {id:'runG',name:'Gold: Keep Gold Runway',sel:'#rvPickList'},
@@ -3445,6 +3497,7 @@ function renderElig(){
   function compute(){
     const out=[];if(typeof orders==='undefined'||!orders.length)return out;
     const today=rqToday();
+    if(cxNew.size)out.push({id:'cancelNew',title:cxNew.size+(cxNew.size===1?' New Cancellation Detected':' New Cancellations Detected'),rows:trunc([...cxNew.keys()].map(o=>ordName(o)+(o.hasValue?' · '+money(o.etv):'')),5),sig:'pending',card:cardOf('#cxNote')});
     // Review reminders
     try{
       const byKey=new Map();orders.filter(o=>!o.cx&&!o.fc).forEach(o=>{if(!byKey.has(rvKey(o)))byKey.set(rvKey(o),o);});
@@ -3504,8 +3557,8 @@ function renderElig(){
     e.stopPropagation();
     if(e.target.closest('#alClose')){open(false);btn.focus();return;}
     const b=e.target.closest('button[data-act]');if(!b)return;const act=b.dataset.act,sec=b.closest('.al-g'),g=sec?shown[+sec.dataset.i]:null;
-    if(act==='go'&&g&&g.card){open(false);g.card.scrollIntoView({behavior:still()?'auto':'smooth',block:'start'});return;}
-    if(act==='dis'&&g){st.dis[g.id]=g.sig;save();}
+    if(act==='go'&&g&&g.card){open(false);if(g.id==='cancelNew'&&$('#cxPending').hidden)$('#cxView').click();g.card.scrollIntoView({behavior:still()?'auto':'smooth',block:'start'});return;}
+    if(act==='dis'&&g){if(g.id==='cancelNew'){cxAck();render();}else{st.dis[g.id]=g.sig;save();}}
     else if(act==='sn'&&g){st.sn[g.id]=Date.now()+86400000;save();}
     else if(act==='off'&&g){st.off[g.id]=true;save();}
     else if(act==='show'){st.dis={};st.sn={};save();}
@@ -4624,6 +4677,7 @@ function render(){
 }
 {const _render=render;render=function(){const y=window.scrollY;const r=_render.apply(this,arguments);if(window.scrollY!==y)window.scrollTo(0,y);if(window.navBuild)window.navBuild();return r;};}
 function renderCancelledOrders(visible){
+  cxDisplay();
   const useTrackerWindow=$('#cxScope').value==='tracker';
   const windowStart=limState.windowStart;
   const vis=useTrackerWindow?visible.filter(order=>inLimitWindow(order.od,windowStart)):visible;
@@ -4661,7 +4715,7 @@ function renderCancelledOrders(visible){
       return `<tr><td data-v="${k}">${monthLabel(k)}</td><td>${m.c}</td>${rate}<td data-v="${m.v}">${money(m.v)}</td></tr>`;
     }).join('');
   $('#cxTable').innerHTML='<tr>'+sth('Order Date','numa')+sth('Cancelled Date','numa')+sth('Days to Cancel')+sth('Product','str',true)+sth('Category','str',true)+sth('ASIN','str')+sth('Order #','str')+sth('Est. Tax Value')+'</tr>'
-    +cancelled.map((o,i)=>({o,i})).sort((a,b)=>(b.o.cd??0)-(a.o.cd??0)).map(({o,i})=>`<tr><td data-v="${o.od}">${fmtDate(o.od)}</td><td data-v="${o.cd??0}">${o.cd!=null?fmtDate(o.cd):(esc(o.cdRaw)||'N/A')}</td><td data-v="${cxDays[i]??-9999}">${cxDays[i]??'N/A'}</td><td class="name" style="min-width:280px">${pn(o.name)}</td><td class="name" style="min-width:120px">${esc(o.cat)}</td><td>${esc(o.asin)}</td><td>${esc(o.num)}</td><td data-v="${o.etv}">${money(o.etv)}</td></tr>`).join('');
+    +cancelled.map((o,i)=>({o,i})).sort((a,b)=>(b.o.cd??0)-(a.o.cd??0)).map(({o,i})=>`<tr><td data-v="${o.od}">${fmtDate(o.od)}</td><td data-v="${o.cd??0}">${o.cd!=null?fmtDate(o.cd):(esc(o.cdRaw)||'N/A')}</td><td data-v="${cxDays[i]??-9999}">${cxDays[i]??'N/A'}</td><td class="name" style="min-width:280px">${cxNew.has(o)?'<span class="badge good">New</span> ':''}${pn(o.name)}</td><td class="name" style="min-width:120px">${esc(o.cat)}</td><td>${esc(o.asin)}</td><td>${esc(o.num)}</td><td data-v="${o.etv}">${money(o.etv)}</td></tr>`).join('');
 }
 $('#cxScope').onchange=()=>{
   if(!limState)return;
