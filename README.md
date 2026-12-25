@@ -52,12 +52,27 @@ A browser-based dashboard for Amazon Vine itemized reports. Track orders, shipme
 - Notes autosave as you type and are marked as saved when you select **Save Notes**. The button shows a blue outline when an item has notes.
 - The dashboard does not contact any AI service and does not write reviews for you. You read the result, correct anything that is not true, and post it on Amazon yourself. Reviews should reflect your own experience with the product.
 
+### Gift, Donate or Sell Eligibility
+
+- Counts six months from each order date, as the Amazon Vine Voices Participation Agreement requires before you sell or give possession of an item.
+- Shows items that are eligible now, in the next 30 days, or not yet eligible, with the date each becomes eligible, its value, and a search box.
+- Check the box on an item, or click **Ignore**, to hide it from the lists. Use the header checkbox or **Ignore Shown** for everything in the tab. Ignored items move to an **Ignored** tab where you can restore them with **Undo Ignore** or **Restore Shown**. Your choices are saved in your browser and included in Download Backup.
+- Check Amazon's current terms before you act. This is a planning aid and not tax or legal advice.
+
 ### CPA Tax Report
 
 - Pick a year to review orders by order date across all loaded reports, whatever the page filters are set to. Forecast items are left out.
 - Optionally enter your Form 1099 Box 1 amount to compare it with your net estimated tax value, see the federal payments you recorded in the tracker, and leave notes for your tax preparer.
 - Download a **Summary PDF**, a **Detailed PDF**, or a **ZIP** package with both PDFs, a separate 1099 comparison, Excel records, fillable expense and item disposition templates, and your notes.
 - Everything is built in your browser and works offline. Box 1 and notes stay in the open tab and are not saved. Payment amounts are saved in your browser with the tracker. It is for review only and is not tax advice.
+
+### Side Navigation
+
+- A panel lists every report you have turned on, in your order, with its icon. Click one to jump straight to it. The report you are viewing is highlighted as you scroll.
+- **Customize** is pinned at the bottom of the panel.
+- Close the panel with the arrow at the top, and reopen it from the small tab on the edge of the screen. Use the arrows icon to move it to the other side.
+- On narrow screens the panel slides over the page instead of pushing it aside.
+- Whether it is open and which side it is on are remembered in your browser and included in Download Backup.
 
 ### Layout and Data
 
