@@ -801,12 +801,12 @@ body.empty #sideNav,body.empty #navTab,body.empty #navScrim,html.cz #sideNav,htm
 }
 @media(prefers-reduced-motion:reduce){#sideNav,body{transition:none !important}}
 @media print{#sideNav,#navTab,#navScrim{display:none !important}html body{padding:0 !important}}
-html.nv-r #navClose .nvi,html.nv-r #navTab .nvi{transform:scaleX(-1)}
+html.nv-r #navTab .nvi{transform:scaleX(-1)}
 
 /* Navigation: floating card style */
-:root{--navw:296px}
-#sideNav{top:12px;bottom:12px;left:12px;border:1px solid var(--line);border-radius:20px;overflow:hidden;transform:translateX(calc(-100% - 24px))}
-html.nv-r #sideNav{left:auto;right:12px;border:1px solid var(--line);transform:translateX(calc(100% + 24px))}
+:root{--navw:280px}
+#sideNav{top:0;bottom:0;left:0;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;overflow:hidden;transform:translateX(-100%)}
+html.nv-r #sideNav{left:auto;right:0;border:0;border-left:1px solid var(--line);transform:translateX(100%)}
 html.nv-open #sideNav,html.nv-open.nv-r #sideNav{transform:none}
 .nv-head{padding:16px 14px 12px 20px}
 .nv-head b{font-size:17px}
@@ -820,7 +820,7 @@ html.nv-open #sideNav,html.nv-open.nv-r #sideNav{transform:none}
 .nv-count{min-height:0;margin:0 20px;font-size:12.5px;font-weight:700;color:var(--text2)}
 .nv-count:not(:empty){margin-bottom:4px}
 #navList{padding:4px 10px 10px}
-#sideNav .nv-item{min-height:40px;height:auto;padding:8px 10px;gap:12px;font-size:14.5px;font-weight:500;line-height:1.3;border-radius:14px !important;align-items:center;color:var(--text)}
+#sideNav .nv-item{min-height:40px;height:auto;padding:8px 10px;gap:12px;font-size:14px;font-weight:500;line-height:1.3;border-radius:14px !important;align-items:center;color:var(--text)}
 #sideNav .nv-item span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 #sideNav .nvi{width:22px;height:22px}
 #sideNav .nv-item.on{background:var(--s1soft);color:var(--s1);font-weight:700}
@@ -830,21 +830,42 @@ html.nv-open #sideNav,html.nv-open.nv-r #sideNav{transform:none}
 .nv-foot .nv-item{justify-content:center;height:46px;background:var(--s1soft);color:var(--s1);font-weight:700;border-radius:14px !important}
 .nv-foot .nv-item:hover{background:var(--s1soft);filter:brightness(.97)}
 @media(min-width:1100px){
-  html.nv-open:not(.cz):not(.nv-r) body:not(.empty){padding-left:calc(var(--navw) + 24px)}
-  html.nv-open:not(.cz).nv-r body:not(.empty){padding-right:calc(var(--navw) + 24px)}
+  html.nv-open:not(.cz):not(.nv-r) body:not(.empty){padding-left:var(--navw)}
+  html.nv-open:not(.cz).nv-r body:not(.empty){padding-right:var(--navw)}
 }
 #navTab{top:110px}
+
+/* Navigation: minimized rail, toggle button, cog */
+.nv-foot{display:flex;gap:8px;align-items:center}
+.nv-foot .nv-item{flex:1;width:auto}
+#sideNav .nv-tg{display:grid;place-items:center;flex:none;width:46px;height:46px;padding:0;border:0;background:transparent;color:var(--text2);border-radius:14px !important}
+#sideNav .nv-tg:hover{background:var(--s1soft);color:var(--s1)}
+#sideNav .nv-tg .nvi{color:inherit}
+#sideNav .nv-tg:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
+#navFind[hidden]{display:none !important}
+html.nv-r:not(.nv-min) #navMin .nvi,html.nv-min:not(.nv-r) #navMin .nvi{transform:scaleX(-1)}
+html.nv-min.nv-r #navMin .nvi{transform:none}
+html.nv-min{--navw:72px}
+html.nv-min #navClose,html.nv-min .nv-head b,html.nv-min .nv-search,html.nv-min .nv-count,html.nv-min #navList .nv-item span,html.nv-min .nv-foot .nv-item span,html.nv-min #navSide{display:none !important}
+html.nv-min .nv-head{display:none}
+html.nv-min #navFind{margin-top:14px !important}
+html.nv-min #navFind{margin:0 auto 4px}
+html.nv-min #navList{padding:4px 12px 10px}
+html.nv-min #sideNav .nv-item{justify-content:center;padding:0;height:46px;gap:0}
+html.nv-min .nv-foot{flex-direction:column;padding:12px 0 14px;gap:6px}
+html.nv-min .nv-foot .nv-item{flex:none;width:46px;padding:0}
 </style>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 </head>
 <body class="empty">
 <script>if(location.hash==='#customize')document.documentElement.classList.add('cz');</script>
 <nav id="sideNav" aria-label="Dashboard navigation">
-  <div class="nv-head"><b>Navigate</b><span class="nv-ctl"><button type="button" id="navSide" aria-label="Move navigation to the right" title="Move to Right"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4M3 12h18"/></svg></button><button type="button" id="navClose" aria-label="Close navigation" title="Close"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></span></div>
+  <div class="nv-head"><b>Navigate</b><span class="nv-ctl"><button type="button" id="navSide" aria-label="Move navigation to the right" title="Move to Right"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4M3 12h18"/></svg></button><button type="button" id="navClose" aria-label="Hide navigation" title="Hide"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
+  <button type="button" id="navFind" class="nv-tg" aria-label="Search reports" title="Search Reports" hidden><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg></button>
   <div class="nv-search"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg><input type="text" id="navQ" placeholder="Search reports..." aria-label="Search reports" autocomplete="off" spellcheck="false"><button type="button" id="navQX" aria-label="Clear search" title="Clear search" hidden>&times;</button></div>
   <div class="nv-count" id="navCount" aria-live="polite"></div>
   <ul id="navList"></ul>
-  <div class="nv-foot"><button type="button" id="navCust" class="nv-item"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Customize</span></button></div>
+  <div class="nv-foot"><button type="button" id="navMin" class="nv-tg" aria-label="Minimize navigation" title="Minimize" aria-pressed="false"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button><button type="button" id="navCust" class="nv-item" title="Customize"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Customize</span></button></div>
 </nav>
 <button type="button" id="navTab" aria-label="Open navigation" aria-controls="sideNav" aria-expanded="false" title="Open Navigation"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM9 4v16"/></svg></button>
 <div id="navScrim" hidden></div>
@@ -860,7 +881,7 @@ html.nv-open #sideNav,html.nv-open.nv-r #sideNav{transform:none}
       <input class="ctl-data" type="date" id="ref">
       <button class="ctl-data" id="btnLast" title="Use the most recent order date in the data">Latest Order</button>
       <button class="ctl-data" id="btnToday" title="Use today's date">Today</button>
-      <button class="ctl-data" id="btnCustomize" title="Open a new tab to choose which reports are shown and drag them into your order"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Customize</button>
+      <button class="ctl-data" id="btnCustomize" title="Open a new tab to choose which reports are shown and drag them into your order"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Customize</button>
       <button class="ctl-data" id="btnResetTiles" title="Restore the default order of all reports and tiles"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Reset Layout</button>
       <input type="file" id="file" accept=".xlsx,.xls,.csv,.pdf" multiple hidden>
       <button id="btnTheme" class="icon-btn" aria-label="Toggle light/dark theme" title="Toggle light/dark theme"><svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
@@ -1275,7 +1296,7 @@ Required Notice: © 2026 CloudSlinger · VineDashboard
 <section id="czView" aria-labelledby="czHeading">
   <div class="cz-header">
     <div>
-      <h1 id="czHeading"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Customize Dashboard</h1>
+      <h1 id="czHeading"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Customize Dashboard</h1>
       <p class="lead">Drag reports or use the arrows to reorder them. Changes save automatically.</p>
     </div>
     <div class="czbar">
@@ -3330,24 +3351,27 @@ function renderElig(){
 (function(){
   const root=document.documentElement,nav=$('#sideNav'),tab=$('#navTab'),scrim=$('#navScrim'),list=$('#navList');
   const wide=window.matchMedia('(min-width:1100px)'),still=window.matchMedia('(prefers-reduced-motion:reduce)');
-  let pref={o:null,s:'l'};
-  try{const v=JSON.parse(localStorage.getItem('vine-nav')||'null');if(v&&typeof v==='object'){if(typeof v.o==='boolean')pref.o=v.o;if(v.s==='r')pref.s='r';}}catch(_){}
+  let pref={o:null,s:'l',m:false};
+  try{const v=JSON.parse(localStorage.getItem('vine-nav')||'null');if(v&&typeof v==='object'){if(typeof v.o==='boolean')pref.o=v.o;if(v.s==='r')pref.s='r';if(v.m===true)pref.m=true;}}catch(_){}
   const isOpen=()=>pref.o===null?wide.matches:pref.o;
-  const save=()=>{try{localStorage.setItem('vine-nav',JSON.stringify({o:isOpen(),s:pref.s}));}catch(_){}};
+  const save=()=>{try{localStorage.setItem('vine-nav',JSON.stringify({o:isOpen(),s:pref.s,m:pref.m}));}catch(_){}};
   function apply(){
     const o=isOpen(),r=pref.s==='r';
-    root.classList.toggle('nv-open',o);root.classList.toggle('nv-r',r);
+    root.classList.toggle('nv-open',o);root.classList.toggle('nv-r',r);root.classList.toggle('nv-min',pref.m);
+    const mb=$('#navMin');mb.title=pref.m?'Expand':'Minimize';mb.setAttribute('aria-label',pref.m?'Expand navigation':'Minimize navigation');mb.setAttribute('aria-pressed',String(pref.m));$('#navFind').hidden=!pref.m;
     nav.inert=!o;nav.setAttribute('aria-hidden',String(!o));
     tab.setAttribute('aria-expanded',String(o));tab.hidden=false;
     scrim.hidden=!(o&&!wide.matches);
     const sb=$('#navSide');sb.title=r?'Move to Left':'Move to Right';sb.setAttribute('aria-label','Move navigation to the '+(r?'left':'right'));
-    $('#navClose').title='Close';
+    $('#navClose').title='Hide';
   }
   function setOpen(o,focus){pref.o=o;save();apply();if(focus)(o?$('#navClose'):tab).focus({preventScroll:true});}
   tab.addEventListener('click',()=>setOpen(true,true));
   $('#navClose').addEventListener('click',()=>setOpen(false,true));
   scrim.addEventListener('click',()=>setOpen(false));
   $('#navSide').addEventListener('click',()=>{pref.s=pref.s==='r'?'l':'r';pref.o=true;save();apply();});
+  $('#navMin').addEventListener('click',()=>{pref.m=!pref.m;save();apply();});
+  $('#navFind').addEventListener('click',()=>{pref.m=false;save();apply();$('#navQ').focus({preventScroll:true});});
   $('#navCust').addEventListener('click',()=>$('#btnCustomize').click());
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()&&!wide.matches&&nav.contains(document.activeElement))setOpen(false,true);});
   (wide.addEventListener?wide.addEventListener('change',apply):wide.addListener(apply));
