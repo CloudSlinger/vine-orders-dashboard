@@ -28,6 +28,7 @@ A browser-based dashboard for Amazon Vine itemized reports. Track orders, shipme
 ### Review Ratio Tracker
 
 - Set the **Ratio Amazon Requires**, the **Orders Amazon Requires**, and your **Evaluation Period Start**. By default the period starts 179 days before the as-of date.
+- **Your Vine Tier** (Silver or Gold) sets the daily limit for you and decides which alert you see: Silver members are told they cannot qualify for Gold, Gold members are told they cannot keep Gold. **Items You Can Pick per Day** (3 for Silver, 8 for Gold, editable) is used with your Evaluation Period Start to check the minimum orders. If you are short of the minimum and the days left times your daily limit cannot cover what you still need, the Minimum Orders tile and note say so and the bell shows a **Not Enough Days Left** alert. It does not account for shipping or review time.
 - Counts only shipped items from your loaded reports. Future and forecast items are not included.
 - **Total Reviews** is the number of items you have checked as reviewed in **Items You Have Reviewed**. It cannot be typed in.
 - Tiles show your orders, total reviews, review ratio, total reviews needed, minimum orders, and how many more orders can go unreviewed. The ratio shows as a whole percentage, or with one decimal when it is not whole, and never rounds up past your requirement.
@@ -66,13 +67,23 @@ A browser-based dashboard for Amazon Vine itemized reports. Track orders, shipme
 - Download a **Summary PDF**, a **Detailed PDF**, or a **ZIP** package with both PDFs, a separate 1099 comparison, Excel records, fillable expense and item disposition templates, and your notes.
 - Everything is built in your browser and works offline. Box 1 and notes stay in the open tab and are not saved. Payment amounts are saved in your browser with the tracker. It is for review only and is not tax advice.
 
+### Alert Bell
+
+- A bell at the top right of the dashboard shows a badge with the number of alerts that need attention. Click it to see them, and click an alert's title to jump to its report.
+- Alerts: **Silver: Gold Upgrade Runway** and **Gold: Keep Gold Runway** (not enough days left to reach the orders Amazon requires; only the one for your tier appears), **Review Reminders** that have arrived for items you have not reviewed, **Duplicate ASINs in Forecast**, **Limit Warnings** (Taxable Value and Order Quantity are separate alerts, each at or past your warning level), **Quarterly Estimated Tax** payments that are overdue or due within 14 days, and **Gift, Donate or Sell** items that have passed six months.
+- Each alert can be **dismissed** (it returns if the items change), **snoozed** for a day, or **turned off** for good. **Show Hidden** brings dismissed and snoozed alerts back.
+- **Customize** has a bell on each report that has an alert. Click it to turn that report's alerts on or off. Hiding a report also stops its alerts. A separate Alert Bell switch turns the whole bell off.
+- Alerts only update while the dashboard is open. Your choices are saved in your browser and included in Download Backup.
+
 ### Side Navigation
 
 - A panel lists every report you have turned on, in your order, with its icon. Click one to jump straight to it. The report you are viewing is highlighted as you scroll.
+- Type in the **Search Reports** box to filter the list. It shows how many reports match, Enter jumps to the first one, and Escape clears the search.
 - **Customize** is pinned at the bottom of the panel.
-- Close the panel with the arrow at the top, and reopen it from the small tab on the edge of the screen. Use the arrows icon to move it to the other side.
+- The panel icon next to **Customize** minimizes the panel to a slim icon-only strip (hover an icon to see the report name; the magnifier opens search). Click it again to expand. Use the **×** at the top to hide the panel completely.
+- Reopen a hidden panel from the small tab on the edge of the screen. Use the arrows icon to move it to the other side.
 - On narrow screens the panel slides over the page instead of pushing it aside.
-- Whether it is open and which side it is on are remembered in your browser and included in Download Backup.
+- Whether it is open, minimized, and which side it is on are remembered in your browser and included in Download Backup.
 
 ### Layout and Data
 
