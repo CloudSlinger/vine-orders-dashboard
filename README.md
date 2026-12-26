@@ -42,9 +42,8 @@ A browser-based dashboard for Amazon Vine itemized reports. Track orders, shipme
 - Search by product name, ASIN, or Amazon link. Paste a list of ASINs or Amazon links and select them all at once.
 - Sort any column, select or deselect everything shown, and use **Mark Done** on a single row.
 - See **Days Since Order** and **Days Since Shipped**. Set an **Overdue After** number of days to highlight items that have waited too long.
-- Set a reminder date on any item. It shows as **Due** when you open the dashboard. The dashboard cannot send alerts.
 - **Write Review** opens the item's Amazon review page. Product names link to the product page.
-- Set a reminder date on any item with **+ Set Reminder**; it is flagged **Due** when the date arrives.
+- Use **+ Set Reminder** to choose a date. When the reminder is due, look for it under **Reminders Due** or in the **Alert Bell**.
 
 ### Review Helper
 
@@ -67,6 +66,13 @@ A browser-based dashboard for Amazon Vine itemized reports. Track orders, shipme
 - Download a **Summary PDF**, a **Detailed PDF**, or a **ZIP** package with both PDFs, a separate 1099 comparison, Excel records, fillable expense and item disposition templates, and your notes.
 - Everything is built in your browser and works offline. Box 1 and notes stay in the open tab and are not saved. Payment amounts are saved in your browser with the tracker. It is for review only and is not tax advice.
 
+### Report Update Reminders
+
+- Only the current calendar year's report triggers update reminders. You can load older reports for comparison without getting reminders to replace them. If you load only past years, no report update reminder appears.
+- After **4 days**, the dashboard suggests checking for a newer report. After **7 days**, it warns that the report may be outdated. The clock starts when you first import that data. Renaming or reimporting an unchanged report does not reset it.
+- Reminders appear below the loaded reports and in the **Alert Bell**. Choose **Open Vine account** to download your latest itemized report, then **Import report** to load it. You can also choose **Remind me tomorrow** or **Dismiss**.
+- To turn these reminders on or off, open **Alert Settings** and look for **Report update reminders (current year only)**.
+
 ### New Cancellation Detection
 
 - The dashboard remembers which cancellations it has already seen, by order number and ASIN only, never the full report. Your first load sets the baseline, so nothing is flagged then.
@@ -76,7 +82,8 @@ A browser-based dashboard for Amazon Vine itemized reports. Track orders, shipme
 ### Alert Bell
 
 - A bell at the top right of the dashboard shows a badge with the number of alerts that need attention. Click it to see them, and click an alert's title to jump to its report.
-- Alerts: **New Cancellations** (cancelled orders that were not in your earlier imports), **Silver: Gold Upgrade Runway** and **Gold: Keep Gold Runway** (not enough days left to reach the orders Amazon requires; only the one for your tier appears), **Review Reminders** that have arrived for items you have not reviewed, **Duplicate ASINs in Forecast**, **Limit Warnings** (Taxable Value and Order Quantity are separate alerts, each at or past your warning level), **Quarterly Estimated Tax** payments that are overdue or due within 14 days, and **Gift, Donate or Sell** items that have passed six months.
+- Alerts: **Report Update Reminders**, **New Cancellations** (cancelled orders that were not in your earlier imports), **Silver: Gold Upgrade Runway** and **Gold: Keep Gold Runway** (not enough days left to reach the orders Amazon requires; only the one for your tier appears), **Review Reminders** that have arrived for items you have not reviewed, **Duplicate ASINs in Forecast**, **Limit Warnings** (Taxable Value and Order Quantity are separate alerts, each at or past your warning level), **Quarterly Estimated Tax** payments that are overdue or due within 14 days, and **Gift, Donate or Sell** items that have passed six months.
+- Choose **Dismiss All** to clear the alerts currently shown. Select **Undo** to restore them.
 - Each alert can be **dismissed** (it returns if the items change), **snoozed** for a day, or **turned off** for good. **Show Hidden** brings dismissed and snoozed alerts back.
 - **Customize** has a bell on each report that has an alert. Click it to turn that report's alerts on or off. Hiding a report also stops its alerts. A separate Alert Bell switch turns the whole bell off.
 - Alerts only update while the dashboard is open. Your choices are saved in your browser and included in Download Backup.

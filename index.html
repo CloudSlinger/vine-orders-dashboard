@@ -1845,20 +1845,24 @@ function trackReport(ds,legacy=false){
  log[stamp]=ds.changedAt;
  try{dashboardStore.setItem(reportLedger,JSON.stringify(Object.fromEntries(Object.entries(log).slice(-120))));}catch{}
 }
-function currentReport(){
- return datasets.reduce((best,d)=>!best||d.max>best.max||(d.max===best.max&&d.changedAt>best.changedAt)?d:best,null);
+function currentReport(reports=datasets){
+ return reports.reduce((best,d)=>!best||d.max>best.max||(d.max===best.max&&d.changedAt>best.changedAt)?d:best,null);
 }
 function reportReminder(now=Date.now()){
- const d=currentReport();
+ // Calendar year follows the device clock. Imported order dates use UTC midnight.
+ // Keep comparison reports in the dashboard, but never use them for reminders.
+ const year=new Date(now).getFullYear(),start=Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
+ const inYear=od=>od>=start&&od<end;
+ const d=currentReport(datasets.filter(report=>inYear(report.max)));
  if(!d||!d.changedAt)return null;
  const days=Math.max(0,Math.floor((now-d.changedAt)/DAY));
- const missing=fcItems.filter(i=>i.detectedAt>=d.changedAt&&!reportedAsins.has(String(i.asin).trim().toUpperCase()));
+ const missing=fcItems.filter(i=>inYear(i.od)&&i.detectedAt>=d.changedAt&&!reportedAsins.has(String(i.asin).trim().toUpperCase()));
  if(days<4&&!missing.length)return null;
  const level=days>=7?'warning':days>=4?'info':'orders';
  const count=missing.length;
  const title=days>=7?'Your Vine report may be outdated':days>=4?'Check for a newer Vine report':count===1?'1 new order is missing from your report':count+' new orders are missing from your report';
  const rows=[];
- if(days>=4)rows.push('The latest report data was first imported '+days+' days ago.');
+ if(days>=4)rows.push('The latest '+year+' report data was first imported '+days+' days ago.');
  if(count){
   const subject=days>=4?(count===1?'1 new order is':count+' new orders are'):(count===1?'This order is':'These orders are');
   rows.push(subject+' in your forecast only. Unshipped items may appear in a later report.');
@@ -3969,7 +3973,7 @@ function renderElig(){
   function buildSettings(){
     const ul=$('#alList');
     if(ul)ul.innerHTML='<li data-a="bell"><span class="czt">Show Alert Bell<small>Show the bell at the top right of the dashboard. Use the bell on each report above to turn that report\'s alerts on or off.</small></span><label class="czsw"><input type="checkbox" role="switch" aria-label="Show Alert Bell"'+(st.bell?' checked':'')+'></label></li>';
-    if(ul)ul.insertAdjacentHTML('beforeend','<li data-a="reportFresh"><span class="czt">Report update reminders</span><label class="czsw"><input type="checkbox" role="switch" aria-label="Report update reminders"'+(isOn('reportFresh')?' checked':'')+'></label></li>');
+    if(ul)ul.insertAdjacentHTML('beforeend','<li data-a="reportFresh"><span class="czt">Report update reminders (current year only)</span><label class="czsw"><input type="checkbox" role="switch" aria-label="Report update reminders"'+(isOn('reportFresh')?' checked':'')+'></label></li>');
     if(ul&&dashboardCore.settings.read('vd-companion-id-v1',null))ul.insertAdjacentHTML('beforeend','<li data-a="inboxSync"><span class="czt">Sync activity alerts</span><label class="czsw"><input type="checkbox" role="switch" aria-label="Sync activity alerts"'+(isOn('inboxSync')?' checked':'')+'></label></li>');
     document.querySelectorAll('#czList li').forEach(li=>{
       const slot=li.querySelector('.czbl');if(!slot)return;
