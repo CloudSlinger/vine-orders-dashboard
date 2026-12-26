@@ -633,14 +633,14 @@ body{background:var(--bg);letter-spacing:-.006em}
 .hero{color:var(--text);background:radial-gradient(ellipse 60% 160% at 90% 0%,var(--halo),transparent 80%),linear-gradient(115deg,var(--surface2),var(--wash));padding:28px 0 88px}
 .hero:before{background:radial-gradient(var(--s1) .8px,transparent 1px) 0 0/15px 15px;opacity:.09;mask-image:linear-gradient(90deg,transparent 50%,black)}
 header{align-items:center;gap:22px}
-.vd-brand{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:13px;align-items:center;min-width:0}
+.vd-brand{flex:1 1 345px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:13px;align-items:center;min-width:0}
 .vd-brand .vd-logo{width:clamp(46px,4.8vw,63px);grid-row:1/3;color:var(--s1)}
 #title{grid-column:2;grid-row:1;color:var(--hd);font-size:clamp(26px,2.5vw,37px);font-weight:780;letter-spacing:-.055em;margin:0}
 .eyebrow{grid-column:2;grid-row:2;color:var(--s1);font-size:13px;font-weight:650;letter-spacing:.005em;margin:2px 0 0}
 #subtitle{grid-column:1/-1;color:var(--text2);font-size:14px;line-height:1.5;font-weight:500;overflow-wrap:anywhere;margin-top:12px}
 #subtitle:empty{display:none}
-#compLive{grid-column:1/-1;display:flex;align-items:center;gap:7px;color:var(--text2);font-size:12px;line-height:1.5;font-weight:550;margin-top:4px}
-#compLive::before{content:'';width:8px;height:8px;flex:none;border-radius:50%;background:#d68a09}
+#compLive{grid-column:1/-1;contain:inline-size;min-width:0;overflow-wrap:anywhere;display:flex;align-items:center;gap:7px;color:var(--text2);font-size:12px;line-height:1.5;font-weight:550;margin-top:4px}
+#compLive::before{flex:none;content:'';width:8px;height:8px;flex:none;border-radius:50%;background:#d68a09}
 #compLive[data-state="connected"]::before{background:#168461;box-shadow:0 0 0 3px #16846118}
 #compLive[hidden],html.cz #compLive{display:none}
 @media print{#compLive{display:none}}
@@ -1017,14 +1017,14 @@ html.cz #compOpen{display:none}
 <body class="empty">
 <script>if(location.hash==='#customize')document.documentElement.classList.add('cz');</script>
 <nav id="sideNav" aria-label="Dashboard navigation">
-  <div class="nv-head"><b>Navigate</b><span class="nv-ctl"><button type="button" id="navSide" aria-label="Move navigation to the right" title="Move to Right"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4M3 12h18"/></svg></button><button type="button" id="navClose" aria-label="Hide navigation" title="Hide"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
-  <button type="button" id="navFind" class="nv-tg" aria-label="Search reports" title="Search Reports" hidden><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg></button>
-  <div class="nv-search"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg><input type="text" id="navQ" placeholder="Search reports..." aria-label="Search reports" autocomplete="off" spellcheck="false"><button type="button" id="navQX" aria-label="Clear search" title="Clear search" hidden>&times;</button></div>
+  <div class="nv-head"><b>Navigate</b><span class="nv-ctl"><button type="button" id="navSide" aria-label="Move Navigation to the Right" title="Move to Right"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4M3 12h18"/></svg></button><button type="button" id="navClose" aria-label="Hide Navigation" title="Hide"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
+  <button type="button" id="navFind" class="nv-tg" aria-label="Search Reports" title="Search Reports" hidden><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg></button>
+  <div class="nv-search"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg><input type="text" id="navQ" placeholder="Search reports..." aria-label="Search reports" autocomplete="off" spellcheck="false"><button type="button" id="navQX" aria-label="Clear Search" title="Clear Search" hidden>&times;</button></div>
   <div class="nv-count" id="navCount" aria-live="polite"></div>
   <ul id="navList"></ul>
-  <div class="nv-foot"><button type="button" id="navMin" class="nv-tg" aria-label="Minimize navigation" title="Minimize" aria-pressed="false"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button><button type="button" id="navCust" class="nv-item" title="Customize"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Customize</span></button></div>
+  <div class="nv-foot"><button type="button" id="navMin" class="nv-tg" aria-label="Minimize Navigation" title="Minimize" aria-pressed="false"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button><button type="button" id="navCust" class="nv-item" title="Customize"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Customize</span></button></div>
 </nav>
-<button type="button" id="navTab" aria-label="Open navigation" aria-controls="sideNav" aria-expanded="false" title="Open Navigation"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM9 4v16"/></svg></button>
+<button type="button" id="navTab" aria-label="Open Navigation" aria-controls="sideNav" aria-expanded="false" title="Open Navigation"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM9 4v16"/></svg></button>
 <div id="navScrim" hidden></div>
 <div class="hero"><div class="wrap">
   <header>
@@ -1037,14 +1037,14 @@ html.cz #compOpen{display:none}
       <label class="ctl-data" for="ref">Count 30/60/90/180 Days Back from<span class="info" role="button" tabindex="0" data-i="count" aria-label="More information"></span></label>
       <input class="ctl-data" type="date" id="ref">
       <button class="ctl-data" id="btnLast" title="Use the most recent order date in the data">Latest Order</button>
-      <button class="ctl-data" id="btnToday" title="Use today's date">Today</button>
+      <button class="ctl-data" id="btnToday" title="Use Today's Date">Today</button>
       <button class="ctl-data" id="btnCustomize" title="Open a new tab to choose which reports are shown and drag them into your order"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Customize</button>
       <button class="ctl-data" id="btnResetTiles" title="Restore the default order of all reports and tiles"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Reset Layout</button>
       <input type="file" id="file" accept=".xlsx,.xls,.csv,.pdf" multiple hidden>
       <button type="button" id="compOpen" hidden aria-haspopup="dialog">Sync Activity</button>
       <div class="header-tools">
         <div id="alertWrap" hidden><button type="button" id="alertBtn" aria-haspopup="true" aria-expanded="false" aria-controls="alertPanel" aria-label="Alerts" title="Alerts"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="alertBadge" hidden></span></button><div id="alertPanel" role="region" aria-label="Alerts" hidden></div></div>
-        <button id="btnTheme" class="icon-btn" aria-label="Toggle light/dark theme" title="Toggle light/dark theme"><svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+        <button id="btnTheme" class="icon-btn" aria-label="Toggle Light/Dark Theme" title="Toggle Light/Dark Theme"><svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
       </div>
     </div>
   </header>
@@ -1053,7 +1053,7 @@ html.cz #compOpen{display:none}
   <section id="emptyState" class="card empty-card">
     <svg aria-hidden="true" class="empty-art" viewBox="0 0 160 112" fill="none"><ellipse cx="80" cy="97" rx="58" ry="7" fill="currentColor" opacity=".09"/><g transform="rotate(-14 62 60)"><rect x="31" y="20" width="61" height="74" rx="10" fill="var(--wash)" stroke="currentColor" stroke-width="2"/><path d="M43 37h25M43 47h20M43 57h18" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".5"/></g><rect x="57" y="8" width="70" height="87" rx="11" fill="var(--surface)" stroke="currentColor" stroke-width="2.5"/><path d="M71 25h38M71 34h24" stroke="currentColor" opacity=".4" stroke-width="4" stroke-linecap="round"/><path d="M75 76V63m16 13V48m16 28V56" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><circle cx="125" cy="81" r="19" fill="var(--mint)" stroke="var(--surface)" stroke-width="4"/><path d="M118 81l5 5 9-10" stroke="var(--surface)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 26h10m-5-5v10M137 17h14m-7-7v14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
     <h2>Import your Vine reports</h2>
-    <p>Need a file? <a class="reportLink" href="https://www.amazon.com/vine/account" target="_blank" rel="noopener noreferrer">Open your Vine account</a> and download an itemized report.</p>
+    <p>Need a file? <a class="reportLink" href="https://www.amazon.com/vine/account" target="_blank" rel="noopener noreferrer">Open Your Vine Account</a> and download an itemized report.</p>
     <p id="emptyMsg">Open one year or compare several years using XLSX, CSV or PDF files.</p>
     <div class="drop" id="drop"><button class="primary-lg" id="btnPick"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M3 19l3-7h16l-3 8H3z"/><path d="M3 18V5h7l2 3h9v4M3 19l3-7h16l-3 8H3z"/></svg>Select Report Files</button><span>or drag and drop your itemized reports here</span></div>
     <p class="hint"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z"/><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 12l3 3 5-6"/></svg>Your files stay on this device. Nothing is uploaded.</p>
@@ -1072,9 +1072,9 @@ html.cz #compOpen{display:none}
     <div id="reportReminder" class="callout" hidden>
       <div role="status"><b id="reportTitle"></b><p id="reportCopy"></p></div>
       <div class="reportActions">
-        <a class="reportLink" href="https://www.amazon.com/vine/account" target="_blank" rel="noopener noreferrer">Open Vine account ↗</a>
-        <button type="button" id="reportImport">Import report</button>
-        <button type="button" id="reportTomorrow">Remind me tomorrow</button>
+        <a class="reportLink" href="https://www.amazon.com/vine/account" target="_blank" rel="noopener noreferrer">Open Vine Account ↗</a>
+        <button type="button" id="reportImport">Import Report</button>
+        <button type="button" id="reportTomorrow">Remind Me Tomorrow</button>
         <button type="button" id="reportDismiss">Dismiss</button>
       </div>
     </div>
@@ -1135,7 +1135,7 @@ html.cz #compOpen{display:none}
       <button id="fcAdd"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg>Add Item</button>
     </div>
     <div class="error-message" id="fcMsg" role="alert"></div>
-    <label class="fcchk"><input type="checkbox" id="fcOn" checked>Include unshipped and forecast items in the trackers and tax</label>
+    <label class="fcchk"><input type="checkbox" id="fcOn" checked>Include unshipped and forecast items in trackers and tax estimates</label>
     <div class="callout near" id="fcDup" role="status"></div>
     <div class="error-message" id="fcRowMsg" role="alert"></div>
     <div class="tall" role="region" aria-label="Unshipped and forecast items table" tabindex="0"><table id="fcTable"></table></div>
@@ -1422,7 +1422,7 @@ html.cz #compOpen{display:none}
   <div id="toast">
     <span class="toast-check" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><path d="m7.8 12.1 2.8 2.8 5.7-6"/></svg></span>
     <span id="toastMsg" role="status" aria-live="polite" aria-atomic="true"><strong id="toastTitle"></strong><span id="toastDetail"></span></span>
-    <button type="button" id="toastX" aria-label="Dismiss notification"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <button type="button" id="toastX" aria-label="Dismiss Notification"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </div>
   <dialog id="wipeDlg" aria-labelledby="wipeTitle">
     <h3 id="wipeTitle">Reset Everything?</h3>
@@ -1674,7 +1674,7 @@ const TIPS={
   warn:'Shows a warning once your rolling order count reaches this percent of your limit.',
   taxpct:'The share of your order value treated as taxable income. The estimated tax is order value multiplied by this percentage.',
   income:'Each payment covers a different income period: Jan 1 to Mar 31, Apr 1 to May 31, Jun 1 to Aug 31 and Sep 1 to Dec 31. A due date moves to the next business day when it falls on a weekend or federal holiday.',
-  forecast:'Items you have ordered that have not shipped yet, or items you plan to order. Vine reports only include shipped items, so these are not in your report. They count in both limit trackers and the quarterly tax estimate, and nowhere else. Delete an item once it appears in your report. Choose Forecast in the All Orders status filter to list them.',
+  forecast:"Track items that haven’t appeared in your itemized report and manually add items you plan to order. Unshipped items may still be cancelled. Select the checkbox to include these items in both limit trackers and your quarterly tax estimates.",
   'Review Runway':'Shows the reviews you need across your evaluation period compared with the reviews you have. Orange is the reviews required: your required ratio times your orders, taken from your actual orders up to today and projected after that at your average pace over the last 4 full weeks. Blue is the reviews you have now, held flat because future reviews are unknown. Green is the weekly review pace that keeps you ahead, or catches you up by the end if you are behind. When blue is below orange you are under the required ratio. Hover over the chart for the numbers on any date.',
   rvrev:'Your count of reviewed items. It is the number of products you have checked in the Items You Have Reviewed list below, so it updates as you check or uncheck items. It cannot be typed in here. Your ratio is this number divided by the shipped orders in your evaluation period.',
   rvpick:'Check every product you have already reviewed. Your choices are saved in this browser, so you only mark each item once. Only items ordered in your evaluation period are counted, and the count is used as your Total Reviews. Reviews are matched by order, so a newer report with the same orders keeps your choices.',
@@ -1860,7 +1860,7 @@ function reportReminder(now=Date.now()){
  if(days<4&&!missing.length)return null;
  const level=days>=7?'warning':days>=4?'info':'orders';
  const count=missing.length;
- const title=days>=7?'Your Vine report may be outdated':days>=4?'Check for a newer Vine report':count===1?'1 new order is missing from your report':count+' new orders are missing from your report';
+ const title=days>=7?'Your Vine Report May Be Outdated':days>=4?'Check for a Newer Vine Report':count===1?'1 New Order Is Missing from Your Report':count+' New Orders Are Missing from Your Report';
  const rows=[];
  if(days>=4)rows.push('The latest '+year+' report data was first imported '+days+' days ago.');
  if(count){
@@ -1930,7 +1930,7 @@ function rebuild(imported=false){
   document.dispatchEvent(new Event('vd-report-loaded'));
 }
 function renderLoaded(){
-  $('#chips').innerHTML=datasets.map((d,i)=>`<span class="chip"><span class="nm">${esc(d.name)}</span> <small>${d.orders.length} orders · ${fmtDate(d.min)} to ${fmtDate(d.max)}</small><button class="x" data-i="${i}" title="Remove this report" aria-label="Remove ${esc(d.name)}">×</button></span>`).join('');
+  $('#chips').innerHTML=datasets.map((d,i)=>`<span class="chip"><span class="nm">${esc(d.name)}</span> <small>${d.orders.length} orders · ${fmtDate(d.min)} to ${fmtDate(d.max)}</small><button class="x" data-i="${i}" title="Remove This Report" aria-label="Remove ${esc(d.name)}">×</button></span>`).join('');
   $('#loadNote').className='callout'+(warnings.length?' near':'');
   $('#loadNote').textContent=[...(dupCount?[`${dupCount} order${dupCount===1?'':'s'} appeared in more than one report and ${dupCount===1?'was':'were'} merged (ship and cancel dates are kept from whichever report has them).`]:[]),...warnings].join(' ');
 }
@@ -3387,7 +3387,7 @@ function rvPickSync(active0,start,end){
   const host=$('#rvPickList');
   if(sig!==rvPickSig){
     rvPickSig=sig;
-    host.innerHTML=`<div class="rvpick-hd"><input type="checkbox" class="hck" id="rvPickHdAll" aria-label="Select all shown" title="Select all shown"><button type="button" class="hs sl${rvSortKey==='sel'?(rvSortDir>0?' asc':' desc'):''}" data-s="sel" aria-label="Sort by Reviewed" title="Sort by Reviewed"></button>${[['name','Product','nm'],['asin','ASIN','as'],['od','Order Date','dt'],['ds','Days Shipped','ds'],['rm','Reminder','rm'],['etv','Value','vl']].map(([k,l,c])=>`<button type="button" class="hs ${c}${rvSortKey===k?(rvSortDir>0?' asc':' desc'):''}" data-s="${k}" aria-label="Sort by ${k==='ds'?'Days Since Shipped':(l||'Reviewed')}"${k==='ds'?' title="Days Since Shipped"':''}${rvSortKey===k?` aria-sort="${rvSortDir>0?'ascending':'descending'}"`:''}>${l||'&#10003;'}</button>`).join('')}<span class="ac">Review</span></div>`+(list.length?list.map(o=>`<label class="rvpick-row" data-ss="${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}" data-rem="${esc(rqRem[rvKey(o)]||'')}" data-k="${esc(rvKey(o))}" data-a="${esc((o.asin||'').toLowerCase())}" data-n="${esc(((o.name||'')+' '+(o.asin||'')).toLowerCase())}"><input type="checkbox"><span class="nm" title="${esc(o.name||'')}">${o.asin?`<a class="pl" href="https://www.amazon.com/dp/${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">${esc(o.name||o.asin)}</a>`:esc(o.name||'Item')}</span><span class="as">${esc(o.asin||'')}</span><span class="dt">${fmtDate(o.od)}</span><span class="ds">${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}</span><span class="rm${rqRem[rvKey(o)]?'':' empty'}"><button type="button" class="rqset" aria-label="Set a reminder date">+ Set Reminder</button><input type="date" class="rqd" value="${esc(rqRem[rvKey(o)]||'')}" aria-label="Reminder date"><span class="due" hidden>Due</span></span><span class="vl">${money(o.etv)}</span><span class="ac">${o.asin?`<a href="https://www.amazon.com/review/create-review?asin=${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">Write Review</a>`:''}<button type="button" class="rqmark">Mark Done</button><button type="button" class="rqdraft" title="Add notes and copy an AI prompt for a review">Review Helper</button></span></label>`).join(''):'<div class="rvpick-empty">No orders in your evaluation period yet.</div>');
+    host.innerHTML=`<div class="rvpick-hd"><input type="checkbox" class="hck" id="rvPickHdAll" aria-label="Select all shown" title="Select all shown"><button type="button" class="hs sl${rvSortKey==='sel'?(rvSortDir>0?' asc':' desc'):''}" data-s="sel" aria-label="Sort by Reviewed" title="Sort by Reviewed"></button>${[['name','Product','nm'],['asin','ASIN','as'],['od','Order Date','dt'],['ds','Days Shipped','ds'],['rm','Reminder','rm'],['etv','Value','vl']].map(([k,l,c])=>`<button type="button" class="hs ${c}${rvSortKey===k?(rvSortDir>0?' asc':' desc'):''}" data-s="${k}" aria-label="Sort by ${k==='ds'?'Days Since Shipped':(l||'Reviewed')}"${k==='ds'?' title="Days Since Shipped"':''}${rvSortKey===k?` aria-sort="${rvSortDir>0?'ascending':'descending'}"`:''}>${l||'&#10003;'}</button>`).join('')}<span class="ac">Review</span></div>`+(list.length?list.map(o=>`<label class="rvpick-row" data-ss="${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}" data-rem="${esc(rqRem[rvKey(o)]||'')}" data-k="${esc(rvKey(o))}" data-a="${esc((o.asin||'').toLowerCase())}" data-n="${esc(((o.name||'')+' '+(o.asin||'')).toLowerCase())}"><input type="checkbox"><span class="nm" title="${esc(o.name||'')}">${o.asin?`<a class="pl" href="https://www.amazon.com/dp/${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">${esc(o.name||o.asin)}</a>`:esc(o.name||'Item')}</span><span class="as">${esc(o.asin||'')}</span><span class="dt">${fmtDate(o.od)}</span><span class="ds">${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}</span><span class="rm${rqRem[rvKey(o)]?'':' empty'}"><button type="button" class="rqset" aria-label="Set a Reminder Date">+ Set Reminder</button><input type="date" class="rqd" value="${esc(rqRem[rvKey(o)]||'')}" aria-label="Reminder date"><span class="due" hidden>Due</span></span><span class="vl">${money(o.etv)}</span><span class="ac">${o.asin?`<a href="https://www.amazon.com/review/create-review?asin=${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">Write Review</a>`:''}<button type="button" class="rqmark">Mark Done</button><button type="button" class="rqdraft" title="Add notes and copy an AI prompt for a review">Review Helper</button></span></label>`).join(''):'<div class="rvpick-empty">No orders in your evaluation period yet.</div>');
   }
   rvPickApply();
   const count=list.filter(o=>rvSel.has(rvKey(o))).length;
@@ -3841,7 +3841,7 @@ function renderElig(){
     const reminder=reportReminder();if(reminder)out.push(reminder);
     if(window.vdInboxAlert)out.push(window.vdInboxAlert);
     const pending=[...window.vdAwaiting].filter(([id])=>!rvSel.has(id));
-    if(pending.length)out.push({id:'vineAwaiting',title:pending.length+(pending.length===1?' product needs a review':' products need reviews'),
+    if(pending.length)out.push({id:'vineAwaiting',title:pending.length+(pending.length===1?' Product Needs a Review':' Products Need Reviews'),
       sig:pending.map(([k])=>k).sort().join(','),rows:trunc(pending.map(([k,name])=>name===k?k:name+' · '+k),6),
       card:cardOf('#rvPickList')});
     if(typeof orders==='undefined'||!orders.length)return out;
@@ -3913,7 +3913,7 @@ function renderElig(){
     const g=shown.map((x,i)=>`<section class="al-g" data-i="${i}"><div class="al-h"><button type="button" class="al-go" data-act="go"><b>${esc(x.title)}</b></button></div><ul>${x.rows.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="al-a"><button type="button" data-act="dis">Dismiss</button><button type="button" data-act="sn">Snooze 1 Day</button><button type="button" data-act="off">Turn Off This Alert</button></div></section>`).join('');
     const undo=lastDismissal.length?`<div class="al-foot al-undo"><span role="status">${lastDismissal.length} ${lastDismissal.length===1?'alert':'alerts'} dismissed.</span><button type="button" data-act="undoAll">Undo</button></div>`:'';
     const dismiss=shown.length?'<button type="button" data-act="dismissAll">Dismiss All</button>':'';
-    panel.innerHTML=`<div class="al-top"><b>Alerts</b><button type="button" id="alClose" aria-label="Close alerts" title="Close">${icoX}</button></div><div class="al-body">${g||'<p class="al-none">No alerts to show.</p>'}</div>${undo}<div class="al-foot"><button type="button" data-act="set">Alert Settings</button>${hidN?`<button type="button" data-act="show">Show ${hidN} Hidden</button>`:''}${dismiss}</div>`;
+    panel.innerHTML=`<div class="al-top"><b>Alerts</b><button type="button" id="alClose" aria-label="Close Alerts" title="Close">${icoX}</button></div><div class="al-body">${g||'<p class="al-none">No alerts to show.</p>'}</div>${undo}<div class="al-foot"><button type="button" data-act="set">Alert Settings</button>${hidN?`<button type="button" data-act="show">Show ${hidN} Hidden</button>`:''}${dismiss}</div>`;
   }
   function open(o){panel.hidden=!o;btn.setAttribute('aria-expanded',String(o));if(o){drawPanel();}}
   btn.addEventListener('click',e=>{e.stopPropagation();open(panel.hidden);});
@@ -4023,11 +4023,11 @@ function renderElig(){
   function apply(){
     const minimized=pref.m&&!searchExpanded,o=isOpen(),r=pref.s==='r';
     root.classList.toggle('nv-open',o);root.classList.toggle('nv-r',r);root.classList.toggle('nv-min',minimized);
-    const mb=$('#navMin');mb.title=minimized?'Expand':'Minimize';mb.setAttribute('aria-label',minimized?'Expand navigation':'Minimize navigation');mb.setAttribute('aria-pressed',String(minimized));$('#navFind').hidden=!minimized;
+    const mb=$('#navMin');mb.title=minimized?'Expand':'Minimize';mb.setAttribute('aria-label',minimized?'Expand Navigation':'Minimize Navigation');mb.setAttribute('aria-pressed',String(minimized));$('#navFind').hidden=!minimized;
     nav.inert=!o;nav.setAttribute('aria-hidden',String(!o));
     tab.setAttribute('aria-expanded',String(o));tab.hidden=false;
     scrim.hidden=!(o&&!wide.matches);
-    const sb=$('#navSide');sb.title=r?'Move to Left':'Move to Right';sb.setAttribute('aria-label','Move navigation to the '+(r?'left':'right'));
+    const sb=$('#navSide');sb.title=r?'Move to Left':'Move to Right';sb.setAttribute('aria-label','Move Navigation to the '+(r?'Left':'Right'));
     $('#navClose').title='Hide';
   }
   function setOpen(o,focus){pref.o=o;if(!o)restoreRail();save();apply();if(focus)(o?$(pref.m?'#navFind':'#navClose'):tab).focus({preventScroll:true});}
@@ -4773,7 +4773,7 @@ function czBuild() {
   const list = $('#czList');
   const grip = '<svg width="12" height="16" viewBox="0 0 12 16" fill="currentColor"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="9" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="9" cy="13" r="1.5"/></svg>';
   function arrow(direction, name) {
-    const directionName = direction < 0 ? 'up' : 'down';
+    const directionName = direction < 0 ? 'Up' : 'Down';
     const path = direction < 0 ? 'M4 10l4-4 4 4' : 'M4 6l4 4 4-4';
     return `<button type="button" data-mv="${direction}" aria-label="Move ${name} ${directionName}" title="Move ${directionName}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg></button>`;
   }
@@ -5229,19 +5229,19 @@ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>window.
  <p id="compHelp"></p>
 </section>
 <div role="status" id="compSyncStatus"></div>
-<div class="compHead"><h3>Recent changes</h3><button type="button" id="compErase" hidden>Clear history</button></div>
+<div class="compHead"><h3>Recent changes</h3><button type="button" id="compErase" hidden>Clear History</button></div>
 <div id="compHistory"></div>
 <p class="compNote">Order totals and tax values come from your itemized report. Import a new report when you want to update them.</p>
 <details id="compArchive" hidden><summary id="compArchiveLabel">Previously saved items</summary>
 <p>These items were saved by an earlier version of Companion. They are not waiting to sync.</p>
-<div class="compHead"><label>Show <select id="compFilter"><option value="">All items</option><option value="new">New items</option><option value="match">Keyword matches</option><option value="orders">Orders</option><option value="waiting">Awaiting review</option><option value="done">Completed</option></select></label><button id="compRead" hidden>Mark as seen</button></div>
+<div class="compHead"><label>Show <select id="compFilter"><option value="">All items</option><option value="new">New items</option><option value="match">Keyword matches</option><option value="orders">Orders</option><option value="waiting">Awaiting review</option><option value="done">Completed</option></select></label><button id="compRead" hidden>Mark as Seen</button></div>
 <p id="compCount" role="status"></p><div id="compRows"></div>
 <div id="compPager" hidden style="margin-bottom:14px"><div class="compHead">
 <button type="button" id="compPrev" aria-controls="compRows">Previous</button>
 <small id="compPage"></small>
 <button type="button" id="compNext" aria-controls="compRows">Next</button>
 </div></div>
-<div class="compHead"><button id="compClear">Delete saved list</button><small>Deleting this list keeps your orders and reviews.</small></div></details>
+<div class="compHead"><button id="compClear">Delete Saved List</button><small>Deleting this list keeps your orders and reviews.</small></div></details>
 </dialog>
 <script>
 (()=>{
@@ -5391,16 +5391,21 @@ const Companion=(()=>{
   if(connected&&auto&&!waiting&&!problem&&!triedSaved)restoreSavedNames();
   const parts=connected?['Connected','Auto Sync '+(auto?'On':'Off')]:['Open Companion Here to Reconnect'];
   if(connected&&!waiting&&!problem){
-   if(recentCheck)parts.push(checkPage+' Checked '+when,checkDetail);
+   if(recentCheck){
+    const skipped=checkDetail.match(/^(\d+) skipped\./);
+    if(skipped)parts.push(skipped[1]+' Skipped · See Sync Activity');
+    else if(checkDetail.startsWith('Load an itemized'))parts.push('Import a Report');
+    else parts.push(checkPage+' Checked '+when,checkDetail);
+   }
    else if(last)parts.push('Last Synced '+when);
    else if(auto)parts.push('Open Vine Orders or Reviews to Check for Updates');
   }
   if(connected&&waiting)parts.push(waiting+' Pending');
-  if(connected&&problem)parts.push(problem==='Waiting for your edit'?'Waiting for Your Edit':problem);
+  if(connected&&problem)parts.push(problem==='Waiting for your edit'?'Waiting for Your Edit':'Sync Paused · See Sync Activity');
   const label=parts.join(' · ');
   if(live.textContent!==label)live.textContent=label;
   live.dataset.state=connected?(problem?'paused':'connected'):'offline';
-  live.title=connected&&last?'Last Successful Sync '+new Date(last).toLocaleString():'';
+  live.title=connected?(problem||(recentCheck?checkDetail:last?'Last Successful Sync '+new Date(last).toLocaleString():'')):'';
  }
  if(live?.dataset){
   live.addEventListener('vd-status',paintLive);
@@ -5483,7 +5488,7 @@ const Companion=(()=>{
    get('Next').disabled=page>=pages-1;
    const unread=shown.filter(x=>!x.seen).length;
    get('Read').hidden=unread===0;
-   get('Read').textContent='Mark '+unread+(unread===1?' new item':' new items')+' as seen';
+   get('Read').textContent='Mark '+unread+(unread===1?' New Item':' New Items')+' as Seen';
    get('Clear').disabled=!items.length;
    const total=pages>1?(start+1)+'–'+(start+shown.length)+' of '+filtered.length:shown.length+(shown.length===1?' item':' items');
    message(shown.length?total+' · '+(unread?unread+' new on this page':'All seen on this page'):
@@ -5500,7 +5505,7 @@ const Companion=(()=>{
     if(x.source==='waiting'&&completed.has(x.asin))desc.textContent+=' · Also seen in Completed';
     row.append(flag,name,document.createElement('br'),meta,desc);
     if(x.source==='done'&&found.length===1&&!found[0].cx&&!reviewed){
-     const b=document.createElement('button');b.textContent='Mark reviewed in tracker';
+     const b=document.createElement('button');b.textContent='Mark Reviewed in Tracker';
      b.onclick=()=>{
       if(!confirm('Mark '+x.asin+' as reviewed? Confirm the product and review status on Amazon first.'))return;
       try{
@@ -5612,7 +5617,11 @@ function refreshButton(){
     known.add(r.asin);matches.push(r.asin);
     additions.push({name:titles.get(r.asin)||"Item "+r.asin,asin:r.asin,od,sd:null,val});
    }
-   if(mode==='preview')return {matches,note:unknown.length?(reportReady?unknown.length+' skipped. Order date or ETV missing or invalid.':'Load an itemized report with ASINs and revisit Orders to add missing products.'):''};
+   const first=rows[0]?.asin;
+   const firstStatus=mode!=='preview'||matches.includes(first)?'':unknown.includes(first)?(reportReady?'Check the order date and value.':'Load an itemized report.') :
+    fcItems.some(i=>String(i.asin||'').trim().toUpperCase()===first)?'Already in forecast.':
+    known.has(first)?'Already in a loaded report.':'No forecast change.';
+   if(mode==='preview')return {matches,firstStatus,note:unknown.length?(reportReady?unknown.length+' skipped. Order date or ETV missing or invalid.':'Load an itemized report with ASINs and revisit Orders to add missing products.'):''};
    if(unknown.length)return {issue:'Load your report and recheck the order dates and values before syncing.'};
   }
   const added=additions.length;
@@ -5798,7 +5807,7 @@ function receive(action,id,rows,notify=true){
    const lines=[...counts].map(([k,n])=>C.labels[k]+' · '+n);
    const matches=additions.filter(C.matcher()).length;
    if(matches)lines.push(matches+' keyword '+(matches===1?'match':'matches'));
-   alert={id:'inboxSync',sig:String(at),title:added+(added===1?' item synced':' items synced'),rows:lines};
+   alert={id:'inboxSync',sig:String(at),title:added+(added===1?' Item Synced':' Items Synced'),rows:lines};
   }
   localStorage.setItem(lastKey,JSON.stringify({at,alert}));
   refreshButton();
