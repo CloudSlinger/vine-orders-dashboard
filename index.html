@@ -319,6 +319,12 @@ td.product-cell{width:100%;max-width:none}
 .fcact{display:flex;gap:6px;justify-content:flex-end}
 .paidbtn{padding:3px 14px;font-size:13px;white-space:nowrap}
 .fcact button{padding:3px 14px;font-size:13px}
+#fcTable :is(th,td):nth-child(4){text-align:left;font-variant-numeric:tabular-nums}
+#fcTable .fc-ship-status{display:flex;align-items:center;gap:8px;min-height:24px}
+#fcTable .fc-ship-status .badge{flex:0 0 5.5em;text-align:center}
+#fcTable .product-line .badge{margin-inline-start:auto}
+#fcTable th{box-shadow:0 1px 0 var(--line)}
+#fcTable :is(input,button){scroll-margin-block:46px}
 #fcTable tfoot{position:sticky;bottom:0;z-index:1;background:var(--surface)}
 #fcTable tr.editing td{background:var(--surface2);padding-block:6px;vertical-align:middle}
 #fcTable input{width:100%;box-sizing:border-box;height:30px;padding:3px 10px;font-size:13px;text-align:left}
@@ -1007,7 +1013,7 @@ html.nv-min .nv-foot .nv-item{flex:none;width:46px;padding:0}
 #alPanel{margin-top:16px}
 html.cz #alertWrap,html:not(.cz) #alPanel{display:none !important}
 @media print{#alertWrap{display:none !important}}
-body.empty #alertWrap:not(.sync-alert){display:none !important}
+body.empty #alertWrap{display:none !important}
 
 
 .czbl{display:inline-flex;width:34px;justify-content:center}
@@ -1972,6 +1978,7 @@ $('#cxSeen').onclick=()=>{cxAck();render();window.alertsRefresh();};
 function rebuild(imported=false){
   ({orders,dupCount}=dashboardCore.reports.merge(datasets));
   reportedAsins=new Set(orders.map(o=>String(o.asin||'').trim().toUpperCase()).filter(Boolean));
+  fcFillReportNames();
   cxScan(imported);
   const yrs=[...new Set(orders.map(o=>new Date(o.od).getUTCFullYear()))].sort();
   title=datasets.length===1?datasets[0].title:`Amazon Vine Itemized Reports, ${yrs[0]}${yrs.length>1?' to '+yrs[yrs.length-1]:''}`;
@@ -2634,6 +2641,48 @@ function fcAlreadyReviewed(value){
  const id=String(value||'').trim().toUpperCase();
  return /^[A-Z0-9]{10}$/.test(id)&&rvSel.has(id);
 }
+ // Only update forecast placeholders. Never infer an identifier from a product title.
+ function missingForecastName(item,asin){
+  if(String(item.asin||'').trim().toUpperCase()!==asin)return false;
+  const name=item.name.trim().toUpperCase();
+  return !name||name===asin||name==='ITEM '+asin;
+ }
+function fcNamesFromReport(items){
+ if(typeof orders==='undefined'||!orders.length)return items;
+ const key=i=>String(i.asin||'').trim().toUpperCase();
+ const wanted=new Set(items.filter(i=>/^[A-Z0-9]{10}$/.test(key(i))&&missingForecastName(i,key(i))).map(key));
+ if(!wanted.size)return items;
+ const titles=new Map(),byDate=new Map();
+ function remember(map,id,name){
+   if(!map.has(id))map.set(id,name);
+   else if(map.get(id)!==name)map.set(id,null);
+ }
+ for(const order of orders){
+   const asin=key(order);
+   if(order.cx||order.fc||!wanted.has(asin)||typeof order.name!=='string')continue;
+   const name=order.name.replace(/\s+/g,' ').trim();
+   if(!name||missingForecastName({asin,name},asin)||/(?:\.\.\.|…)$/.test(name))continue;
+   if(/^(?:n\/a|unavailable|not available|unknown|asin\s*:?\s*[a-z0-9]{10})$/i.test(name))continue;
+   if(/^(?:item )?[a-z0-9]{10}$/i.test(name)&&/\d/.test(name))continue;
+   remember(titles,asin,name);
+   if(Number.isSafeInteger(order.od))remember(byDate,asin+'|'+order.od,name);
+ }
+ let changed=false;
+ const next=items.map(item=>{
+   const asin=key(item),id=asin+'|'+item.od;
+   const name=byDate.has(id)?byDate.get(id):titles.get(asin);
+   if(!name||!missingForecastName(item,asin))return item;
+   changed=true;
+   return {...item,name};
+ });
+ return changed?next:items;
+}
+function fcFillReportNames(){
+ if(fcEditId!=null)return false;
+ const next=fcNamesFromReport(fcItems);
+ if(next===fcItems)return false;
+ return fcCommitReconciled(next,fcReviewed);
+}
 function fcReconcileReviews(){
  if(fcEditId!=null)return false;
  const removed=fcItems.filter(i=>fcAlreadyReviewed(i.asin));
@@ -2645,6 +2694,9 @@ function fcReconcileReviews(){
  const active=new Set(next.map(key));
  for(const item of restored)if(!active.has(key(item))){next.push(item);active.add(key(item));}
  saved.push(...removed);
+ return fcCommitReconciled(restored.length?fcNamesFromReport(next):next,saved);
+}
+function fcCommitReconciled(next,saved){
  try{
   const stored=JSON.parse(dashboardStore.getItem('vine-fc')||'null');
   const agrees=(rows,items)=>Array.isArray(rows)&&rows.length===items.length&&items.every((x,i)=>rows[i]&&
@@ -2657,6 +2709,24 @@ function fcReconcileReviews(){
  }
  fcItems=next;fcReviewed=saved;
  return true;
+}
+// Use a report date only for a single, non-cancelled purchase of this ASIN on this day.
+function fcReportShipments(){
+  const index=new Map(),today=todayMs();
+  for(const o of orders){
+    if(o.fc)continue;
+    const asin=String(o.asin||'').trim().toUpperCase();
+    if(!asin)continue;
+    if(!index.has(asin))index.set(asin,new Map());
+    const days=index.get(asin);
+    const valid=Number.isSafeInteger(o.sd)&&o.sd>=o.od&&o.sd<=today;
+    days.set(o.od,days.has(o.od)||o.cx?null:{date:valid?o.sd:null});
+  }
+  return index;
+}
+function fcWithShipDate(item,index){
+  const date=index.get(String(item.asin||'').trim().toUpperCase())?.get(item.od)?.date;
+  return date!=null&&item.shippedOn==null?{...item,shipped:true,shippedOn:date}:item;
 }
 function fcLoad(){
   try{
@@ -2748,7 +2818,8 @@ function refreshLiveForecast(added){
 function renderForecast(){
   const fm=fcMatches(),fd=$('#fcDup');
   fd.innerHTML=fm.size?`<b>${fm.size===1?'1 forecast item already appears':fm.size+' forecast items already appear'} in your report</b>. Synced matches are excluded from forecast calculations. Check manually entered matches for double counting. <button id="fcDupRm">Remove ${fm.size===1?'Match':'Matches'}</button>`:'';
-  const list=[...fcItems].sort(compareForecastItems);
+  const reportDates=fcReportShipments();
+  const list=fcItems.map(item=>fcWithShipDate(item,reportDates)).sort(compareForecastItems);
   const head='<tr>'+fcColumns.map(([key,label])=>{
     const sort=key===fcSortKey?` aria-sort="${fcSortDirection===1?'ascending':'descending'}"`:'';
     return `<th class="fc-sort" scope="col"${sort}><button type="button" data-fc-sort="${key}">${label}</button></th>`;
@@ -2756,7 +2827,7 @@ function renderForecast(){
   if(!list.length){$('#fcTable').innerHTML=head+'<tr><td colspan="6" style="text-align:center;color:var(--muted)">No unshipped or forecast items yet. Add one above.</td></tr>';return;}
   $('#fcTable').innerHTML=head+list.map(i=>i.id===fcEditId
     ?`<tr class="editing"><td class="name"><input data-f="name" type="text" maxlength="300" value="${esc(i.name)}" aria-label="Product name"></td><td><input data-f="asin" type="text" value="${esc(i.asin||'')}" aria-label="ASIN"></td><td><input data-f="od" type="date" value="${isoDate(i.od)}" aria-label="Order date"></td><td><div class="fc-shipping"><input data-f="sd" type="date" value="${i.sd!=null?isoDate(i.sd):''}" aria-label="Estimated ship date" title="Estimated ship date"${i.shipped?' hidden':''}><input data-f="actual" type="date" value="${i.shippedOn!=null?isoDate(i.shippedOn):''}" max="${isoDate(todayMs())}" aria-label="Actual ship date (optional)" title="Actual ship date (optional)"${i.shipped?'':' hidden'}><label title="Check to confirm shipment. The actual ship date is optional."><input data-f="shipped" type="checkbox"${i.shipped?' checked':''}>Shipped</label></div></td><td><input data-f="val" type="number" min="0" step="0.01" value="${i.val}" aria-label="Value"></td><td><div class="fcact"><button data-act="save" data-id="${esc(i.id)}">Save</button><button data-act="cancel" data-id="${esc(i.id)}">Cancel</button></div></td></tr>`
-    :`<tr><td class="name product-cell"><div class="product-line">${pn(i.name)}${fm.has(i.id)?` <span class="badge warn" title="${esc('Matching order '+fm.get(i.id).num+' placed '+fmtDate(fm.get(i.id).od))}">In Report</span>`:''}</div></td><td>${esc(i.asin||'')||'N/A'}</td><td>${fmtDate(i.od)}</td><td>${i.shipped?'<span class="badge ok">Shipped</span>'+(i.shippedOn!=null?' '+fmtDate(i.shippedOn):''):i.sd!=null?'Est. '+fmtDate(i.sd):'Not Set'}</td><td>${money(i.val)}</td><td><div class="fcact"><button data-act="edit" data-id="${esc(i.id)}">Edit</button><button data-act="del" data-id="${esc(i.id)}">Delete</button></div></td></tr>`).join('')
+    :`<tr><td class="name product-cell"><div class="product-line">${pn(i.name)}${fm.has(i.id)?` <span class="badge warn" title="${esc('Matching order '+fm.get(i.id).num+' placed '+fmtDate(fm.get(i.id).od))}">In Report</span>`:''}</div></td><td>${esc(i.asin||'')||'N/A'}</td><td>${fmtDate(i.od)}</td><td><div class="fc-ship-status">${i.shipped?'<span class="badge ok">Shipped</span>'+(i.shippedOn!=null?fmtDate(i.shippedOn):''):i.sd!=null?'<span class="badge">Est.</span>'+fmtDate(i.sd):'Not Set'}</div></td><td>${money(i.val)}</td><td><div class="fcact"><button data-act="edit" data-id="${esc(i.id)}">Edit</button><button data-act="del" data-id="${esc(i.id)}">Delete</button></div></td></tr>`).join('')
     +`<tfoot><tr class="tot"><td style="text-align:left">Total (${list.length} ${list.length===1?'item':'items'})</td><td></td><td></td><td></td><td>${money(sum(list.map(i=>i.val)))}</td><td></td></tr></tfoot>`;
 }
 function inReport(asin){
@@ -3027,7 +3098,8 @@ document.addEventListener('click',e=>{
   }
 },true);
 document.addEventListener('vd-edit-finished',()=>{
- if(fcReconcileReviews())render();
+ const reconciled=fcReconcileReviews();
+ if(fcFillReportNames()||reconciled)render();
 });
 fcLoad();fcReconcileReviews();syncReconcileForecastFilter();fcResetForm();renderForecast();
 document.querySelectorAll('input,select,textarea').forEach(el=>el.setAttribute('autocomplete','off'));
@@ -4004,13 +4076,13 @@ function renderElig(){
   const trunc=(a,n)=>a.length>n?a.slice(0,n).concat(['and '+(a.length-n)+' more']):a;
   function compute(){
     const out=[];
+    if(!orders.length||!datasets.length)return out;
     const reminder=reportReminder();if(reminder)out.push(reminder);
     if(window.vdInboxAlert)out.push(window.vdInboxAlert);
-    const pending=[...window.vdAwaiting].filter(([id])=>!rvSel.has(id));
+    const pending=[...window.vdAwaiting].filter(([id])=>reportedAsins.has(id)&&!rvSel.has(id));
     if(pending.length)out.push({id:'vineAwaiting',title:pending.length+(pending.length===1?' Product Needs a Review':' Products Need Reviews'),
       sig:pending.map(([k])=>k).sort().join(','),rows:trunc(pending.map(([k,name])=>name===k?k:name+' · '+k),6),
       card:cardOf('#rvPickList')});
-    if(typeof orders==='undefined'||!orders.length)return out;
     const today=rqToday();
     if(cxNew.size)out.push({id:'cancelNew',title:cxNew.size+(cxNew.size===1?' New Cancellation Detected':' New Cancellations Detected'),rows:trunc([...cxNew.keys()].map(o=>ordName(o)+(o.hasValue?' · '+money(o.etv):'')),5),sig:JSON.stringify([...cxNew.values()].sort()),card:cardOf('#cxNote')});
     // Review reminders
@@ -4065,10 +4137,15 @@ function renderElig(){
   function refresh(){
     paintReport();
     const empty=document.body.classList.contains('empty')||document.documentElement.classList.contains('cz')||typeof orders==='undefined'||!orders.length;
-    const synced=(!!window.vdInboxAlert||window.vdAwaiting.size>0)&&!document.documentElement.classList.contains('cz');
-    wrap.classList.toggle('sync-alert',synced);
-    wrap.hidden=(empty&&!synced)||!st.bell;
-    if(wrap.hidden){panel.hidden=true;btn.setAttribute('aria-expanded','false');return;}
+    wrap.hidden=empty||!st.bell;
+    if(wrap.hidden){
+      shown=[];hidN=0;lastDismissal=[];
+      badge.hidden=true;badge.textContent='';
+      panel.hidden=true;panel.innerHTML='';
+      btn.setAttribute('aria-expanded','false');
+      btn.setAttribute('aria-label','Alerts, none');
+      return;
+    }
     const now=Date.now();
     ({shown,hidN}=dashboardCore.alerts.visible(compute(),st,typeHidden,now));
     const n=shown.length;badge.hidden=!n;badge.textContent=n>9?'9+':String(n);
@@ -5740,12 +5817,6 @@ function refreshButton(){
  paintLive();
  get('Open').hidden=!(connection()||localStorage.getItem(C.key)||localStorage.getItem(logKey));get('Wipe').hidden=get('Open').hidden;
 }
- // Only update forecast placeholders. Never infer an identifier from a product title.
- function missingForecastName(item,asin){
-  if(String(item.asin||'').trim().toUpperCase()!==asin)return false;
-  const name=item.name.trim().toUpperCase();
-  return !name||name===asin||name==='ITEM '+asin;
- }
  function fillNames(rows,mode='names'){
   if(!Array.isArray(rows)||rows.length>5000)throw Error('Invalid list.');
   if(typeof fcItems==='undefined'||!rows.some(x=>['orders','product'].includes(x?.source)))return {filled:0};
@@ -5811,7 +5882,7 @@ function refreshButton(){
   return result.issue||(result.filled?result.filled+' forecast '+(result.filled===1?'name updated':'names updated'):'No missing names matched these orders.');
  }
 function shipmentTargets(){
- const exclude=new Set(orders.filter(o=>!o.fc).map(o=>String(o.asin||'').trim().toUpperCase()));
+ const reports=fcReportShipments(),exclude=new Set();
  const eligible=new Map();
  for(const item of fcItems){
   const asin=String(item.asin||'').trim().toUpperCase();
@@ -5819,7 +5890,13 @@ function shipmentTargets(){
   if(eligible.has(asin)){eligible.delete(asin);exclude.add(asin);continue;}
   eligible.set(asin,item);
  }
- return [...eligible].filter(([,x])=>x.shippedOn==null&&Number.isSafeInteger(x.od)).map(([asin,x])=>({asin,od:x.od,shipped:!!x.shipped}));
+ return [...eligible].filter(([asin,x])=>{
+   if(x.shippedOn!=null||!Number.isSafeInteger(x.od))return false;
+   const days=reports.get(asin);
+   if(!days)return true;
+   const match=days.get(x.od);
+   return !!match&&match.date==null;
+ }).map(([asin,x])=>({asin,od:x.od,shipped:!!x.shipped}));
 }
 function syncShipments(rows,notify){
  if(!Array.isArray(rows)||rows.length>5000)return {issue:'Invalid shipment list.'};
