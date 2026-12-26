@@ -449,6 +449,8 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
  box-shadow:0 3px 8px #15132f0a,0 10px 28px #15132f17;
  opacity:0;pointer-events:none;transform:translate(-50%,8px);transition:opacity .18s,transform .18s
 }
+#toast:not(.show) #fcUndo,#fcUndo[hidden]{display:none}
+#fcUndo{align-self:center;padding:4px 10px;color:var(--s1)}
 #toast.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 #toast .toast-check,#toastX{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:6px}
 #toast .toast-check{color:var(--grn);background:color-mix(in srgb,var(--grn) 12%,var(--surface))}
@@ -1182,7 +1184,7 @@ html.cz #compOpen{display:none}
 
   <div class="card" id="fcCard">
     <h2><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M2 5h12v11H2zM14 9h4.5l3.5 4v3h-8z"/><path d="M2 5h12v11H9.5M4.5 16H2V5M14 9h4.5l3.5 4v3h-2.5M14 16h1.5"/><circle cx="7" cy="17" r="2.2"/><circle cx="17.5" cy="17" r="2.2"/></svg>Unshipped &amp; Forecast Items<span class="info" role="button" tabindex="0" data-i="forecast" aria-label="More information"></span></h2>
-    <p class="note">Vine reports only list items after they ship, so anything you have ordered that is still on its way, or plan to order, is missing from your numbers. Add those items here so the Taxable Value Limit Tracker, the Order Quantity Limit Tracker and the Quarterly Estimated Tax Payments include them. Paste the Amazon product link into ASIN and it is filled in for you; the product name is optional. Once an item ships and shows up in your report, delete it here. The In Report badge tells you when that has happened.</p>
+    <p class="note">Add items missing from your report or items you plan to order. Paste an Amazon product link or ASIN to get started. When an imported order matches the ASIN and order date, the dashboard counts it only once. Automatic removal keeps a copy so the forecast item returns if you unload the matching report.</p>
     <div class="frow" id="fcForm">
       <label>ASIN<input id="fcAsin" type="text" placeholder="Paste Amazon link or ASIN" autocomplete="off" required></label>
       <label>Product Name (Optional)<input id="fcName" type="text" placeholder="Product name" maxlength="300"></label>
@@ -1193,6 +1195,7 @@ html.cz #compOpen{display:none}
     </div>
     <div class="error-message" id="fcMsg" role="alert"></div>
     <label class="fcchk"><input type="checkbox" id="fcOn" checked>Include unshipped and forecast items in trackers and tax estimates</label>
+    <label class="fcchk"><input type="checkbox" id="fcAutoRemove" checked>Automatically remove items found in imported reports</label>
     <div class="callout near" id="fcDup" role="status"></div>
     <div class="error-message" id="fcRowMsg" role="alert"></div>
     <div class="tall" role="region" aria-label="Unshipped and forecast items table" tabindex="0"><table id="fcTable"></table></div>
@@ -1479,6 +1482,7 @@ html.cz #compOpen{display:none}
   <div id="toast">
     <span class="toast-check" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><path d="m7.8 12.1 2.8 2.8 5.7-6"/></svg></span>
     <span id="toastMsg" role="status" aria-live="polite" aria-atomic="true"><strong id="toastTitle"></strong><span id="toastDetail"></span></span>
+    <button type="button" id="fcUndo" hidden>Undo</button>
     <button type="button" id="toastX" aria-label="Dismiss Notification"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </div>
   <dialog id="wipeDlg" aria-labelledby="wipeTitle">
@@ -1731,7 +1735,7 @@ const TIPS={
   warn:'Shows a warning once your rolling order count reaches this percent of your limit.',
   taxpct:'The share of your order value treated as taxable income. The estimated tax is order value multiplied by this percentage.',
   income:'Each payment covers a different income period: Jan 1 to Mar 31, Apr 1 to May 31, Jun 1 to Aug 31 and Sep 1 to Dec 31. A due date moves to the next business day when it falls on a weekend or federal holiday.',
-  forecast:"Track items that haven’t appeared in your itemized report and manually add items you plan to order. Unshipped items may still be cancelled. Marking an item reviewed removes its matching ASIN from this list. Undo Done restores it. Select the checkbox to include these items in both limit trackers and your quarterly tax estimates.",
+  forecast:"Track items that haven’t appeared in your itemized report and manually add items you plan to order. Unshipped items may still be cancelled. Marking an item reviewed removes its matching ASIN from this list. Undo Done restores it. Choose whether to include forecasts in your trackers and estimates. Automatic removal requires one matching order with the same ASIN and order date. Turn it off to see those items again.",
   'Review Runway':'Shows the reviews you need across your evaluation period compared with the reviews you have. Orange is the reviews required: your required ratio times your orders, taken from your actual orders up to today and projected after that at your average pace over the last 4 full weeks. Blue is the reviews you have now, held flat because future reviews are unknown. Green is the weekly review pace that keeps you ahead, or catches you up by the end if you are behind. When blue is below orange you are under the required ratio. Hover over the chart for the numbers on any date.',
   rvrev:'Your count of reviewed items. It is the number of products you have checked in the Items You Have Reviewed list below, so it updates as you check or uncheck items. It cannot be typed in here. Your ratio is this number divided by the shipped orders in your evaluation period.',
   rvpick:'Check every product you have already reviewed. Your choices are saved in this browser, so you only mark each item once. Only items ordered in your evaluation period are counted, and the count is used as your Total Reviews. Reviews are matched by order, so a newer report with the same orders keeps your choices.',
@@ -1978,6 +1982,9 @@ $('#cxSeen').onclick=()=>{cxAck();render();window.alertsRefresh();};
 function rebuild(imported=false){
   ({orders,dupCount}=dashboardCore.reports.merge(datasets));
   reportedAsins=new Set(orders.map(o=>String(o.asin||'').trim().toUpperCase()).filter(Boolean));
+  const previous=fcRemovedKeys();
+  $('#fcUndo').hidden=true;
+  fcIndexReports();
   fcFillReportNames();
   cxScan(imported);
   const yrs=[...new Set(orders.map(o=>new Date(o.od).getUTCFullYear()))].sort();
@@ -1986,6 +1993,7 @@ function rebuild(imported=false){
   const m=$('#emptyMsg');m.classList.remove('err');m.textContent='Open one year or compare several years using XLSX, CSV or PDF files.';
   resetUI();fillFilters();setRefToday();render();
   document.dispatchEvent(new Event('vd-report-loaded'));
+  if(imported)fcNotifyRemoved(previous);
 }
 function updateReportStrip(){
   const list=$('#chips'),prev=$('#prevReport'),next=$('#nextReport');
@@ -2020,7 +2028,8 @@ function renderLoaded(){
 }
 function showEmpty(msg){
   cpaDrafts.clear();cpaForm.reset();cpaFields.forEach(f=>f.value="");cpaYear.innerHTML="";
-  orders=[];datasets=[];reportedAsins.clear();warnings=[];cxNew.clear();cxDisplay();persistData();
+  $('#fcUndo').hidden=true;
+  orders=[];datasets=[];reportedAsins.clear();fcIndexReports();warnings=[];cxNew.clear();cxDisplay();persistData();
   document.body.classList.add('empty');window.alertsRefresh?.();
   const m=$('#emptyMsg');m.textContent=msg;m.classList.remove('err');
   $('#title').textContent='VineDashboard';$('.eyebrow').textContent='Amazon Vine ETV Tracker & Analytics';$('#subtitle').textContent='';
@@ -2509,7 +2518,7 @@ function warningRecoveryMessage(tracker, threshold) {
 function renderLimit(){
   const L=limState,w=L.w;
   const set=(tiles,note)=>{
-    const breakdown = L.windowOrders.length || L.cancelledOrders.length || fcItems.length ? '<button type="button" class="limit-breakdown-link" aria-haspopup="dialog" aria-controls="reconcileDetails">See Breakdown</button>' : '';
+    const breakdown = L.windowOrders.length || L.cancelledOrders.length || fcVisibleItems().length ? '<button type="button" class="limit-breakdown-link" aria-haspopup="dialog" aria-controls="reconcileDetails">See Breakdown</button>' : '';
     $('#limTiles').innerHTML=tiles.map((k,i)=>`<div class="pcard"><div class="l">${k[0]}${info(k[0])}</div><div class="v" style="font-size:24px">${k[1]}</div><div class="m">${k[2]}</div>${i === 0 ? breakdown : ''}</div>`).join('');
     $('#limNote').innerHTML=note;
   };
@@ -2626,7 +2635,7 @@ let fcItems=[],fcEditId=null,fcReviewed=[];
 const fcId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function forecastOrders(){
   if(!$('#fcOn').checked)return[];
-  return fcItems.filter(i=>i.od!=null&&!(i.detectedAt&&reportedAsins.has(String(i.asin).trim().toUpperCase()))).map(i=>({num:'FC-'+i.id,asin:i.asin||'',name:i.name,type:'FORECAST',od:i.od,sd:i.shippedOn??i.sd,cd:null,cx:false,etv:i.val,hasValue:true,fc:true}));
+  return fcItems.filter(i=>i.od!=null&&!fcReportHit(i)).map(i=>({num:'FC-'+i.id,asin:i.asin||'',name:i.name,type:'FORECAST',od:i.od,sd:i.shippedOn??i.sd,cd:null,cx:false,etv:i.val,hasValue:true,fc:true}));
 }
 function fcSave(items=fcItems,reviewed=fcReviewed){
   try{
@@ -2745,16 +2754,78 @@ function fcResetForm(){
   $('#fcOd').value=isoDate(todayMs());
   fcFormValueError();
 }
-function fcMatches(){
-  const m=new Map();
-  if(!orders||!orders.length)return m;
-  fcItems.forEach(i=>{
-    const a=(i.asin||'').trim().toUpperCase();if(!a)return;
-    const hit=orders.filter(o=>!o.cx&&String(o.asin||'').trim().toUpperCase()===a).sort((x,y)=>x.od-y.od)[0];
-    if(hit)m.set(i.id,hit);
-  });
-  return m;
+// Report matches are reversible. Keep the original forecast rows in the user's backup.
+const fcPolicyKey='vine-fc-cleanup';
+let fcPolicy,fcReports=new Map();
+try{
+ const saved=JSON.parse(dashboardStore.getItem(fcPolicyKey)||'null');
+ const enabled=typeof saved?.enabled==='boolean'?saved.enabled:!dashboardStore.getItem('vine-fc');
+ if(!saved)dashboardStore.setItem(fcPolicyKey,JSON.stringify({enabled,keep:[]}));
+ fcPolicy={enabled,keep:new Set(Array.isArray(saved?.keep)?saved.keep:[])};
+}catch{fcPolicy={enabled:false,keep:new Set()};}
+const fcKey=i=>String(i.asin||'').trim().toUpperCase()+'|'+i.od;
+const fcToken=i=>i.id+'|'+fcKey(i);
+function fcIndexReports(){
+ fcReports=new Map();
+ for(const o of orders){
+  if(o.fc||!Number.isSafeInteger(o.od))continue;
+  const key=fcKey(o);
+  if(!/^[A-Z0-9]{10}\|/.test(key))continue;
+  // Do not choose between duplicate purchases or remove a canceled order.
+  fcReports.set(key,o.cx||fcReports.has(key)?null:o);
+ }
 }
+function fcReportHit(i){return fcReports.get(fcKey(i));}
+function fcRemoved(i){return fcPolicy.enabled&&!!fcReportHit(i)&&!fcPolicy.keep.has(fcToken(i));}
+function fcVisibleItems(){return fcItems.filter(i=>!fcRemoved(i));}
+function fcRemovedKeys(){return new Set(fcItems.filter(fcRemoved).map(fcToken));}
+function fcMatches(){
+ const matches=new Map();
+ for(const i of fcVisibleItems()){
+  const hit=fcReportHit(i);
+  if(hit)matches.set(i.id,hit);
+ }
+ return matches;
+}
+function fcSetPolicy(enabled,keep){
+ const control=$('#fcAutoRemove');
+ try{
+  dashboardStore.setItem(fcPolicyKey,JSON.stringify({enabled,keep:[...keep]}));
+ }catch{
+  control.checked=fcPolicy.enabled;
+  toast('Could not save this setting. Check browser storage.');
+  return false;
+ }
+ fcPolicy={enabled,keep};
+ control.checked=enabled;
+ syncReconcileForecastFilter();
+ render();
+ return true;
+}
+function fcNotifyRemoved(previous){
+ const batch=[...fcRemovedKeys()].filter(key=>!previous.has(key));
+ if(!batch.length)return;
+ toast(batch.length+(batch.length===1?' item was':' items were')+' automatically removed from Unshipped & Forecast Items.',10000);
+ const undo=$('#fcUndo');
+ undo.hidden=false;
+ undo.onclick=()=>{
+  if(fcEditId!==null&&!fcRowSave(null,true))return;
+  const active=fcRemovedKeys();
+  const keep=new Set(fcPolicy.keep);
+  for(const key of batch)if(active.has(key))keep.add(key);
+  if(fcSetPolicy(true,keep))toast('Forecast items restored. Reported orders still count only once.',4500);
+ };
+}
+const fcAutoRemove=$('#fcAutoRemove');
+fcAutoRemove.checked=fcPolicy.enabled;
+fcAutoRemove.onchange=()=>{
+ if(fcEditId!==null&&!fcRowSave(null,true)){fcAutoRemove.checked=fcPolicy.enabled;return;}
+ const previous=fcRemovedKeys();
+ if(!fcSetPolicy(fcAutoRemove.checked,new Set()))return;
+ $('#fcUndo').hidden=true;
+ if(fcPolicy.enabled)fcNotifyRemoved(previous);
+ else if(previous.size)toast('Automatic removal is off. Matching forecast items are visible again.',4500);
+};
 const fcColumns=[
   ['name','Product Name'],
   ['asin','ASIN'],
@@ -2817,9 +2888,9 @@ function refreshLiveForecast(added){
 }
 function renderForecast(){
   const fm=fcMatches(),fd=$('#fcDup');
-  fd.innerHTML=fm.size?`<b>${fm.size===1?'1 forecast item already appears':fm.size+' forecast items already appear'} in your report</b>. Synced matches are excluded from forecast calculations. Check manually entered matches for double counting. <button id="fcDupRm">Remove ${fm.size===1?'Match':'Matches'}</button>`:'';
+  fd.innerHTML=fm.size?`<b>${fm.size===1?'1 forecast item already appears':fm.size+' forecast items already appear'} in your report</b>. Matching items are excluded from forecast calculations. <button id="fcDupRm">Remove ${fm.size===1?'Match':'Matches'}</button>`:'';
   const reportDates=fcReportShipments();
-  const list=fcItems.map(item=>fcWithShipDate(item,reportDates)).sort(compareForecastItems);
+  const list=fcVisibleItems().map(item=>fcWithShipDate(item,reportDates)).sort(compareForecastItems);
   const head='<tr>'+fcColumns.map(([key,label])=>{
     const sort=key===fcSortKey?` aria-sort="${fcSortDirection===1?'ascending':'descending'}"`:'';
     return `<th class="fc-sort" scope="col"${sort}><button type="button" data-fc-sort="${key}">${label}</button></th>`;
@@ -2953,8 +3024,8 @@ $('#fcAdd').onclick=fcSubmit;
 $('#fcDup').addEventListener('click',e=>{
   if(!e.target.closest('#fcDupRm'))return;
   if(fcEditId!==null&&!fcRowSave(null,true))return;
-  const fm=fcMatches();fcItems=fcItems.filter(i=>!fm.has(i.id));
-  fcSave();renderForecast();render();
+  const fm=fcMatches(),next=fcItems.filter(i=>!fm.has(i.id));
+  if(fcCommitReconciled(next,fcReviewed))render();
 });
 function fcRowErr(tr,field,text){
   tr.querySelectorAll('.bad').forEach(input=>{
@@ -3321,6 +3392,7 @@ addEventListener('storage',e=>{if(e.key===SR_KEY)srRender();});
 srRender();
 let toastT=null;
 function toast(msg,duration=7000,detail=''){
+  $('#fcUndo').hidden=true;
   const t=$('#toast'),title='Backup restored';
   const restored=msg.startsWith(title);
   const split=restored?msg.indexOf('. Your saved settings'): -1;
@@ -5381,7 +5453,7 @@ function renderAll(){
   const q=$('#q').value.trim().toLowerCase(),mo=$('#fMonth').value,stt=$('#fStatus').value;
   const status=o=>o.cx?'cancelled':(o.sd!=null?'shipped':'pending');
   const isFc=stt==='forecast';
-  const pool=isFc?fcItems.filter(i=>i.od!=null).map(i=>({num:'Forecast',asin:i.asin||'',name:i.name,type:'FORECAST',od:i.od,sd:i.shippedOn??i.sd,cd:null,cx:false,etv:i.val,hasValue:true,fc:true,cat:categorize(i.name),src:'Forecast'})):orders;
+  const pool=isFc?fcVisibleItems().filter(i=>i.od!=null).map(i=>({num:'Forecast',asin:i.asin||'',name:i.name,type:'FORECAST',od:i.od,sd:i.shippedOn??i.sd,cd:null,cx:false,etv:i.val,hasValue:true,fc:true,cat:categorize(i.name),src:'Forecast'})):orders;
   let list=pool.filter(passes).filter(o=>(!q||(o.name+' '+o.asin+' '+o.num+' '+o.cat+' '+(o.src||'')).toLowerCase().includes(q))&&(!mo||monthKey(o.od)===+mo)&&(isFc||!stt||status(o)===stt));
   const val=(o,k)=>k==='days'?(shipDays(o)??-1):k==='cd'?(o.cd??-1):o[k];
   list.sort((a,b)=>{const x=val(a,sortKey),y=val(b,sortKey);return (x>y?1:x<y?-1:0)*sortDir;});
@@ -5390,7 +5462,7 @@ function renderAll(){
   $('#allTable').innerHTML='<tr>'+cols.map(c=>`<th class="sort" data-k="${c[0]}" style="${(c[0]==='name'||c[0]==='cat')?'text-align:left':''}">${c[1]}${sortKey===c[0]?(sortDir>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>'
     +(list.length?list.map(o=>`<tr><td style="text-align:left">${fmtDate(o.od)}</td><td class="name product-cell"><div class="product-line">${pn(o.name)}${o.cx?' <span class="badge bad">Cancelled</span>':''}${o.fc?' <span class="badge warn">Forecast</span>':''}</div></td><td class="name">${esc(o.cat)}</td><td>${esc(o.asin)}</td><td>${esc(o.num)}</td><td>${o.fc?(o.sd!=null?fmtDate(o.sd)+' (est.)':'Not Set'):(fmtDate(o.sd)||'N/A')}</td>${o.fc?'':`<td>${o.cd!=null?fmtDate(o.cd):(o.cx?(esc(o.cdRaw)||'N/A'):'')}</td>`}<td>${shipDays(o)??'N/A'}</td><td>${money(o.etv)}</td></tr>`).join('')
       :'<tr><td colspan="'+cols.length+'" style="text-align:center;color:var(--muted)">No orders match the filters.</td></tr>');
-  $('#cnt').textContent=isFc?`${list.length} of ${fcItems.length} Forecast Items · ${money(sum(list.map(o=>o.etv)))}`:(()=>{const act=list.filter(o=>!o.cx),cxl=list.filter(o=>o.cx),tot=orders.filter(o=>!o.cx).length;
+  $('#cnt').textContent=isFc?`${list.length} of ${pool.length} Forecast Items · ${money(sum(list.map(o=>o.etv)))}`:(()=>{const act=list.filter(o=>!o.cx),cxl=list.filter(o=>o.cx),tot=orders.filter(o=>!o.cx).length;
     if(!act.length&&cxl.length)return `${cxl.length} of ${orders.length-tot} Cancelled Orders · ${money(sum(cxl.map(o=>o.etv)))}`;
     return `${list.length} of ${orders.length} Orders · ${money(sum(list.map(o=>o.etv)))}`+(cxl.length?` (${act.length} active, ${cxl.length} cancelled)`:'');})();
   document.querySelectorAll('#allTable th.sort').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=(k==='name'||k==='asin'||k==='num'||k==='cat')?1:-1;}renderAll();});
