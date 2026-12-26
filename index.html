@@ -1122,11 +1122,6 @@ body.empty #alertWrap{display:none !important}
         <div class="slider-heading"><label for="rvTier">Your Vine Tier</label><span class="info" role="button" tabindex="0" data-i="rvtier" aria-label="More information"></span></div>
         <select id="rvTier" aria-label="Your Vine tier"><option value="silver">Silver (3 per Day)</option><option value="gold">Gold (8 per Day)</option></select>
       </div>
-      <div class="slider-control">
-        <div class="slider-heading"><label for="rvCap">Items You Can Pick per Day</label><span class="info" role="button" tabindex="0" data-i="rvcap" aria-label="More information"></span></div>
-        <input type="range" data-slider-for="rvCap" data-slider-format="count" min="1" max="20" step="1" value="3" aria-label="Items you can pick per day slider">
-        <input id="rvCap" class="slider-number" type="number" min="1" step="1" value="3">
-      </div>
       <div class="slider-control" id="rvStartBox">
         <div class="slider-heading"><label for="rvStart">Evaluation Period Start</label><span class="info" role="button" tabindex="0" data-i="rvstart" aria-label="More information"></span></div>
         <input id="rvStart" class="slider-number" type="date" style="width:100%;text-align:left" aria-label="Evaluation period start date">
@@ -1471,8 +1466,7 @@ const TIPS={
   rvpick:'Check every product you have already reviewed. Your choices are saved in this browser, so you only mark each item once. Only items ordered in your evaluation period are counted, and the count is used as your Total Reviews. Reviews are matched by order, so a newer report with the same orders keeps your choices.',
   rvtarget:'The review-to-order ratio you want to measure against. Use 90% to stay Gold or to upgrade from Silver. Silver members who want to check the minimum for keeping their account active can set it to 80%. Amazon puts accounts under review if the ratio falls below the minimum, and closes them after 30 days of monitoring if reviews do not improve.',
   rvmin:'The fewest orders Amazon expects in an evaluation period to be Gold or to upgrade from Silver. It is 80 items. Silver members checking only the minimum to keep their account can set it to 0.',
-  rvtier:'Silver members can request 3 items a day and need the minimum orders and review ratio to upgrade to Gold. Gold members can request 8 items a day and need them to stay Gold. Your tier decides which alert you see if there are not enough days left to reach the minimum orders. Changing it also sets Items You Can Pick per Day.',
-  rvcap:'The most items you can request in a day: 3 for Silver members, 8 for Gold. It is used with your Evaluation Period Start date to check whether enough days are left to reach the minimum orders.',
+  rvtier:'Silver uses 3 picks per day and Gold uses 8. Enter your evaluation start date to see whether enough days remain to reach your minimum order count.',
   rvstart:'The start date of your current evaluation period, shown on your Vine Account page as Evaluation period. Amazon does not put this in the report, so enter it once. The days remaining roll over at midnight Pacific time, as on Amazon, and the tracker does the same. Clear the date to use the rolling 180 days.',
   'Total Reviews Needed':'The total number of reviews you need to meet the required ratio across the orders in this period. It rounds up to a whole review.',
   'Sustainable Pace':'Your limit divided by the window length. Staying at or below this many per day keeps you at or under the limit.',
@@ -3097,8 +3091,7 @@ function renderReview(active0){
   const fcs=[],active=active0.filter(o=>o.od!=null&&o.od<=refMs&&o.sd!=null);
   const W=180,asOf=fmtDate(refMs);
   let dv='';try{dv=localStorage.getItem('vine-rvstart')||'';}catch(e){}
-  let tier='silver';try{if(localStorage.getItem('vine-rvtier')==='gold')tier='gold';}catch(e){}
-  {const te=$('#rvTier');if(te&&te.value!==tier)te.value=tier;}
+  const tier=$('#rvTier').value==='gold'?'gold':'silver';
   const dms=/^\d{4}-\d\d-\d\d$/.test(dv)?Date.parse(dv+'T00:00:00Z'):null,srcDate=dms!=null&&dms<=refMs;
   const winStart=srcDate?dms:refMs-(W-1)*DAY;
   {const el=$('#rvStart');if(!dv&&document.activeElement!==el)el.value=isoDate(refMs-(W-1)*DAY);}
@@ -3112,7 +3105,7 @@ function renderReview(active0){
   const ratio=n?rev/n*100:0,needDone=Math.ceil(n*target/100-1e-9),more=Math.max(0,needDone-rev),pend=n-rev,allowed=Math.floor(n*(1-target/100)+1e-9),spare=allowed-pend;
   const minN=trackerValues.rvMin,minOk=n>=minN,ok=ratio>=target,have=revRaw>0;
   window.rvRunway=null;let runTxt='';
-  if(srcDate&&!minOk){const e=new Date(dms);e.setUTCMonth(e.getUTCMonth()+6);const endMs=e.getTime()-DAY,left=Math.round((endMs-epToday())/DAY)+1,cap=trackerValues.rvCap||3,need=minN-n;
+  if(srcDate&&!minOk){const e=new Date(dms);e.setUTCMonth(e.getUTCMonth()+6);const endMs=e.getTime()-DAY,left=Math.round((endMs-epToday())/DAY)+1,cap=tier==='gold'?8:3,need=minN-n;
     if(left>0){const max=cap*left,short=need>max;window.rvRunway={need,left,cap,max,short,endMs,minN,tier};runTxt=short?` · only ${left} ${left===1?'day':'days'} left, at most ${max} more can be picked`:` · ${left} ${left===1?'day':'days'} left, up to ${max} more can be picked`;}} const rW=(()=>{let v=Math.round(ratio*10)/10;if(!ok&&v>=target)v=Math.floor(ratio*10)/10;if(rev<n&&v>=100)v=99.9;return String(+v.toFixed(1));})();
   const span=custom?`since ${fmtDate(start)}`:'in the last 180 days';
   const t=[[custom?'Orders in Period':'Orders in 180 Days',String(n),custom?`${srcDate?'period start':'estimated period start'} ${fmtDate(start)}`:`placed ${fmtShort(start)} to ${fmtShort(refMs)}`],
@@ -3193,7 +3186,6 @@ function renderReview(active0){
 document.getElementById('rvMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){rvFilter=b.dataset.f;try{localStorage.setItem('vine-rvfilter',rvFilter);}catch(_){}}render();});
 (function(){const te=document.getElementById('rvTier');try{if(localStorage.getItem('vine-rvtier')==='gold')te.value='gold';}catch(e){}
   te.addEventListener('change',()=>{const g=te.value==='gold';try{localStorage.setItem('vine-rvtier',g?'gold':'silver');}catch(e){}
-    const sl=document.querySelector('[data-slider-for="rvCap"]');if(sl){sl.value=g?8:3;sl.dispatchEvent(new Event('input',{bubbles:true}));sl.dispatchEvent(new Event('change',{bubbles:true}));}
     render();});
 })();
 (function(){const el=document.getElementById('rvStart');try{const v=localStorage.getItem('vine-rvstart');if(v)el.value=v;}catch(e){}
@@ -4009,7 +4001,7 @@ $('#taxYear').onchange=()=>render();
 const trackerValues={};
 const trackerStorageKeys={
   limVal:'vine-limit',limWin:'vine-limwin',limWarn:'vine-limwarn',
-  ovThr:'vine-ovThr',ovWin:'vine-ovWin',ovWarn:'vine-ovWarn',taxPct:'vine-taxpct',rvRev:'vine-rvrev',rvTarget:'vine-rvtarget',rvMin:'vine-rvmin',rvCap:'vine-rvcap'
+  ovThr:'vine-ovThr',ovWin:'vine-ovWin',ovWarn:'vine-ovWarn',taxPct:'vine-taxpct',rvRev:'vine-rvrev',rvTarget:'vine-rvtarget',rvMin:'vine-rvmin'
 };
 function trackerInputError(number,format){
   if(number.validity.badInput||(number.value!==''&&!Number.isFinite(number.valueAsNumber)))return 'Enter a valid number.';
