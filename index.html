@@ -1674,7 +1674,7 @@ const TIPS={
   warn:'Shows a warning once your rolling order count reaches this percent of your limit.',
   taxpct:'The share of your order value treated as taxable income. The estimated tax is order value multiplied by this percentage.',
   income:'Each payment covers a different income period: Jan 1 to Mar 31, Apr 1 to May 31, Jun 1 to Aug 31 and Sep 1 to Dec 31. A due date moves to the next business day when it falls on a weekend or federal holiday.',
-  forecast:"Track items that haven’t appeared in your itemized report and manually add items you plan to order. Unshipped items may still be cancelled. Select the checkbox to include these items in both limit trackers and your quarterly tax estimates.",
+  forecast:"Track items that haven’t appeared in your itemized report and manually add items you plan to order. Unshipped items may still be cancelled. Marking an item reviewed removes its matching ASIN from this list. Undo Done restores it. Select the checkbox to include these items in both limit trackers and your quarterly tax estimates.",
   'Review Runway':'Shows the reviews you need across your evaluation period compared with the reviews you have. Orange is the reviews required: your required ratio times your orders, taken from your actual orders up to today and projected after that at your average pace over the last 4 full weeks. Blue is the reviews you have now, held flat because future reviews are unknown. Green is the weekly review pace that keeps you ahead, or catches you up by the end if you are behind. When blue is below orange you are under the required ratio. Hover over the chart for the numbers on any date.',
   rvrev:'Your count of reviewed items. It is the number of products you have checked in the Items You Have Reviewed list below, so it updates as you check or uncheck items. It cannot be typed in here. Your ratio is this number divided by the shipped orders in your evaluation period.',
   rvpick:'Check every product you have already reviewed. Your choices are saved in this browser, so you only mark each item once. Only items ordered in your evaluation period are counted, and the count is used as your Total Reviews. Reviews are matched by order, so a newer report with the same orders keeps your choices.',
@@ -2537,25 +2537,57 @@ function limitChart(){
   };
   hit.onmouseleave=()=>{g.setAttribute('visibility','hidden');d.setAttribute('visibility','hidden');hideTip();};
 }
-let fcItems=[],fcEditId=null;
+let rvSel=(()=>{try{const a=JSON.parse(dashboardStore.getItem('vine-rvpick')||'[]');return new Set((Array.isArray(a)?a:[]).map(x=>String(x).includes('|')?String(x).split('|')[1]:String(x)).map(x=>x.toUpperCase()).filter(Boolean));}catch(_){return new Set();}})();
+let fcItems=[],fcEditId=null,fcReviewed=[];
 const fcId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function forecastOrders(){
   if(!$('#fcOn').checked)return[];
-  return fcItems.filter(i=>i.od!=null&&!(i.detectedAt&&reportedAsins.has(String(i.asin).trim().toUpperCase()))).map(i=>({num:'FC-'+i.id,asin:i.asin||'',name:i.name,type:'FORECAST',od:i.od,sd:i.sd,cd:null,cx:false,etv:i.val,hasValue:true,fc:true}));
+  return fcItems.filter(i=>i.od!=null&&!(i.detectedAt&&reportedAsins.has(String(i.asin).trim().toUpperCase()))).map(i=>({num:'FC-'+i.id,asin:i.asin||'',name:i.name,type:'FORECAST',od:i.od,sd:i.shippedOn??i.sd,cd:null,cx:false,etv:i.val,hasValue:true,fc:true}));
 }
-function fcSave(items=fcItems){
+function fcSave(items=fcItems,reviewed=fcReviewed){
   try{
-    dashboardStore.setItem('vine-fc',JSON.stringify({on:$('#fcOn').checked,items}));
+    dashboardStore.setItem('vine-fc',JSON.stringify({on:$('#fcOn').checked,items,reviewed}));
     return true;
   }catch(e){
     return false;
   }
 }
+// Retain a separate undo copy so reviewed products cannot affect forecast totals.
+function fcAlreadyReviewed(value){
+ const id=String(value||'').trim().toUpperCase();
+ return /^[A-Z0-9]{10}$/.test(id)&&rvSel.has(id);
+}
+function fcReconcileReviews(){
+ if(fcEditId!=null)return false;
+ const removed=fcItems.filter(i=>fcAlreadyReviewed(i.asin));
+ const restored=fcReviewed.filter(i=>!fcAlreadyReviewed(i.asin));
+ if(!removed.length&&!restored.length)return false;
+ const next=fcItems.filter(i=>!fcAlreadyReviewed(i.asin));
+ const saved=fcReviewed.filter(i=>fcAlreadyReviewed(i.asin));
+ const key=x=>String(x.asin||'').trim().toUpperCase();
+ const active=new Set(next.map(key));
+ for(const item of restored)if(!active.has(key(item))){next.push(item);active.add(key(item));}
+ saved.push(...removed);
+ try{
+  const stored=JSON.parse(dashboardStore.getItem('vine-fc')||'null');
+  const agrees=(rows,items)=>Array.isArray(rows)&&rows.length===items.length&&items.every((x,i)=>rows[i]&&
+   ['id','asin','name','od','sd','val','detectedAt','shipped','shippedOn'].every(k=>(rows[i][k]??null)===(x[k]??null)));
+  if(!agrees(stored?.items,fcItems)||!agrees(stored?.reviewed??[],fcReviewed))throw Error();
+  if(!fcSave(next,saved))throw Error();
+ }catch{
+  if(typeof toast==='function')toast('Could not update the forecast. Refresh the dashboard and check your saved items.',6000);
+  return false;
+ }
+ fcItems=next;fcReviewed=saved;
+ return true;
+}
 function fcLoad(){
   try{
     const s=JSON.parse(dashboardStore.getItem('vine-fc')||'null');
     if(s){
-      if(Array.isArray(s.items))fcItems=s.items.filter(i=>i&&typeof i.id==='string'&&typeof i.name==='string'&&typeof i.od==='number'&&typeof i.val==='number'&&isFinite(i.val)).map(i=>({id:i.id,name:i.name,asin:typeof i.asin==='string'?i.asin:'',od:i.od,sd:typeof i.sd==='number'?i.sd:null,val:i.val,...(Number.isFinite(i.detectedAt)?{detectedAt:i.detectedAt}:{})}));
+      const loadItems=items=>items.filter(i=>i&&typeof i.id==='string'&&typeof i.name==='string'&&typeof i.od==='number'&&typeof i.val==='number'&&isFinite(i.val)).map(i=>({id:i.id,name:i.name,asin:typeof i.asin==='string'?i.asin:'',od:i.od,sd:typeof i.sd==='number'?i.sd:null,val:i.val,...(i.shipped===true?{shipped:true,shippedOn:Number.isSafeInteger(i.shippedOn)?i.shippedOn:null}:{}),...(Number.isFinite(i.detectedAt)?{detectedAt:i.detectedAt}:{})}));
+      if(Array.isArray(s.items))fcItems=loadItems(s.items);
+      if(Array.isArray(s.reviewed))fcReviewed=loadItems(s.reviewed);
       $('#fcOn').checked=s.on!==false;
     }
   }catch(e){}
@@ -2580,12 +2612,12 @@ const fcColumns=[
   ['name','Product Name'],
   ['asin','ASIN'],
   ['od','Order Date'],
-  ['sd','Ship Date (Estimate)'],
+  ['sd','Ship Date'],
   ['val','Value']
 ];
 let fcSortKey='od',fcSortDirection=1;
 function compareForecastItems(a,b){
-  const x=a[fcSortKey],y=b[fcSortKey];
+  const x=fcSortKey==='sd'?a.shippedOn??a.sd:a[fcSortKey],y=fcSortKey==='sd'?b.shippedOn??b.sd:b[fcSortKey];
   if(x==null&&y!=null)return 1;
   if(y==null&&x!=null)return -1;
   const difference=typeof x==='string'?x.localeCompare(y,undefined,{sensitivity:'base'}):x-y;
@@ -2647,7 +2679,7 @@ function renderForecast(){
   if(!list.length){$('#fcTable').innerHTML=head+'<tr><td colspan="6" style="text-align:center;color:var(--muted)">No unshipped or forecast items yet. Add one above.</td></tr>';return;}
   $('#fcTable').innerHTML=head+list.map(i=>i.id===fcEditId
     ?`<tr class="editing"><td class="name"><input data-f="name" type="text" maxlength="300" value="${esc(i.name)}" aria-label="Product name"></td><td><input data-f="asin" type="text" value="${esc(i.asin||'')}" aria-label="ASIN"></td><td><input data-f="od" type="date" value="${isoDate(i.od)}" aria-label="Order date"></td><td><input data-f="sd" type="date" value="${i.sd!=null?isoDate(i.sd):''}" aria-label="Ship date estimate"></td><td><input data-f="val" type="number" min="0" step="0.01" value="${i.val}" aria-label="Value"></td><td><div class="fcact"><button data-act="save" data-id="${esc(i.id)}">Save</button><button data-act="cancel" data-id="${esc(i.id)}">Cancel</button></div></td></tr>`
-    :`<tr><td class="name">${pn(i.name)}${fm.has(i.id)?` <span class="badge warn" title="${esc('Matching order '+fm.get(i.id).num+' placed '+fmtDate(fm.get(i.id).od))}">In Report</span>`:''}</td><td>${esc(i.asin||'')||'N/A'}</td><td>${fmtDate(i.od)}</td><td>${i.sd!=null?fmtDate(i.sd):'Not Set'}</td><td>${money(i.val)}</td><td><div class="fcact"><button data-act="edit" data-id="${esc(i.id)}">Edit</button><button data-act="del" data-id="${esc(i.id)}">Delete</button></div></td></tr>`).join('')
+    :`<tr><td class="name">${pn(i.name)}${fm.has(i.id)?` <span class="badge warn" title="${esc('Matching order '+fm.get(i.id).num+' placed '+fmtDate(fm.get(i.id).od))}">In Report</span>`:''}</td><td>${esc(i.asin||'')||'N/A'}</td><td>${fmtDate(i.od)}</td><td>${i.shipped?'<span class="badge ok">Shipped</span> '+(i.shippedOn!=null?fmtDate(i.shippedOn):'Date Unknown'):i.sd!=null?'Est. '+fmtDate(i.sd):'Not Set'}</td><td>${money(i.val)}</td><td><div class="fcact"><button data-act="edit" data-id="${esc(i.id)}">Edit</button><button data-act="del" data-id="${esc(i.id)}">Delete</button></div></td></tr>`).join('')
     +`<tfoot><tr class="tot"><td style="text-align:left">Total (${list.length} ${list.length===1?'item':'items'})</td><td></td><td></td><td></td><td>${money(sum(list.map(i=>i.val)))}</td><td></td></tr></tfoot>`;
 }
 function inReport(asin){
@@ -2667,6 +2699,7 @@ function fcSubmit(){
   if(error){fcFormValueError(error);value.focus();return;}
   if(sd!=null&&sd<od){msg.textContent='The ship date estimate cannot be before the order date.';$('#fcSd').focus();return;}
   const name=nameIn||('Item '+asin);
+  if(fcAlreadyReviewed(asin)){msg.textContent='This ASIN is already marked reviewed. Use Undo Done to restore it.';return;}
   if(asin){const d=fcItems.find(i=>(i.asin||'').toUpperCase()===asin);if(d){msg.textContent='This ASIN is already in your unshipped and forecast list ('+d.name.slice(0,60)+(d.name.length>60?'…':'')+'). Vine does not allow ordering the same item twice, so edit or delete the existing item instead.';$('#fcAsin').focus();return;}}
   {const h=inReport(asin);if(h){msg.textContent='This ASIN is already in your report (order '+h.num+', placed '+fmtDate(h.od)+'). Vine does not allow ordering the same item twice, so it cannot be added as a forecast item.';$('#fcAsin').focus();return;}}
   fcItems.push({id:fcId(),name,asin,od,sd,val:value.valueAsNumber});
@@ -2791,8 +2824,9 @@ function fcSaveDraft(){
   if(f('sd').validity.badInput){fcRowErr(tr,f('sd'),'Enter a complete date');return;}
   if(sd!=null&&sd<od){fcRowErr(tr,f('sd'),'Not before order date');return;}
   if(asin&&fcItems.some(i=>i.id!==id&&(i.asin||'').toUpperCase()===asin)){fcRowErr(tr,f('asin'),'Already in list');return;}
+  if(fcAlreadyReviewed(asin)){fcRowErr(tr,f('asin'),'Already reviewed');return;}
   if(inReport(asin)){fcRowErr(tr,f('asin'),'Already in report');return;}
-  const items=fcItems.map(item=>item.id===id?{...item,name,asin,od,sd,val:value.valueAsNumber}:item);
+  const items=fcItems.map(item=>item.id===id?{...item,...(item.asin!==asin||item.od!==od?{shipped:undefined,shippedOn:undefined}:{}),name,asin,od,sd,val:value.valueAsNumber}:item);
   if(!fcSave(items)){
     fcRowErr(tr,null,'Could not save changes in this browser.');
     return;
@@ -2891,7 +2925,10 @@ document.addEventListener('click',e=>{
     fcRowSave(null,true);
   }
 },true);
-fcLoad();syncReconcileForecastFilter();fcResetForm();renderForecast();
+document.addEventListener('vd-edit-finished',()=>{
+ if(fcReconcileReviews())render();
+});
+fcLoad();fcReconcileReviews();syncReconcileForecastFilter();fcResetForm();renderForecast();
 document.querySelectorAll('input,select,textarea').forEach(el=>el.setAttribute('autocomplete','off'));
 // ---- saved Vine searches ----
 const SR_KEY='vine-searches';
@@ -3300,7 +3337,7 @@ function drCopy(text,label){
     clearTimeout(ask);ask=null;g('drNotes').value='';g('drRate').value='';drSave(true);e.target.textContent='Clear Notes';drStatus('Notes Cleared');
   });
 })();
-let rvSel=(()=>{try{const a=JSON.parse(dashboardStore.getItem('vine-rvpick')||'[]');return new Set((Array.isArray(a)?a:[]).map(x=>String(x).includes('|')?String(x).split('|')[1]:String(x)).map(x=>x.toUpperCase()).filter(Boolean));}catch(_){return new Set();}})();
+
 window.vdAwaiting=new Map();
 // Keep the original mark time through unrelated saves, including bulk edits.
 window.vdReviewTimes=()=>{
@@ -3356,7 +3393,7 @@ $('#compLive').addEventListener('vd-status',()=>{
   if(!rvViewFixed)queueMicrotask(()=>{if(!rvViewFixed&&window.rvItems?.size)rvPickApply();});
 });
 let rvPickSig='',rvSortKey='od',rvSortDir=-1,rvSortTick=0;
-function rvPickSave(){try{window.vdSavePicks(rvSel);window.vdClearReviewed();}catch(_){}}
+function rvPickSave(){try{window.vdSavePicks(rvSel);fcReconcileReviews();window.vdClearReviewed();}catch(_){}}
 window.rvStay=new Set();
 function rvPickApply(){
   const awaiting=$('#rvAwaiting');
@@ -5138,7 +5175,7 @@ function renderAll(){
   const q=$('#q').value.trim().toLowerCase(),mo=$('#fMonth').value,stt=$('#fStatus').value;
   const status=o=>o.cx?'cancelled':(o.sd!=null?'shipped':'pending');
   const isFc=stt==='forecast';
-  const pool=isFc?fcItems.filter(i=>i.od!=null).map(i=>({num:'Forecast',asin:i.asin||'',name:i.name,type:'FORECAST',od:i.od,sd:i.sd,cd:null,cx:false,etv:i.val,hasValue:true,fc:true,cat:categorize(i.name),src:'Forecast'})):orders;
+  const pool=isFc?fcItems.filter(i=>i.od!=null).map(i=>({num:'Forecast',asin:i.asin||'',name:i.name,type:'FORECAST',od:i.od,sd:i.shippedOn??i.sd,cd:null,cx:false,etv:i.val,hasValue:true,fc:true,cat:categorize(i.name),src:'Forecast'})):orders;
   let list=pool.filter(passes).filter(o=>(!q||(o.name+' '+o.asin+' '+o.num+' '+o.cat+' '+(o.src||'')).toLowerCase().includes(q))&&(!mo||monthKey(o.od)===+mo)&&(isFc||!stt||status(o)===stt));
   const val=(o,k)=>k==='days'?(shipDays(o)??-1):k==='cd'?(o.cd??-1):o[k];
   list.sort((a,b)=>{const x=val(a,sortKey),y=val(b,sortKey);return (x>y?1:x<y?-1:0)*sortDir;});
@@ -5287,7 +5324,7 @@ const Companion=(()=>{
  // The isolated Companion listener supplies status for this paired document only.
  const live=get('Live');
  const logKey='vd-activity';
- const actions={order:'Added to forecast',name:'Product name updated',review:'Marked as reviewed',pending:'Awaiting review',returned:'Moved back to Awaiting Review'};
+ const actions={shipment:'Shipment confirmed',order:'Added to forecast',name:'Product name updated',review:'Marked as reviewed',pending:'Awaiting review',returned:'Moved back to Awaiting Review'};
  function historyRows(){
   const data=JSON.parse(localStorage.getItem(logKey)||'[]');
   return Array.isArray(data)?data.filter(x=>x&&Object.hasOwn(actions,x.type)&&C.valid(x.asin)&&Number.isFinite(x.at)).slice(0,30):[];
@@ -5393,7 +5430,8 @@ const Companion=(()=>{
   if(connected&&!waiting&&!problem){
    if(recentCheck){
     const skipped=checkDetail.match(/^(\d+) skipped\./);
-    if(skipped)parts.push(skipped[1]+' Skipped · See Sync Activity');
+    if(checkPage==='Order History'&&checkDetail==='Shipment Details Unavailable')parts.push('Could Not Read Shipment Details');
+    else if(skipped)parts.push(skipped[1]+' Skipped · See Sync Activity');
     else if(checkDetail.startsWith('Load an itemized'))parts.push('Import a Report');
     else parts.push(checkPage+' Checked '+when,checkDetail);
    }
@@ -5413,7 +5451,7 @@ const Companion=(()=>{
   document.addEventListener('visibilitychange',paintLive);
  }
  const pendingNotices=new Set();
- let summary={added:0,filled:0,completed:0},summaryTimer;
+ let summary={added:0,filled:0,completed:0,shipped:0},summaryTimer;
  function flushSummary(){
   if(document.hidden)return;
   const {added,filled,completed}=summary;
@@ -5422,10 +5460,11 @@ const Companion=(()=>{
   const lines=[];
   if(added)lines.push(added+(added===1?' order added to forecast':' orders added to forecast'));
   if(filled)lines.push(filled+(filled===1?' product name updated':' product names updated'));
+  if(summary.shipped)lines.push(summary.shipped+(summary.shipped===1?' shipment updated':' shipments updated'));
   if(completed)lines.push(completed+(completed===1?' product marked reviewed':' products marked reviewed'));
   if(reviews)lines.push(reviews+(reviews===1?' product awaiting review':' products awaiting review'));
   if(!lines.length)return;
-  summary={added:0,filled:0,completed:0};
+  summary={added:0,filled:0,completed:0,shipped:0};
   if(typeof toast==='function')toast('Dashboard updated',6500,lines.join(' · '));
  }
  function queueSummary(changes){
@@ -5512,7 +5551,7 @@ const Companion=(()=>{
        if(JSON.stringify([...new Set(JSON.parse(localStorage.getItem('vine-rvpick')||'[]').map(v=>String(v).split('|').pop().toUpperCase()).filter(Boolean))])!==JSON.stringify([...rvSel])){message('Review data changed. Reload this dashboard before marking reviews.');return;}
        window.vdSavePicks(new Set([...rvSel,x.asin]));
       }catch{message('Could not save review progress.');return;}
-      rvSel.add(x.asin);window.vdClearReviewed?.();render();update();message(x.asin+' marked reviewed. You can undo this in Review Ratio Tracker.');
+      rvSel.add(x.asin);fcReconcileReviews();window.vdClearReviewed?.();render();update();message(x.asin+' marked reviewed. You can undo this in Review Ratio Tracker.');
      };row.append(b);
     }
     box.append(row);
@@ -5607,7 +5646,7 @@ function refreshButton(){
    const counts=new Map();
    for(const r of rows)counts.set(r.asin,(counts.get(r.asin)||0)+1);
    for(const r of rows){
-    if(r.source!=='orders'||!C.valid(r.asin)||known.has(r.asin)||counts.get(r.asin)!==1||(!titles.get(r.asin)&&r.title!==r.asin))continue;
+    if(r.source!=='orders'||!C.valid(r.asin)||rvSel.has(r.asin)||known.has(r.asin)||counts.get(r.asin)!==1||(!titles.get(r.asin)&&r.title!==r.asin))continue;
     if(!reportReady){unknown.push(r.asin);continue;}
     const {od,val}=r;
     if(!Number.isSafeInteger(od)||od%86400000!==0||od<Date.UTC(2000,0,1)||od>Date.now()+86400000||
@@ -5618,7 +5657,7 @@ function refreshButton(){
     additions.push({name:titles.get(r.asin)||"Item "+r.asin,asin:r.asin,od,sd:null,val});
    }
    const first=rows[0]?.asin;
-   const firstStatus=mode!=='preview'||matches.includes(first)?'':unknown.includes(first)?(reportReady?'Check the order date and value.':'Load an itemized report.') :
+   const firstStatus=mode!=='preview'||matches.includes(first)?'':rvSel.has(first)?'Already reviewed.':unknown.includes(first)?(reportReady?'Check the order date and value.':'Load an itemized report.') :
     fcItems.some(i=>String(i.asin||'').trim().toUpperCase()===first)?'Already in forecast.':
     known.has(first)?'Already in a loaded report.':'No forecast change.';
    if(mode==='preview')return {matches,firstStatus,note:unknown.length?(reportReady?unknown.length+' skipped. Order date or ETV missing or invalid.':'Load an itemized report with ASINs and revisit Orders to add missing products.'):''};
@@ -5629,7 +5668,7 @@ function refreshButton(){
   const stored=JSON.parse(dashboardStore.getItem('vine-fc')||'null');
   if((!stored&&fcItems.length)||(stored&&stored.items?.length!==fcItems.length)||fcItems.some((item,i)=>{
    const other=stored.items[i];
-   return !other||['id','name','asin','val','od','sd'].some(k=>(other[k]??null)!==(item[k]??null));
+   return !other||['id','name','asin','val','od','sd','shipped','shippedOn'].some(k=>(other[k]??null)!==(item[k]??null));
   }))return {filled:0,issue:'Forecast data changed. Refresh the dashboard before retrying.'};
   for(const item of additions)next.push({...item,id:fcId(),detectedAt:Date.now()});
   if(!fcSave(next))return {filled:0,issue:'Unable to save forecast items. Check browser storage.'};
@@ -5642,6 +5681,44 @@ function refreshButton(){
  function nameMessage(result){
   return result.issue||(result.filled?result.filled+' forecast '+(result.filled===1?'name updated':'names updated'):'No missing names matched these orders.');
  }
+function shipmentTargets(){
+ const exclude=new Set(orders.filter(o=>!o.fc).map(o=>String(o.asin||'').trim().toUpperCase()));
+ const eligible=new Map();
+ for(const item of fcItems){
+  const asin=String(item.asin||'').trim().toUpperCase();
+  if(!C.valid(asin)||exclude.has(asin))continue;
+  if(eligible.has(asin)){eligible.delete(asin);exclude.add(asin);continue;}
+  eligible.set(asin,item);
+ }
+ return [...eligible].filter(([,x])=>x.shippedOn==null&&Number.isSafeInteger(x.od)).map(([asin,x])=>({asin,od:x.od,shipped:!!x.shipped}));
+}
+function syncShipments(rows,notify){
+ if(!Array.isArray(rows)||rows.length>5000)return {issue:'Invalid shipment list.'};
+ if(fcEditId!=null)return {editing:true,issue:'Finish editing your forecast, then retry.'};
+ const targets=new Map(shipmentTargets().map(x=>[x.asin,x.od]));
+ const observations=new Map(),changes=[];
+ for(const r of rows){
+  if(!r||!targets.has(r.asin)||targets.get(r.asin)!==r.od)continue;
+  if(r.date!==null&&(!Number.isSafeInteger(r.date)||r.date%86400000||r.date<r.od||r.date>todayMs()))continue;
+  observations.set(r.asin,observations.has(r.asin)?null:r);
+ }
+ const next=fcItems.map(item=>{
+  const asin=String(item.asin||'').trim().toUpperCase(),r=observations.get(asin);
+  if(!r||item.shipped&&r.date===null)return item;
+  changes.push({type:'shipment',asin,title:item.name});
+  return {...item,shipped:true,shippedOn:r.date};
+ });
+ if(!changes.length)return {shipped:0};
+ const stored=JSON.parse(dashboardStore.getItem('vine-fc')||'null')?.items;
+ if(!Array.isArray(stored)||stored.length!==fcItems.length||fcItems.some((x,i)=>!stored[i]||
+  ['id','name','asin','val','od','sd','shipped','shippedOn'].some(k=>(stored[i][k]??null)!==(x[k]??null))))
+  return {issue:'Your forecast changed in another tab. Refresh the dashboard and retry.'};
+ if(!fcSave(next))return {issue:'Could not save shipment updates.'};
+ fcItems=next;record(changes);
+ if(typeof refreshLiveForecast==='function')refreshLiveForecast(changes.length);else renderForecast();
+ if(notify)queueSummary({shipped:changes.length});
+ return {shipped:changes.length};
+}
 function receive(action,id,rows,notify=true){
  if(location.protocol!=='file:'||location.hash==='#customize')return {error:'Open the local dashboard in normal view.'};
  try{
@@ -5655,7 +5732,14 @@ function receive(action,id,rows,notify=true){
    return {id:current,version:1};
   }
   if(!current||id!==current)return {error:'This dashboard needs to be connected again.'};
-  if(action==='check')return {version:1,ready:true,orderNames:true,forecastSync:true,reviewAlerts:true,completedReviews:true};
+  if(action==='check')return {version:1,ready:true,orderNames:true,forecastSync:true,reviewAlerts:true,completedReviews:true,shipping:true};
+  if(action==='shipmentCheck'){
+   const detail={none:'No New Shipments',empty:'No Pending Items',unreadable:'Shipment Details Unavailable'};
+   if(!Object.hasOwn(detail,rows))return {error:'Invalid shipment status.'};
+   checked('Order History',detail[rows]);return {checked:true};
+  }
+  if(action==='shipmentTargets')return {targets:shipmentTargets()};
+  if(action==='shipmentSync')return syncShipments(rows,notify);
   if(action==='completedReviews'){
    if(!Array.isArray(rows)||!rows.length||rows.length>5000||rows.some(id=>typeof id!=='string'||!C.valid(id)))return {error:'Invalid completed review list.'};
    if(!orders.some(o=>!o.fc&&C.valid(String(o.asin||'').trim().toUpperCase())))return {issue:'Load your itemized report to match completed reviews.'};
@@ -5675,6 +5759,7 @@ function receive(action,id,rows,notify=true){
     window.vdSavePicks(new Set([...rvSel,...add]));
     for(const asin of add)rvSel.add(asin);
    }
+   if(fcReconcileReviews())refreshLiveForecast(1);
    const cleared=[...ids].some(id=>window.vdAwaiting.has(id));
    if(cleared){
     const pending=new Map(window.vdAwaiting);
@@ -5737,6 +5822,7 @@ function receive(action,id,rows,notify=true){
      for(const id of returned){rvSel.delete(id);window.rvStay?.delete(id);}
     }
     window.vdAwaiting=pending;
+    if(returned.size&&fcReconcileReviews())refreshLiveForecast(1);
     record(fresh.map(asin=>({type:returned.has(asin)?'returned':'pending',asin,title:pending.get(asin)})));
     if(returned.size&&typeof renderReview==='function'){
      const draw=()=>{
