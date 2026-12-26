@@ -320,12 +320,19 @@ td.product-cell{width:100%;max-width:none}
 .paidbtn{padding:3px 14px;font-size:13px;white-space:nowrap}
 .fcact button{padding:3px 14px;font-size:13px}
 #fcTable tfoot{position:sticky;bottom:0;z-index:1;background:var(--surface)}
-#fcTable tr.editing td{background:var(--surface2);padding-top:5px;padding-bottom:5px;vertical-align:top}
+#fcTable tr.editing td{background:var(--surface2);padding-block:6px;vertical-align:middle}
 #fcTable input{width:100%;box-sizing:border-box;height:30px;padding:3px 10px;font-size:13px;text-align:left}
 #fcTable td.name input{min-width:240px}
 #fcTable input.bad{border-color:#b3261e;box-shadow:0 0 0 1px #b3261e}
 #fcTable tr.editing .fcact{padding-top:2px}
 #fcTable input[type=date]{min-width:140px}
+#fcTable .fc-shipping{display:flex;align-items:center;gap:10px}
+#fcTable .fc-shipping label{display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer}
+#fcTable .fc-shipping input[type=checkbox]{width:16px;height:16px;margin:0}
+#fcTable .fc-shipping input[hidden]{display:none}
+#fcTable .fc-shipping input[type=date]{width:140px;flex:none}
+#fcTable tr.editing .fcact{padding-top:0;align-items:center}
+#fcTable tr.editing .fcact button{height:30px}
 #fcTable input[data-f=asin]{min-width:110px}
 #fcTable input[data-f=val]{min-width:110px;text-align:right;padding-right:14px;-moz-appearance:textfield;appearance:textfield}
 #fcTable input[data-f=val]::-webkit-outer-spin-button,#fcTable input[data-f=val]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -2711,7 +2718,7 @@ function renderForecast(){
   }).join('')+'<th scope="col" aria-label="Actions"></th></tr>';
   if(!list.length){$('#fcTable').innerHTML=head+'<tr><td colspan="6" style="text-align:center;color:var(--muted)">No unshipped or forecast items yet. Add one above.</td></tr>';return;}
   $('#fcTable').innerHTML=head+list.map(i=>i.id===fcEditId
-    ?`<tr class="editing"><td class="name"><input data-f="name" type="text" maxlength="300" value="${esc(i.name)}" aria-label="Product name"></td><td><input data-f="asin" type="text" value="${esc(i.asin||'')}" aria-label="ASIN"></td><td><input data-f="od" type="date" value="${isoDate(i.od)}" aria-label="Order date"></td><td><input data-f="sd" type="date" value="${i.sd!=null?isoDate(i.sd):''}" aria-label="Ship date estimate"></td><td><input data-f="val" type="number" min="0" step="0.01" value="${i.val}" aria-label="Value"></td><td><div class="fcact"><button data-act="save" data-id="${esc(i.id)}">Save</button><button data-act="cancel" data-id="${esc(i.id)}">Cancel</button></div></td></tr>`
+    ?`<tr class="editing"><td class="name"><input data-f="name" type="text" maxlength="300" value="${esc(i.name)}" aria-label="Product name"></td><td><input data-f="asin" type="text" value="${esc(i.asin||'')}" aria-label="ASIN"></td><td><input data-f="od" type="date" value="${isoDate(i.od)}" aria-label="Order date"></td><td><div class="fc-shipping"><input data-f="sd" type="date" value="${i.sd!=null?isoDate(i.sd):''}" aria-label="Estimated ship date" title="Estimated ship date"${i.shipped?' hidden':''}><input data-f="actual" type="date" value="${i.shippedOn!=null?isoDate(i.shippedOn):''}" max="${isoDate(todayMs())}" aria-label="Actual ship date (optional)" title="Actual ship date (optional)"${i.shipped?'':' hidden'}><label title="Check to confirm shipment. The actual ship date is optional."><input data-f="shipped" type="checkbox"${i.shipped?' checked':''}>Shipped</label></div></td><td><input data-f="val" type="number" min="0" step="0.01" value="${i.val}" aria-label="Value"></td><td><div class="fcact"><button data-act="save" data-id="${esc(i.id)}">Save</button><button data-act="cancel" data-id="${esc(i.id)}">Cancel</button></div></td></tr>`
     :`<tr><td class="name product-cell"><div class="product-line">${pn(i.name)}${fm.has(i.id)?` <span class="badge warn" title="${esc('Matching order '+fm.get(i.id).num+' placed '+fmtDate(fm.get(i.id).od))}">In Report</span>`:''}</div></td><td>${esc(i.asin||'')||'N/A'}</td><td>${fmtDate(i.od)}</td><td>${i.shipped?'<span class="badge ok">Shipped</span>'+(i.shippedOn!=null?' '+fmtDate(i.shippedOn):''):i.sd!=null?'Est. '+fmtDate(i.sd):'Not Set'}</td><td>${money(i.val)}</td><td><div class="fcact"><button data-act="edit" data-id="${esc(i.id)}">Edit</button><button data-act="del" data-id="${esc(i.id)}">Delete</button></div></td></tr>`).join('')
     +`<tfoot><tr class="tot"><td style="text-align:left">Total (${list.length} ${list.length===1?'item':'items'})</td><td></td><td></td><td></td><td>${money(sum(list.map(i=>i.val)))}</td><td></td></tr></tfoot>`;
 }
@@ -2775,10 +2782,26 @@ $('#fcAsin').addEventListener('input',()=>{
   if(!ok&&/^[A-Za-z0-9]{10}$/.test(el.value.trim())){el.value=el.value.trim().toUpperCase();fcApply(el,$('#fcName'),el.value,'');el.classList.remove('bad');$('#fcMsg').textContent='';$('#fcVal').focus();ok=true;}
   if(ok)$('#fcOd').value=isoDate(todayMs());
 });
+function fcShowShipDate(tr){
+  const shipped=tr.querySelector('[data-f=shipped]').checked;
+  tr.querySelector('[data-f=sd]').hidden=shipped;
+  tr.querySelector('[data-f=actual]').hidden=!shipped;
+  fcRowErr(tr,null);
+}
 $('#fcTable').addEventListener('input',e=>{
   const tr=e.target.closest&&e.target.closest('tr.editing');if(!tr)return;
   if(e.target.classList.contains('bad'))fcRowErr(tr,null);
-  if(!e.target.dataset||e.target.dataset.f!=='asin')return;
+  const field=e.target.dataset?.f;
+  if(field==='shipped'){fcShowShipDate(tr);return;}
+  if(field==='asin'||field==='od'){
+    const check=tr.querySelector('[data-f=shipped]');
+    if(check.checked||tr.querySelector('[data-f=actual]').value){
+      check.checked=false;
+      tr.querySelector('[data-f=actual]').value='';
+      fcShowShipDate(tr);
+    }
+  }
+  if(field!=='asin')return;
   fcLink(tr.querySelector('[data-f=asin]'),tr.querySelector('[data-f=name]'));
 });
 const MONEY_IN='#fMin,#fMax,#fcVal,[data-f=val]';
@@ -2841,11 +2864,13 @@ function fcRowErr(tr,field,text){
 function fcSaveDraft(){
   const tr=$('#fcTable tr.editing');if(!tr)return;
   const id=fcEditId;
-  const changed=[...tr.querySelectorAll('[data-f]')].some(input=>input.value!==input.defaultValue||input.validity.badInput);
+  const changed=[...tr.querySelectorAll('[data-f]')].some(input=>input.type==='checkbox'?input.checked!==input.defaultChecked:input.value!==input.defaultValue||input.validity.badInput);
   if(!changed)return 'unchanged';
 
   const f=k=>tr.querySelector(`[data-f="${k}"]`);
-  const nameIn=f('name').value.trim(),asin=f('asin').value.trim().toUpperCase(),od=parseDate(f('od').value),sd=parseDate(f('sd').value);
+  const nameIn=f('name').value.trim(),asin=f('asin').value.trim().toUpperCase(),od=parseDate(f('od').value);
+  const shipped=f('shipped').checked,shipField=f(shipped?'actual':'sd');
+  const shipDate=parseDate(shipField.value);
   const value=f('val');
   fcRowErr(tr,null);
   const name=nameIn||('Item '+asin);
@@ -2854,12 +2879,18 @@ function fcSaveDraft(){
   if(od==null){fcRowErr(tr,f('od'),'Enter a date');return;}
   const error=currencyInputError(value,true);
   if(error){fcRowErr(tr,value,error);return;}
-  if(f('sd').validity.badInput){fcRowErr(tr,f('sd'),'Enter a complete date');return;}
-  if(sd!=null&&sd<od){fcRowErr(tr,f('sd'),'Not before order date');return;}
+  if(shipField.validity.badInput){fcRowErr(tr,shipField,'Enter a complete date');return;}
+  if(shipDate!=null&&shipDate<od){fcRowErr(tr,shipField,'Not before order date');return;}
+  if(shipped&&od>todayMs()){fcRowErr(tr,f('od'),'A future order cannot be marked shipped');return;}
+  if(shipped&&shipDate!=null&&shipDate>todayMs()){fcRowErr(tr,shipField,'Ship date cannot be in the future');return;}
   if(asin&&fcItems.some(i=>i.id!==id&&(i.asin||'').toUpperCase()===asin)){fcRowErr(tr,f('asin'),'Already in list');return;}
   if(fcAlreadyReviewed(asin)){fcRowErr(tr,f('asin'),'Already reviewed');return;}
   if(inReport(asin)){fcRowErr(tr,f('asin'),'Already in report');return;}
-  const items=fcItems.map(item=>item.id===id?{...item,...(item.asin!==asin||item.od!==od?{shipped:undefined,shippedOn:undefined}:{}),name,asin,od,sd,val:value.valueAsNumber}:item);
+  const items=fcItems.map(item=>{
+    if(item.id!==id)return item;
+    const sd=shipped?(item.asin===asin&&item.od===od?item.sd:null):shipDate;
+    return {...item,name,asin,od,sd,val:value.valueAsNumber,shipped:shipped||undefined,shippedOn:shipped?shipDate:undefined};
+  });
   if(!fcSave(items)){
     fcRowErr(tr,null,'Could not save changes in this browser.');
     return;
