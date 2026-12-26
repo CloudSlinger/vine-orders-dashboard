@@ -369,15 +369,22 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 #fcTable [data-fc-sort]:hover{color:var(--text)}
 #fcTable [data-fc-sort]:focus-visible{outline:2px solid var(--s1);outline-offset:-3px;box-shadow:none}
 .pcards.auto{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
-.chips{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:200px}
-.chip{display:inline-flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--line);border-radius:var(--r);padding:4px 4px 4px 10px;font-size:13px;max-width:100%;min-width:0}
-.chip small{color:var(--muted)}
-.chip .x{border:0;background:transparent;padding:2px 8px;font-size:17px;line-height:1;color:var(--text2)}
-.chip .x:hover{color:#d13438}
 .loaded{margin-bottom:12px}
-.loaded .frow{gap:10px 14px}
-.chip .nm{overflow-wrap:anywhere;min-width:0}
-@media(max-width:700px){.loaded .frow{flex-direction:column;align-items:stretch!important}.loaded .chips{flex:none;width:100%;min-width:0}.chip{width:100%;flex-wrap:wrap;gap:2px 8px;padding:6px 4px 6px 10px}.chip small{flex:1 1 100%;order:3}.chip .x{margin-left:auto;order:2}.loaded #btnClearAll{width:100%}}
+.loaded .frow{gap:8px 14px}
+.loaded #cxImported{flex:1 1 260px}
+.loaded .lbl{white-space:nowrap}
+.report-strip{display:flex;align-items:center;gap:8px;min-width:0;margin-top:10px}
+.chips{display:flex;flex-wrap:nowrap;gap:8px;min-width:0;flex:1;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;overscroll-behavior-x:contain;padding-block:2px}
+.chip{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:6px;flex:none;background:var(--surface2);border:1px solid var(--line);border-radius:var(--r);padding:5px 5px 5px 11px;font-size:13px;width:272px;max-width:100%;box-sizing:border-box;scroll-snap-align:start}
+.chip .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.chip small{grid-column:1;color:var(--text2);font-size:11px}
+.chip .x{grid-column:2;grid-row:1/3;border:0;background:transparent;padding:0;width:28px;height:28px;font-size:17px;line-height:1;color:var(--text2)}
+.chip .x:hover{color:#d13438}
+.report-strip .step{width:32px;height:32px;flex:none;padding:0;font-size:22px;line-height:1}
+.report-strip .step:disabled{opacity:.45;cursor:default}
+.report-strip .step[hidden]{display:none}
+.chips:focus-visible{outline:2px solid var(--s1);outline-offset:1px}
+@media(max-width:700px){.loaded #cxImported{flex-basis:100%}.loaded #btnLoad,.loaded #btnClearAll{flex:1;white-space:nowrap}.report-strip{gap:4px}.report-strip .step{width:26px}}
 .loaded .lbl{font-size:13px;color:var(--text2);font-weight:650}
 #loadNote:empty{display:none}
 #loadNote{margin-top:10px}
@@ -1103,10 +1110,14 @@ html.cz #compOpen{display:none}
 
   <div class="card loaded">
     <div class="frow" style="align-items:center">
-      <span class="lbl"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M2 7l10-5 10 5-10 5z"/><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Loaded Reports</span><small id="cxImported" style="color:var(--text2)"></small>
-      <div class="chips" id="chips"></div>
+      <span class="lbl"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M2 7l10-5 10 5-10 5z"/><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Loaded Reports <span id="reportCount"></span></span><small id="cxImported" style="color:var(--text2)"></small>
       <button id="btnLoad" class="primary-lg add-btn" title="Add one or more Vine reports (hold Ctrl or Shift to select several years)"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg>Add Reports</button>
       <button id="btnClearAll">Clear All</button>
+    </div>
+    <div class="report-strip">
+      <button type="button" class="step" id="prevReport" aria-label="Scroll reports left" aria-controls="chips" hidden>‹</button>
+      <div class="chips" id="chips" role="region" aria-label="Loaded reports"></div>
+      <button type="button" class="step" id="nextReport" aria-label="Scroll reports right" aria-controls="chips" hidden>›</button>
     </div>
     <div class="hint" id="loadNote"></div>
     <div id="reportReminder" class="callout" hidden>
@@ -1969,8 +1980,34 @@ function rebuild(imported=false){
   resetUI();fillFilters();setRefToday();render();
   document.dispatchEvent(new Event('vd-report-loaded'));
 }
+function updateReportStrip(){
+  const list=$('#chips'),prev=$('#prevReport'),next=$('#nextReport');
+  const width=list.parentElement.clientWidth;
+  if(!width)return;
+  const overflow=list.scrollWidth>width+1;
+  prev.hidden=next.hidden=!overflow;
+  list.tabIndex=overflow?0:-1;
+  prev.disabled=list.scrollLeft<=1;
+  next.disabled=list.scrollLeft+list.clientWidth>=list.scrollWidth-1;
+}
+(function(){
+  const list=$('#chips');
+  const step=dir=>{
+    const a=list.children[0],b=list.children[1];
+    if(!a||!b)return;
+    const pitch=b.offsetLeft-a.offsetLeft;
+    list.scrollBy({left:dir*pitch*Math.max(1,Math.floor((list.clientWidth+8)/pitch)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  };
+  $('#prevReport').onclick=()=>step(-1);
+  $('#nextReport').onclick=()=>step(1);
+  list.addEventListener('scroll',updateReportStrip,{passive:true});
+  if(window.ResizeObserver)new ResizeObserver(updateReportStrip).observe(list.parentElement);
+  else window.addEventListener('resize',updateReportStrip);
+})();
 function renderLoaded(){
-  $('#chips').innerHTML=datasets.map((d,i)=>`<span class="chip"><span class="nm">${esc(d.name)}</span> <small>${d.orders.length} orders · ${fmtDate(d.min)} to ${fmtDate(d.max)}</small><button class="x" data-i="${i}" title="Remove This Report" aria-label="Remove ${esc(d.name)}">×</button></span>`).join('');
+  $('#reportCount').textContent='('+datasets.length+')';
+  $('#chips').innerHTML=datasets.map((d,i)=>`<span class="chip"><span class="nm" title="${esc(d.name)}">${esc(d.name)}</span> <small>${d.orders.length} orders · ${fmtDate(d.min)} to ${fmtDate(d.max)}</small><button class="x" data-i="${i}" title="Remove This Report" aria-label="Remove ${esc(d.name)}">×</button></span>`).join('');
+  requestAnimationFrame(updateReportStrip);
   $('#loadNote').className='callout'+(warnings.length?' near':'');
   $('#loadNote').textContent=[...(dupCount?[`${dupCount} order${dupCount===1?'':'s'} appeared in more than one report and ${dupCount===1?'was':'were'} merged (ship and cancel dates are kept from whichever report has them).`]:[]),...warnings].join(' ');
 }
