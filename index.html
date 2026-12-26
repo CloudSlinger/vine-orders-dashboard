@@ -372,6 +372,13 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 .loaded .lbl{font-size:13px;color:var(--text2);font-weight:650}
 #loadNote:empty{display:none}
 #loadNote{margin-top:10px}
+#reportReminder{margin-top:12px;scroll-margin-top:95px}
+#reportReminder[hidden]{display:none!important}
+.reportActions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.reportActions button,.reportLink{font-size:13px;font-weight:600}
+.reportLink{color:var(--s1);text-underline-offset:3px}
+.reportActions .reportLink{margin-right:6px}
+#reportReminder p{margin:4px 0 0}
 #reconcileDetail{margin-bottom:8px}
 #reconcileTable .reconcile-empty{text-align:center;color:var(--muted)}
 .legend{display:flex;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:0 0 8px;align-items:center;gap:6px 16px;margin-bottom:10px}
@@ -506,6 +513,8 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 .rvmodebar #rvMode{margin:0!important}
 #rvCard #rvMode{display:flex;flex-wrap:wrap;gap:6px;border:0;border-radius:0;overflow:visible;margin:0 0 12px}
 #rvCard #rvMode button{height:28px;padding:0 13px;border:1px solid var(--btn-border,var(--line));border-radius:6px;background:var(--surface);color:var(--text);font-size:13px;white-space:nowrap;box-shadow:none}
+#rvCard .rvpick-row.vd-awaiting .nm::before{content:'Review needed';display:inline-block;background:#fff1cc;color:#773b00;border-radius:6px;padding:2px 6px;margin-right:6px;font-size:11px;font-weight:650}
+#rvCard #rvMode{flex-wrap:wrap;max-width:100%}
 #rvCard #rvMode button+button{border-left:1px solid var(--btn-border,var(--line))}
 #rvCard #rvMode button[aria-pressed=true]{background:var(--s1);border-color:transparent;color:var(--surface)}
 
@@ -630,6 +639,11 @@ header{align-items:center;gap:22px}
 .eyebrow{grid-column:2;grid-row:2;color:var(--s1);font-size:13px;font-weight:650;letter-spacing:.005em;margin:2px 0 0}
 #subtitle{grid-column:1/-1;color:var(--text2);font-size:14px;line-height:1.5;font-weight:500;overflow-wrap:anywhere;margin-top:12px}
 #subtitle:empty{display:none}
+#compLive{grid-column:1/-1;display:flex;align-items:center;gap:7px;color:var(--text2);font-size:12px;line-height:1.5;font-weight:550;margin-top:4px}
+#compLive::before{content:'';width:8px;height:8px;flex:none;border-radius:50%;background:#d68a09}
+#compLive[data-state="connected"]::before{background:#168461;box-shadow:0 0 0 3px #16846118}
+#compLive[hidden],html.cz #compLive{display:none}
+@media print{#compLive{display:none}}
 .controls{gap:8px}
 .controls label,.hero .info{color:var(--text2);font-weight:600}
 .hero .controls :is(button,input){background:var(--surface);color:var(--text);border-color:var(--btn-border);color-scheme:inherit}
@@ -907,13 +921,17 @@ html.nv-min .nv-foot .nv-item{flex:none;width:46px;padding:0}
 /* Keep alert controls above the tiles and the header gradient behind them. */
 .hero .wrap{position:relative;z-index:30}
 .hero{overflow:visible !important}
-#alertWrap{position:absolute;top:26px;right:clamp(14px,2.4vw,44px);z-index:40}
-#alertBtn{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--btn-border);border-radius:50% !important;background:var(--surface);color:var(--text2);box-shadow:var(--shadow)}
+.hero .controls{margin-inline-start:auto;min-width:0;max-width:100%}
+.header-tools{position:relative;display:flex;align-items:center;flex:none;gap:12px;margin-inline-start:auto}
+.header-tools #btnTheme{flex:none;width:var(--btn-h);height:var(--btn-h)}
+#alertWrap{flex:none}
+#alertWrap[hidden]{display:none!important}
+#alertBtn{position:relative;display:grid;place-items:center;width:var(--btn-h);height:var(--btn-h);padding:0;border:1px solid var(--btn-border);border-radius:50% !important;background:var(--surface);color:var(--text2);box-shadow:var(--shadow)}
 #alertBtn:hover{background:var(--s1soft);color:var(--s1)}
 #alertBtn .vdi{width:20px;height:20px;padding:0;margin:0;background:none;color:inherit}
 #alertBtn:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 #alertBadge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#c2410c;color:#fff;font-size:11.5px;font-weight:800;line-height:20px;text-align:center;box-shadow:0 0 0 2px var(--surface)}
-#alertPanel{position:absolute;top:52px;right:0;width:min(380px,calc(100vw - 32px));max-height:min(70vh,560px);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:0 18px 48px rgba(24,16,60,.22);overflow:hidden}
+#alertPanel{position:absolute;z-index:40;top:calc(100% + 10px);right:0;width:min(380px,calc(100vw - 32px));max-height:min(70vh,560px);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:0 18px 48px rgba(24,16,60,.22);overflow:hidden}
 #alertPanel[hidden]{display:none}
 .al-top{display:flex;align-items:center;justify-content:space-between;padding:13px 14px 11px 18px;border-bottom:1px solid var(--line);font-size:15px}
 #alertPanel .al-top button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;background:transparent;color:var(--text2);border-radius:var(--btn-radius) !important}
@@ -929,8 +947,10 @@ html.nv-min .nv-foot .nv-item{flex:none;width:46px;padding:0}
 .al-a{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
 #alertPanel .al-a button,#alertPanel .al-foot button{border:0;background:none !important;padding:2px 0;font:inherit;font-size:12.5px;font-weight:700;color:var(--s1);cursor:pointer;border-radius:6px !important}
 #alertPanel .al-a button:hover,#alertPanel .al-foot button:hover{text-decoration:underline}
+.al-foot.al-undo{background:var(--s1soft);color:var(--text);font-size:13px}
+#alertPanel .al-foot button:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
 .al-none{margin:0;padding:22px 14px;text-align:center;color:var(--text2);font-size:14px}
-.al-foot{display:flex;justify-content:space-between;gap:12px;padding:10px 18px;border-top:1px solid var(--line);background:var(--surface2)}
+.al-foot{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;padding:10px 18px;border-top:1px solid var(--line);background:var(--surface2)}
 #alList{list-style:none;margin:0;padding:0 8px 8px}
 #alList li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px;min-height:56px;padding:8px 10px;border-bottom:1px solid var(--grid);border-radius:6px}
 #alList li:last-child{border-bottom:0}
@@ -940,8 +960,8 @@ html.nv-min .nv-foot .nv-item{flex:none;width:46px;padding:0}
 #alPanel{margin-top:16px}
 html.cz #alertWrap,html:not(.cz) #alPanel{display:none !important}
 @media print{#alertWrap{display:none !important}}
-body.empty #alertWrap{display:none !important}
-@media(max-width:700px){#alertWrap{top:18px;right:10px}}
+body.empty #alertWrap:not(.sync-alert){display:none !important}
+
 
 .czbl{display:inline-flex;width:34px;justify-content:center}
 #czList .czbell{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;background:transparent;color:var(--s1);border-radius:var(--btn-radius) !important;cursor:pointer}
@@ -955,6 +975,30 @@ body.empty #alertWrap{display:none !important}
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <style>
 #compDialog{color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:22px;width:min(700px,94vw);max-height:90vh;overflow:auto}
+#compDialog [hidden]{display:none!important}
+#compDialog h3{margin:6px 0;font-size:16px}
+#compState{border:1px solid var(--line);border-radius:9px;padding:15px 16px;margin:16px 0;background:var(--surface2)}
+#compState[data-tone="ok"]{background:color-mix(in srgb,#16a36b 8%,var(--surface))}
+#compState[data-tone="wait"]{background:color-mix(in srgb,#f3af20 12%,var(--surface))}
+#compMode{display:flex;gap:8px;align-items:center;font-size:15px}
+#compMode:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--muted)}
+#compState[data-tone="ok"] #compMode:before{background:#14936a}
+#compState[data-tone="wait"] #compMode:before{background:#d98b12}
+#compLast{display:block;margin:5px 0 0 17px}
+#compHelp{margin:9px 0 0;font-size:14px;line-height:1.5}
+#compSync{color:var(--surface);background:var(--s1);border-color:var(--s1)}
+#compErase{font-size:13px;border:0;background:transparent;color:var(--s1);padding:6px}
+#compSyncStatus:not(:empty){margin:8px 0 12px;color:var(--text2)}
+#compHistory{max-height:34vh;overflow:auto;margin-top:6px}
+#compHistory article{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+#compHistory b{font-size:14px;color:var(--s1)}
+#compHistory span{grid-column:1/-1;overflow-wrap:anywhere;font-size:14px}
+#compDialog .compNote{font-size:13px;line-height:1.55;margin:14px 0 0}
+#compArchive{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+#compArchive summary{font-weight:650;cursor:pointer;color:var(--s1)}
+#compArchive summary:focus-visible{outline:2px solid var(--s1)}
+#compCount{background:var(--surface2);padding:9px 12px;border-radius:6px;font-size:13px;line-height:1.5}
+#compRows article:first-child{border-top:none}
 #compDialog::backdrop{background:#15133088}
 #compDialog h2{margin:0;font-size:22px}
 #compDialog p,#compDialog small{color:var(--text2);overflow-wrap:anywhere}
@@ -983,12 +1027,11 @@ html.cz #compOpen{display:none}
 <button type="button" id="navTab" aria-label="Open navigation" aria-controls="sideNav" aria-expanded="false" title="Open Navigation"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM9 4v16"/></svg></button>
 <div id="navScrim" hidden></div>
 <div class="hero"><div class="wrap">
-  <div id="alertWrap" hidden><button type="button" id="alertBtn" aria-haspopup="true" aria-expanded="false" aria-controls="alertPanel" aria-label="Alerts" title="Alerts"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="alertBadge" hidden></span></button><div id="alertPanel" role="region" aria-label="Alerts" hidden></div></div>
   <header>
     <div class="vd-brand"><svg class="vd-logo" aria-hidden="true" viewBox="10 13 172 151" fill="currentColor" fill-rule="evenodd"><path d="M13 17.5H60Q64 17.5 66 21L95.5 78 126 20Q127 17.5 131 17.5H178L118 155Q116.5 158.5 113 158.5H78Q75 158.5 74 155ZM76 139C84 116 96 100 111 94Q85 115 81 151C95 135 114 138 124 117C131 103 130 86 130 68C108 79 91 79 79 96Q66 114 76 139Z"/></svg>
       <div class="eyebrow">Amazon Vine ETV Tracker &amp; Analytics</div>
       <h1 id="title">VineDashboard</h1>
-      <div class="sub" id="subtitle"></div>
+      <div class="sub" id="subtitle"></div><div id="compLive" hidden></div>
     </div>
     <div class="controls">
       <label class="ctl-data" for="ref">Count 30/60/90/180 Days Back from<span class="info" role="button" tabindex="0" data-i="count" aria-label="More information"></span></label>
@@ -998,8 +1041,11 @@ html.cz #compOpen{display:none}
       <button class="ctl-data" id="btnCustomize" title="Open a new tab to choose which reports are shown and drag them into your order"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Customize</button>
       <button class="ctl-data" id="btnResetTiles" title="Restore the default order of all reports and tiles"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Reset Layout</button>
       <input type="file" id="file" accept=".xlsx,.xls,.csv,.pdf" multiple hidden>
-      <button type="button" id="compOpen" hidden aria-haspopup="dialog">Vine Inbox</button>
-      <button id="btnTheme" class="icon-btn" aria-label="Toggle light/dark theme" title="Toggle light/dark theme"><svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+      <button type="button" id="compOpen" hidden aria-haspopup="dialog">Sync Activity</button>
+      <div class="header-tools">
+        <div id="alertWrap" hidden><button type="button" id="alertBtn" aria-haspopup="true" aria-expanded="false" aria-controls="alertPanel" aria-label="Alerts" title="Alerts"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="alertBadge" hidden></span></button><div id="alertPanel" role="region" aria-label="Alerts" hidden></div></div>
+        <button id="btnTheme" class="icon-btn" aria-label="Toggle light/dark theme" title="Toggle light/dark theme"><svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+      </div>
     </div>
   </header>
 </div></div>
@@ -1007,6 +1053,7 @@ html.cz #compOpen{display:none}
   <section id="emptyState" class="card empty-card">
     <svg aria-hidden="true" class="empty-art" viewBox="0 0 160 112" fill="none"><ellipse cx="80" cy="97" rx="58" ry="7" fill="currentColor" opacity=".09"/><g transform="rotate(-14 62 60)"><rect x="31" y="20" width="61" height="74" rx="10" fill="var(--wash)" stroke="currentColor" stroke-width="2"/><path d="M43 37h25M43 47h20M43 57h18" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".5"/></g><rect x="57" y="8" width="70" height="87" rx="11" fill="var(--surface)" stroke="currentColor" stroke-width="2.5"/><path d="M71 25h38M71 34h24" stroke="currentColor" opacity=".4" stroke-width="4" stroke-linecap="round"/><path d="M75 76V63m16 13V48m16 28V56" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><circle cx="125" cy="81" r="19" fill="var(--mint)" stroke="var(--surface)" stroke-width="4"/><path d="M118 81l5 5 9-10" stroke="var(--surface)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 26h10m-5-5v10M137 17h14m-7-7v14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
     <h2>Import your Vine reports</h2>
+    <p>Need a file? <a class="reportLink" href="https://www.amazon.com/vine/account" target="_blank" rel="noopener noreferrer">Open your Vine account</a> and download an itemized report.</p>
     <p id="emptyMsg">Open one year or compare several years using XLSX, CSV or PDF files.</p>
     <div class="drop" id="drop"><button class="primary-lg" id="btnPick"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M3 19l3-7h16l-3 8H3z"/><path d="M3 18V5h7l2 3h9v4M3 19l3-7h16l-3 8H3z"/></svg>Select Report Files</button><span>or drag and drop your itemized reports here</span></div>
     <p class="hint"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z"/><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 12l3 3 5-6"/></svg>Your files stay on this device. Nothing is uploaded.</p>
@@ -1022,6 +1069,15 @@ html.cz #compOpen{display:none}
       <button id="btnClearAll">Clear All</button>
     </div>
     <div class="hint" id="loadNote"></div>
+    <div id="reportReminder" class="callout" hidden>
+      <div role="status"><b id="reportTitle"></b><p id="reportCopy"></p></div>
+      <div class="reportActions">
+        <a class="reportLink" href="https://www.amazon.com/vine/account" target="_blank" rel="noopener noreferrer">Open Vine account ↗</a>
+        <button type="button" id="reportImport">Import report</button>
+        <button type="button" id="reportTomorrow">Remind me tomorrow</button>
+        <button type="button" id="reportDismiss">Dismiss</button>
+      </div>
+    </div>
   </div>
 
   <div class="card filters">
@@ -1187,7 +1243,7 @@ html.cz #compOpen{display:none}
     <div class="pcards auto" id="rvTiles"></div>
     <div class="rvpick" id="rvPick">
       <div class="rvpick-head"><b>Items You Have Reviewed</b><span class="info" role="button" tabindex="0" data-i="rvpick" aria-label="More information"></span></div>
-      <div class="rvmodebar"><div class="seg" id="rvMode" role="group" aria-label="Show items" style="margin-bottom:10px"><button type="button" data-f="all" aria-pressed="true">All Items</button><button type="button" data-f="sel" aria-pressed="false">Reviewed</button><button type="button" data-f="unsel" aria-pressed="false">Not Reviewed</button><button type="button" data-f="over" aria-pressed="false">Overdue</button><button type="button" data-f="due" aria-pressed="false">Reminders Due</button></div><label class="rq-days" for="rqDays">Overdue After (Days Since Shipped)<input id="rqDays" type="number" min="1" step="1" value="30"></label></div>
+      <div class="rvmodebar"><div class="seg" id="rvMode" role="group" aria-label="Show items" style="margin-bottom:10px"><button hidden type="button" id="rvAwaiting" data-f="awaiting" aria-pressed="false">Awaiting Review</button><button type="button" data-f="all" aria-pressed="true">All Items</button><button type="button" data-f="sel" aria-pressed="false">Reviewed</button><button type="button" data-f="unsel" aria-pressed="false">Not Reviewed</button><button type="button" data-f="over" aria-pressed="false">Overdue</button><button type="button" data-f="due" aria-pressed="false">Reminders Due</button></div><label class="rq-days" for="rqDays">Overdue After (Days Since Shipped)<input id="rqDays" type="number" min="1" step="1" value="30"></label></div>
       <div class="rvpick-ctl"><span class="rvpick-sw"><input type="search" id="rvPickSearch" class="si" placeholder="Search products, ASIN or Amazon link" aria-label="Search products, ASIN or Amazon link"><button type="button" id="rvPickX" class="rvpick-x" aria-label="Clear Search" title="Clear Search" hidden>&times;</button></span><button type="button" id="rvClear" disabled>Clear Review Filters</button><button type="button" id="rvPickAll">Select Shown</button><button type="button" id="rvPickNone">Deselect Shown</button><span class="rvpick-cf" id="rvPickConfirm" role="alert" hidden><span id="rvcMsg"></span><button type="button" id="rvcYes">Confirm</button><button type="button" id="rvcNo">Cancel</button></span></div>
       <div class="rvpick-paste"><textarea id="rvPickPaste" rows="2" placeholder="Paste the ASINs or Amazon links of items you have reviewed, one per line or separated by commas" aria-label="Paste ASINs or Amazon links of items you have reviewed"></textarea><button type="button" id="rvPickPasteBtn">Mark Pasted Reviewed</button></div>
       <div class="rvpick-msg" id="rvPickMsg" aria-live="polite"></div>
@@ -1371,7 +1427,7 @@ html.cz #compOpen{display:none}
   <dialog id="wipeDlg" aria-labelledby="wipeTitle">
     <h3 id="wipeTitle">Reset Everything?</h3>
     <p>This erases everything the dashboard saved in this browser:</p>
-    <ul><li>Loaded reports</li><li id="compWipe" hidden>Vine Inbox and companion connection (excluded from backups)</li><li>Forecast and unshipped items</li><li>Paid tax payments</li><li>Review notes, reminders and saved searches</li><li>Limits and Taxable Percentage</li><li>Theme and tile layout</li></ul>
+    <ul><li>Loaded reports</li><li id="compWipe" hidden>Sync history, saved items and Companion connection</li><li>Forecast and unshipped items</li><li>Paid tax payments</li><li>Review notes, reminders and saved searches</li><li>Limits and Taxable Percentage</li><li>Theme and tile layout</li></ul>
     <p class="wipeok"><b>Your original report files are not touched.</b> They stay on your computer and you can load them again at any time.</p>
     <p>This cannot be undone. A backup file keeps your forecast items, paid payments, limits, Taxable Percentage, theme and layout (not the reports) so you can restore them later.</p>
     <div class="wipebtns"><button type="button" id="wipeCancel">Cancel</button><button type="button" id="wipeBackup">Download Backup</button><button type="button" id="wipeGo">Erase Everything</button></div>
@@ -1673,7 +1729,7 @@ const tdState={day:'',n:10};
 let insCache=null, shown=[];
 const passes=o=>(!filt.years.length||filt.years.includes(new Date(o.od).getUTCFullYear()))&&(!filt.months.length||filt.months.includes(new Date(o.od).getUTCMonth()))&&(!filt.cat||o.cat===filt.cat)&&(filt.min==null||o.etv>=filt.min)&&(filt.max==null||o.etv<=filt.max);
 const sth=(l,t='num',left)=>`<th class="s" data-t="${t}"${left?' style="text-align:left"':''}>${l}</th>`;
-let datasets=[], dupCount=0, warnings=[];
+let datasets=[], dupCount=0, warnings=[], reportedAsins=new Set();
 function parseAoa(aoa){
   const hi=aoa.findIndex(r=>r&&String(r[0]).trim()==='Order Number');
   if(hi<0) return null;
@@ -1765,10 +1821,57 @@ function restoreData(){
     const ok=s.filter(d=>d&&typeof d.name==='string'&&Array.isArray(d.orders)&&d.orders.length&&isFinite(d.min)&&isFinite(d.max)&&d.orders.every(o=>o&&typeof o.od==='number'));
     if(!ok.length)return false;
     ok.forEach(d=>d.orders.forEach(o=>{o.num=String(o.num??'');o.asin=String(o.asin??'');o.name=String(o.name??'');o.type=String(o.type??'');}));
-    datasets=ok;rebuild();return true;
+    datasets=ok;ok.forEach(d=>trackReport(d,true));rebuild();return true;
   }catch(e){return false;}
 }
-function addDataset(ds){datasets=datasets.filter(d=>d.name!==ds.name);datasets.push(ds);datasets.sort((x,y)=>x.min-y.min);}
+// Report age follows the imported order data, independent of filename or row order.
+const reportLedger='vd-report-age-v1';
+function reportStamp(ds){
+ const lines=ds.orders.map(o=>JSON.stringify([o.num,o.asin,o.name,o.type,o.od,o.sd,o.cd,o.cx,o.hasValue,o.etv])).sort();
+ let a=2166136261,b=5381;
+ for(const line of lines)for(let i=0;i<line.length;i++){
+  a=Math.imul(a^line.charCodeAt(i),16777619);
+  b=Math.imul(b,33)^line.charCodeAt(i);
+ }
+ return [lines.length,a>>>0,b>>>0].join('-');
+}
+function trackReport(ds,legacy=false){
+ const stamp=reportStamp(ds),now=Date.now();
+ let log={};
+ try{const old=JSON.parse(dashboardStore.getItem(reportLedger)||'{}');if(old&&typeof old==='object'&&!Array.isArray(old))log=old;}catch{}
+ const previous=log[stamp]||datasets.find(x=>x.reportStamp===stamp)?.changedAt;
+ ds.reportStamp=stamp;
+ ds.changedAt=[previous,legacy&&ds.changedAt,legacy&&cxHistory.last].find(t=>Number.isFinite(t)&&t>0&&t<=now)||now;
+ log[stamp]=ds.changedAt;
+ try{dashboardStore.setItem(reportLedger,JSON.stringify(Object.fromEntries(Object.entries(log).slice(-120))));}catch{}
+}
+function currentReport(){
+ return datasets.reduce((best,d)=>!best||d.max>best.max||(d.max===best.max&&d.changedAt>best.changedAt)?d:best,null);
+}
+function reportReminder(now=Date.now()){
+ const d=currentReport();
+ if(!d||!d.changedAt)return null;
+ const days=Math.max(0,Math.floor((now-d.changedAt)/DAY));
+ const missing=fcItems.filter(i=>i.detectedAt>=d.changedAt&&!reportedAsins.has(String(i.asin).trim().toUpperCase()));
+ if(days<4&&!missing.length)return null;
+ const level=days>=7?'warning':days>=4?'info':'orders';
+ const count=missing.length;
+ const title=days>=7?'Your Vine report may be outdated':days>=4?'Check for a newer Vine report':count===1?'1 new order is missing from your report':count+' new orders are missing from your report';
+ const rows=[];
+ if(days>=4)rows.push('The latest report data was first imported '+days+' days ago.');
+ if(count){
+  const subject=days>=4?(count===1?'1 new order is':count+' new orders are'):(count===1?'This order is':'These orders are');
+  rows.push(subject+' in your forecast only. Unshipped items may appear in a later report.');
+ }
+ rows.push('Download your latest itemized report from your Vine account, then import it here.');
+ return {id:'reportFresh',title,rows,level,sig:[d.reportStamp,level,count,missing.reduce((n,i)=>Math.max(n,i.detectedAt),0)].join('|')};
+}
+function addDataset(ds){
+ trackReport(ds);
+ datasets=datasets.filter(d=>d.name!==ds.name&&d.reportStamp!==ds.reportStamp);
+ datasets.push(ds);datasets.sort((x,y)=>x.min-y.min);
+}
+
 function resetUI(){
   filt.years=[];filt.months=[];filt.cat='';filt.min=null;filt.max=null;tdState.day='';tdState.n=10;
   ['#fMin','#fMax','#tdDay','#q'].forEach(s=>$(s).value='');$('#tdN').value='10';
@@ -1801,7 +1904,9 @@ function cxValue(){
 }
 function cxDisplay(){
  const n=cxNew.size;
- $('#cxImported').textContent=(cxHistory.last?'Last imported '+new Date(cxHistory.last).toLocaleString():'')+(cxUnsaved?' Cancellation history could not be saved in this browser.':'');
+ const report=currentReport(),at=report?.changedAt;
+ $('#cxImported').textContent=(cxHistory.last?'Last imported '+new Date(cxHistory.last).toLocaleString():'')+
+ (at&&cxHistory.last-at>60000?' · Latest data first imported '+new Date(at).toLocaleDateString():'')+(cxUnsaved?' Cancellation history could not be saved in this browser.':'');
  $('#cxInbox').hidden=!n;
  $('#cxSummary').textContent=n?n+' new cancellation'+(n===1?'':'s')+' · '+cxValue():'';
  if(!n){$('#cxPending').hidden=true;$('#cxView').textContent='View New';$('#cxView').setAttribute('aria-expanded','false');}
@@ -1810,12 +1915,15 @@ function cxDisplay(){
 $('#cxView').onclick=()=>{const p=$('#cxPending');p.hidden=!p.hidden;$('#cxView').textContent=p.hidden?'View New':'Hide New';$('#cxView').setAttribute('aria-expanded',String(!p.hidden));};
 $('#cxSeen').onclick=()=>{cxAck();render();window.alertsRefresh();};
 function rebuild(imported=false){
-  ({orders,dupCount}=dashboardCore.reports.merge(datasets));cxScan(imported);
+  ({orders,dupCount}=dashboardCore.reports.merge(datasets));
+  reportedAsins=new Set(orders.map(o=>String(o.asin||'').trim().toUpperCase()).filter(Boolean));
+  cxScan(imported);
   const yrs=[...new Set(orders.map(o=>new Date(o.od).getUTCFullYear()))].sort();
   title=datasets.length===1?datasets[0].title:`Amazon Vine Itemized Reports, ${yrs[0]}${yrs.length>1?' to '+yrs[yrs.length-1]:''}`;
   document.body.classList.remove('empty');
   const m=$('#emptyMsg');m.classList.remove('err');m.textContent='Open one year or compare several years using XLSX, CSV or PDF files.';
   resetUI();fillFilters();setRefToday();render();
+  document.dispatchEvent(new Event('vd-report-loaded'));
 }
 function renderLoaded(){
   $('#chips').innerHTML=datasets.map((d,i)=>`<span class="chip"><span class="nm">${esc(d.name)}</span> <small>${d.orders.length} orders · ${fmtDate(d.min)} to ${fmtDate(d.max)}</small><button class="x" data-i="${i}" title="Remove this report" aria-label="Remove ${esc(d.name)}">×</button></span>`).join('');
@@ -1824,8 +1932,8 @@ function renderLoaded(){
 }
 function showEmpty(msg){
   cpaDrafts.clear();cpaForm.reset();cpaFields.forEach(f=>f.value="");cpaYear.innerHTML="";
-  orders=[];datasets=[];warnings=[];cxNew.clear();cxDisplay();persistData();
-  document.body.classList.add('empty');
+  orders=[];datasets=[];reportedAsins.clear();warnings=[];cxNew.clear();cxDisplay();persistData();
+  document.body.classList.add('empty');window.alertsRefresh?.();
   const m=$('#emptyMsg');m.textContent=msg;m.classList.remove('err');
   $('#title').textContent='VineDashboard';$('.eyebrow').textContent='Amazon Vine ETV Tracker & Analytics';$('#subtitle').textContent='';
 }
@@ -2429,7 +2537,7 @@ let fcItems=[],fcEditId=null;
 const fcId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function forecastOrders(){
   if(!$('#fcOn').checked)return[];
-  return fcItems.filter(i=>i.od!=null).map(i=>({num:'FC-'+i.id,asin:i.asin||'',name:i.name,type:'FORECAST',od:i.od,sd:i.sd,cd:null,cx:false,etv:i.val,hasValue:true,fc:true}));
+  return fcItems.filter(i=>i.od!=null&&!(i.detectedAt&&reportedAsins.has(String(i.asin).trim().toUpperCase()))).map(i=>({num:'FC-'+i.id,asin:i.asin||'',name:i.name,type:'FORECAST',od:i.od,sd:i.sd,cd:null,cx:false,etv:i.val,hasValue:true,fc:true}));
 }
 function fcSave(items=fcItems){
   try{
@@ -2443,7 +2551,7 @@ function fcLoad(){
   try{
     const s=JSON.parse(dashboardStore.getItem('vine-fc')||'null');
     if(s){
-      if(Array.isArray(s.items))fcItems=s.items.filter(i=>i&&typeof i.id==='string'&&typeof i.name==='string'&&typeof i.od==='number'&&typeof i.val==='number'&&isFinite(i.val)).map(i=>({id:i.id,name:i.name,asin:typeof i.asin==='string'?i.asin:'',od:i.od,sd:typeof i.sd==='number'?i.sd:null,val:i.val}));
+      if(Array.isArray(s.items))fcItems=s.items.filter(i=>i&&typeof i.id==='string'&&typeof i.name==='string'&&typeof i.od==='number'&&typeof i.val==='number'&&isFinite(i.val)).map(i=>({id:i.id,name:i.name,asin:typeof i.asin==='string'?i.asin:'',od:i.od,sd:typeof i.sd==='number'?i.sd:null,val:i.val,...(Number.isFinite(i.detectedAt)?{detectedAt:i.detectedAt}:{})}));
       $('#fcOn').checked=s.on!==false;
     }
   }catch(e){}
@@ -2479,9 +2587,54 @@ function compareForecastItems(a,b){
   const difference=typeof x==='string'?x.localeCompare(y,undefined,{sensitivity:'base'}):x-y;
   return difference*fcSortDirection||a.od-b.od||a.name.localeCompare(b.name);
 }
+// Limit live refreshes to the views that consume forecast data.
+function preserveLivePosition(draw){
+ const viewport=[window.scrollX,window.scrollY];
+ const scrolls=[...document.querySelectorAll('.tall,.tscroll,#rvPickList,#compRows')].map(el=>[el,el.scrollLeft,el.scrollTop]);
+ const focused=document.activeElement;
+ const selection=focused&&typeof focused.selectionStart==='number'?[focused.selectionStart,focused.selectionEnd]:null;
+ try{draw();}
+ finally{
+  if(focused?.isConnected&&focused!==document.body&&document.activeElement!==focused){
+   focused.focus({preventScroll:true});
+   if(selection)focused.setSelectionRange(...selection);
+  }
+  for(const [el,x,y] of scrolls)if(el.isConnected){el.scrollLeft=x;el.scrollTop=y;}
+  if(window.scrollX!==viewport[0]||window.scrollY!==viewport[1])window.scrollTo({left:viewport[0],top:viewport[1],behavior:'instant'});
+ }
+}
+let deferredTaxUpdate=false;
+function refreshLiveForecast(added){
+ preserveLivePosition(()=>{
+  renderForecast();
+  if($('#fStatus').value==='forecast')renderAll();
+  if(orders.length&&$('#fcOn').checked){
+   const visible=orders.filter(passes),active=visible.filter(o=>!o.cx);
+   limState=computeLimit(active,visible.filter(o=>o.cx));
+   if($('#reconcileDetails').open)renderReconciliation();
+   if(added){
+    renderLimit();volState=computeVolume(active);renderVolume();
+    const tax=()=>{renderTax();taxChart();window.alertsRefresh?.();};
+    if($('#taxCard').contains(document.activeElement)){
+     if(deferredTaxUpdate){window.alertsRefresh?.();return;}
+     deferredTaxUpdate=true;
+     const finish=()=>setTimeout(()=>{
+      if(!deferredTaxUpdate)return;
+      if($('#taxCard').contains(document.activeElement))return;
+      deferredTaxUpdate=false;
+      $('#taxCard').removeEventListener('focusout',finish);
+      if(orders.length)preserveLivePosition(tax);
+     },0);
+     $('#taxCard').addEventListener('focusout',finish);
+    }else tax();
+   }
+  }
+  window.alertsRefresh?.();
+ });
+}
 function renderForecast(){
   const fm=fcMatches(),fd=$('#fcDup');
-  fd.innerHTML=fm.size?`<b>${fm.size===1?'1 forecast item already appears':fm.size+' forecast items already appear'} in your report</b> and may be counted twice. Hover the In Report badge to see the matching order. <button id="fcDupRm">Remove ${fm.size===1?'Match':'Matches'}</button>`:'';
+  fd.innerHTML=fm.size?`<b>${fm.size===1?'1 forecast item already appears':fm.size+' forecast items already appear'} in your report</b>. Synced matches are excluded from forecast calculations. Check manually entered matches for double counting. <button id="fcDupRm">Remove ${fm.size===1?'Match':'Matches'}</button>`:'';
   const list=[...fcItems].sort(compareForecastItems);
   const head='<tr>'+fcColumns.map(([key,label])=>{
     const sort=key===fcSortKey?` aria-sort="${fcSortDirection===1?'ascending':'descending'}"`:'';
@@ -2645,6 +2798,7 @@ function fcSaveDraft(){
 }
 function fcOpenRow(id){
   fcEditId=id;
+  if(id===null)document.dispatchEvent(new Event('vd-edit-finished'));
   fcFormValueError();
   $('#fcRowMsg').textContent='';
   renderForecast();
@@ -2661,6 +2815,7 @@ function fcRowSave(nextId=null,clickAway=false){
   };
   if(clickAway){
     fcEditId=null;
+    document.dispatchEvent(new Event('vd-edit-finished'));
     fcFormValueError();
     $('#fcRowMsg').textContent='';
     setTimeout(()=>{
@@ -2951,12 +3106,12 @@ $('#srList').addEventListener('keydown',e=>{
 addEventListener('storage',e=>{if(e.key===SR_KEY)srRender();});
 srRender();
 let toastT=null;
-function toast(msg,duration=7000){
+function toast(msg,duration=7000,detail=''){
   const t=$('#toast'),title='Backup restored';
   const restored=msg.startsWith(title);
   const split=restored?msg.indexOf('. Your saved settings'): -1;
   $('#toastTitle').textContent=split>0?msg.slice(0,split):msg;
-  $('#toastDetail').textContent=split>0?msg.slice(split+2):'';
+  $('#toastDetail').textContent=split>0?msg.slice(split+2):detail;
   t.classList.add('show');
   clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),duration);
 }
@@ -2969,7 +3124,7 @@ function downloadBackup(){
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 function wipeEverything(){
-  try{dashboardStore.removeItem("companion-inbox-v1");dashboardStore.removeItem("vd-companion-id-v1");}catch(_){}
+  try{dashboardStore.removeItem(reportLedger);dashboardStore.removeItem('vd-awaiting');window.vdAwaiting?.clear();dashboardStore.removeItem("vd-activity");dashboardStore.removeItem("vd-last-sync");dashboardStore.removeItem("companion-inbox-v1");dashboardStore.removeItem("vd-companion-id-v1");}catch(_){}
   try{dashboardStore.keys().filter(k=>k.indexOf('vine-')===0).forEach(k=>dashboardStore.removeItem(k));}catch(e){}
   document.querySelectorAll('input,select,textarea').forEach(el=>{
     if(el.type==='file')return;
@@ -3142,17 +3297,77 @@ function drCopy(text,label){
   });
 })();
 let rvSel=(()=>{try{const a=JSON.parse(dashboardStore.getItem('vine-rvpick')||'[]');return new Set((Array.isArray(a)?a:[]).map(x=>String(x).includes('|')?String(x).split('|')[1]:String(x)).map(x=>x.toUpperCase()).filter(Boolean));}catch(_){return new Set();}})();
+window.vdAwaiting=new Map();
+// Keep the original mark time through unrelated saves, including bulk edits.
+window.vdReviewTimes=()=>{
+ const list=JSON.parse(dashboardStore.getItem('vine-rvmarked')||'[]');
+ return new Map(Array.isArray(list)?list.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&Number.isFinite(x[1])&&x[1]>0):[]);
+};
+window.vdStoredPicks=()=>{
+ const list=JSON.parse(dashboardStore.getItem('vine-rvpick')||'[]');
+ if(!Array.isArray(list))throw Error('Invalid review list');
+ return new Set(list.map(v=>String(v).split('|').pop().toUpperCase()).filter(Boolean));
+};
+window.vdSavePicks=next=>{
+ const before=window.vdStoredPicks(),times=window.vdReviewTimes(),now=Date.now();
+ for(const k of times.keys())if(!next.has(k))times.delete(k);
+ for(const k of next)if(!before.has(k))times.set(k,now);
+ dashboardStore.setItem('vine-rvmarked',JSON.stringify([...times]));
+ dashboardStore.setItem('vine-rvpick',JSON.stringify([...next]));
+};
+try{for(const [id,name] of JSON.parse(dashboardStore.getItem('vd-awaiting')||'[]'))if(/^[A-Z0-9]{10}$/.test(id)&&typeof name==='string'&&!rvSel.has(id))window.vdAwaiting.set(id,name);}catch{}
+window.vdClearReviewed=()=>{
+ let changed=false;
+ for(const id of rvSel)if(window.vdAwaiting.delete(id))changed=true;
+ if(changed)dashboardStore.setItem('vd-awaiting',JSON.stringify([...window.vdAwaiting]));
+};
 const rvKey=o=>String(o.asin||('#'+o.num)).toUpperCase();
-let rvFilter=(()=>{try{const v=dashboardStore.getItem('vine-rvfilter');return v==='sel'||v==='unsel'||v==='over'||v==='due'?v:'all';}catch(_){return 'all';}})(),rvPickSig='',rvSortKey='od',rvSortDir=-1,rvSortTick=0;
-function rvPickSave(){try{dashboardStore.setItem('vine-rvpick',JSON.stringify([...rvSel]));}catch(_){}}
+const rvPreference=(()=>{try{
+  const v=dashboardStore.getItem('vine-rvfilter');
+  return ['all','sel','unsel','over','due','awaiting'].includes(v)?v:null;
+}catch{return null;}})();
+let rvFilter=rvPreference==='awaiting'?'all':rvPreference||'all',rvViewFixed=!!rvPreference&&rvPreference!=='awaiting';
+function rvKeepView(){rvViewFixed=true;}
+function rvChooseFilter(value,remember=true){
+  rvKeepView();rvFilter=value;window.rvStay.clear();
+  if(remember)try{dashboardStore.setItem('vine-rvfilter',value);}catch{}
+}
+window.rvInitialFilter=function(count){
+  if(rvViewFixed||!window.rvItems?.size)return;
+  if($('#rvPickSearch').value){rvKeepView();return;}
+  if(count&&rvPreference==='awaiting')rvFilter='awaiting';
+  else{
+    const live=$('#compLive');
+    if(!live||live.hidden||!['connected','paused'].includes(live.dataset.state))return;
+    rvFilter=count?'awaiting':[...window.rvItems.keys()].some(k=>!rvSel.has(k))?'unsel':'all';
+  }
+  rvKeepView();
+  document.querySelectorAll('#rvMode button').forEach(b=>b.setAttribute('aria-pressed',String(rvFilter===b.dataset.f)));
+};
+for(const type of ['pointerdown','focusin','input','keydown','wheel']){
+  $('#rvCard').addEventListener(type,rvKeepView,{capture:true,passive:true});
+}
+$('#compLive').addEventListener('vd-status',()=>{
+  // The companion paints its connection state during the same event.
+  if(!rvViewFixed)queueMicrotask(()=>{if(!rvViewFixed&&window.rvItems?.size)rvPickApply();});
+});
+let rvPickSig='',rvSortKey='od',rvSortDir=-1,rvSortTick=0;
+function rvPickSave(){try{window.vdSavePicks(rvSel);window.vdClearReviewed();}catch(_){}}
 window.rvStay=new Set();
 function rvPickApply(){
+  const awaiting=$('#rvAwaiting');
+  const count=[...window.vdAwaiting.keys()].filter(k=>!rvSel.has(k)&&window.rvItems?.has(k)).length;
+  window.rvInitialFilter?.(count);
+  awaiting.hidden=!count&&rvFilter!=='awaiting';
+  awaiting.textContent='Awaiting Review '+count;
   $('#rvClear').disabled=rvFilter==='all'&&!$('#rvPickSearch').value;
   $('#rvPickX').hidden=!$('#rvPickSearch').value;let q=($('#rvPickSearch').value||'').trim();{const m=q.match(/(?:\/(?:dp|gp\/product|gp\/aw\/d|product|d)\/|[?&]asin=)([A-Za-z0-9]{10})(?![A-Za-z0-9])/i);if(m)q=m[1];}q=q.toLowerCase();const f=rvFilter;
   $('#rvPickList').querySelectorAll('.rvpick-row').forEach(row=>{
     const on=rvSel.has(row.dataset.k),isOv=!on&&+row.dataset.ss>=rqDays,isDue=!on&&!!row.dataset.rem&&row.dataset.rem<=rqToday();
     row.querySelector('input').checked=on;row.classList.toggle('ov',isOv);const dbn=row.querySelector('.rqdraft');if(dbn){dbn.textContent=drLabel(row.dataset.k);dbn.title=drTip(row.dataset.k);dbn.classList.toggle('has',drHas(row.dataset.k));}const mb=row.querySelector('.rqmark');if(mb){mb.textContent=on?'Undo Done':'Mark Done';mb.classList.toggle('undo',on);}const dd=row.querySelector('.rm .due');if(dd)dd.hidden=!isDue;
-    const fm=f==='all'||(f==='sel'?on:f==='unsel'?!on:f==='over'?isOv:isDue);
+    const pending=!on&&window.vdAwaiting.has(row.dataset.k);
+    row.classList.toggle('vd-awaiting',pending);
+    const fm=f==='all'||(f==='awaiting'?pending:f==='sel'?on:f==='unsel'?!on:f==='over'?isOv:isDue);
     row.hidden=!((!q||row.dataset.n.includes(q))&&(fm||window.rvStay.has(row.dataset.k)));
   });
   const ha=document.getElementById('rvPickHdAll');if(ha){const vis=[...$('#rvPickList').querySelectorAll('.rvpick-row:not([hidden])')],n=vis.filter(x=>rvSel.has(x.dataset.k)).length;ha.checked=vis.length>0&&n===vis.length;ha.indeterminate=n>0&&n<vis.length;ha.disabled=!vis.length;}
@@ -3306,7 +3521,7 @@ function renderReview(active0){
 }
 (function(){const d=document.getElementById('epDet');try{if(dashboardStore.getItem('vine-epopen')==='1')d.open=true;}catch(e){}
   d.addEventListener('toggle',()=>{try{dashboardStore.setItem('vine-epopen',d.open?'1':'0');}catch(e){}});})();
-document.getElementById('rvMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){rvFilter=b.dataset.f;try{dashboardStore.setItem('vine-rvfilter',rvFilter);}catch(_){}}render();});
+document.getElementById('rvMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f)rvChooseFilter(b.dataset.f);render();});
 (function(){const te=document.getElementById('rvTier');try{if(dashboardStore.getItem('vine-rvtier')==='gold')te.value='gold';}catch(e){}
   te.addEventListener('change',()=>{const g=te.value==='gold';try{dashboardStore.setItem('vine-rvtier',g?'gold':'silver');}catch(e){}
     render();});
@@ -3315,8 +3530,8 @@ document.getElementById('rvMode').addEventListener('click',e=>{const b=e.target.
   document.getElementById('rvClear').addEventListener('click',()=>{
     document.getElementById('rvcNo').click();
     document.getElementById('rvPickSearch').value='';
-    rvFilter='all';
-    try{dashboardStore.setItem('vine-rvfilter',rvFilter);}catch(_){}
+    rvChooseFilter('all',false);
+    try{dashboardStore.removeItem('vine-rvfilter');}catch(_){}
     render();
   });
   el.addEventListener('blur',()=>{if(!el.value)render();});
@@ -3597,6 +3812,7 @@ function renderElig(){
   const KEY='vine-alerts';
   const TYPES=[
     {id:'cancelNew',name:'New Cancellations',sel:'#cxNote'},
+    {id:'vineAwaiting',name:'Vine Awaiting Review',sel:'#rvPickList'},
     {id:'rem',name:'Review Reminders',sel:'#rvPickList'},
     {id:'runS',name:'Silver: Gold Upgrade Runway',sel:'#rvPickList'},
     {id:'runG',name:'Gold: Keep Gold Runway',sel:'#rvPickList'},
@@ -3617,9 +3833,16 @@ function renderElig(){
   const typeHidden=id=>{const t=TYPES.find(x=>x.id===id),k=t&&cardKeyOf(t);try{return !!k&&hiddenKeys().includes(k);}catch(_){return false;}};
   const trunc=(a,n)=>a.length>n?a.slice(0,n).concat(['and '+(a.length-n)+' more']):a;
   function compute(){
-    const out=[];if(typeof orders==='undefined'||!orders.length)return out;
+    const out=[];
+    const reminder=reportReminder();if(reminder)out.push(reminder);
+    if(window.vdInboxAlert)out.push(window.vdInboxAlert);
+    const pending=[...window.vdAwaiting].filter(([id])=>!rvSel.has(id));
+    if(pending.length)out.push({id:'vineAwaiting',title:pending.length+(pending.length===1?' product needs a review':' products need reviews'),
+      sig:pending.map(([k])=>k).sort().join(','),rows:trunc(pending.map(([k,name])=>name===k?k:name+' · '+k),6),
+      card:cardOf('#rvPickList')});
+    if(typeof orders==='undefined'||!orders.length)return out;
     const today=rqToday();
-    if(cxNew.size)out.push({id:'cancelNew',title:cxNew.size+(cxNew.size===1?' New Cancellation Detected':' New Cancellations Detected'),rows:trunc([...cxNew.keys()].map(o=>ordName(o)+(o.hasValue?' · '+money(o.etv):'')),5),sig:'pending',card:cardOf('#cxNote')});
+    if(cxNew.size)out.push({id:'cancelNew',title:cxNew.size+(cxNew.size===1?' New Cancellation Detected':' New Cancellations Detected'),rows:trunc([...cxNew.keys()].map(o=>ordName(o)+(o.hasValue?' · '+money(o.etv):'')),5),sig:JSON.stringify([...cxNew.values()].sort()),card:cardOf('#cxNote')});
     // Review reminders
     try{
       const byKey=new Map();orders.filter(o=>!o.cx&&!o.fc).forEach(o=>{if(!byKey.has(rvKey(o)))byKey.set(rvKey(o),o);});
@@ -3656,10 +3879,25 @@ function renderElig(){
     return out;
   }
   const icoX='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  let shown=[],hidN=0;
+  let shown=[],hidN=0,lastDismissal=[];
+  function paintReport(){
+    const g=reportReminder(),box=$('#reportReminder');
+    const visible=g&&isOn(g.id)&&st.dis[g.id]!==g.sig&&!(st.sn[g.id]>Date.now());
+    box.hidden=!visible;
+    if(!visible)return;
+    box.className='callout'+(g.level==='warning'?' near':'');
+    if($('#reportTitle').textContent!==g.title)$('#reportTitle').textContent=g.title;
+    if($('#reportCopy').textContent!==g.rows.join(' '))$('#reportCopy').textContent=g.rows.join(' ');
+  }
+  $('#reportImport').onclick=()=>$('#file').click();
+  $('#reportTomorrow').onclick=()=>{const date=new Date();date.setHours(24,0,0,0);st.sn.reportFresh=date.getTime();save();refresh();};
+  $('#reportDismiss').onclick=()=>{const g=reportReminder();if(g){st.dis.reportFresh=g.sig;save();refresh();}};
   function refresh(){
+    paintReport();
     const empty=document.body.classList.contains('empty')||document.documentElement.classList.contains('cz')||typeof orders==='undefined'||!orders.length;
-    wrap.hidden=empty||!st.bell;
+    const synced=(!!window.vdInboxAlert||window.vdAwaiting.size>0)&&!document.documentElement.classList.contains('cz');
+    wrap.classList.toggle('sync-alert',synced);
+    wrap.hidden=(empty&&!synced)||!st.bell;
     if(wrap.hidden){panel.hidden=true;btn.setAttribute('aria-expanded','false');return;}
     const now=Date.now();
     ({shown,hidN}=dashboardCore.alerts.visible(compute(),st,typeHidden,now));
@@ -3669,7 +3907,9 @@ function renderElig(){
   }
   function drawPanel(){
     const g=shown.map((x,i)=>`<section class="al-g" data-i="${i}"><div class="al-h"><button type="button" class="al-go" data-act="go"><b>${esc(x.title)}</b></button></div><ul>${x.rows.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="al-a"><button type="button" data-act="dis">Dismiss</button><button type="button" data-act="sn">Snooze 1 Day</button><button type="button" data-act="off">Turn Off This Alert</button></div></section>`).join('');
-    panel.innerHTML=`<div class="al-top"><b>Alerts</b><button type="button" id="alClose" aria-label="Close alerts" title="Close">${icoX}</button></div><div class="al-body">${g||'<p class="al-none">All caught up. Nothing needs your attention.</p>'}</div><div class="al-foot"><button type="button" data-act="set">Alert Settings</button>${hidN?`<button type="button" data-act="show">Show ${hidN} Hidden</button>`:''}</div>`;
+    const undo=lastDismissal.length?`<div class="al-foot al-undo"><span role="status">${lastDismissal.length} ${lastDismissal.length===1?'alert':'alerts'} dismissed.</span><button type="button" data-act="undoAll">Undo</button></div>`:'';
+    const dismiss=shown.length?'<button type="button" data-act="dismissAll">Dismiss All</button>':'';
+    panel.innerHTML=`<div class="al-top"><b>Alerts</b><button type="button" id="alClose" aria-label="Close alerts" title="Close">${icoX}</button></div><div class="al-body">${g||'<p class="al-none">No alerts to show.</p>'}</div>${undo}<div class="al-foot"><button type="button" data-act="set">Alert Settings</button>${hidN?`<button type="button" data-act="show">Show ${hidN} Hidden</button>`:''}${dismiss}</div>`;
   }
   function open(o){panel.hidden=!o;btn.setAttribute('aria-expanded',String(o));if(o){drawPanel();}}
   btn.addEventListener('click',e=>{e.stopPropagation();open(panel.hidden);});
@@ -3679,11 +3919,40 @@ function renderElig(){
     e.stopPropagation();
     if(e.target.closest('#alClose')){open(false);btn.focus();return;}
     const b=e.target.closest('button[data-act]');if(!b)return;const act=b.dataset.act,sec=b.closest('.al-g'),g=sec?shown[+sec.dataset.i]:null;
+    if(act==='go'&&g?.id==='reportFresh'){
+     open(false);$('#reportReminder').scrollIntoView({behavior:still()?'auto':'smooth',block:'center'});$('#reportImport').focus({preventScroll:true});return;
+    }
+    if(act==='go'&&g?.id==='vineAwaiting'){
+     open(false);
+     if(!$('#rvAwaiting').hidden&&window.rvItems?.size){
+      $('#rvPickSearch').value='';rvChooseFilter('awaiting',false);render();
+      $('#rvPickList').scrollIntoView({behavior:still()?'auto':'smooth',block:'center'});
+     }else window.open('https://www.amazon.com/vine/vine-reviews','_blank','noopener,noreferrer');
+     return;
+    }
+    if(act==='go'&&g?.id==='inboxSync'){open(false);$('#compOpen').click();return;}
     if(act==='go'&&g&&g.card){open(false);if(g.id==='cancelNew'&&$('#cxPending').hidden)$('#cxView').click();g.card.scrollIntoView({behavior:still()?'auto':'smooth',block:'start'});return;}
+    if(act==='dismissAll'&&shown.length){
+      // Dismiss this version of each visible group without acknowledging orders or changing reminders.
+      lastDismissal=shown.map(({id,sig})=>({id,sig,previous:st.dis[id]}));
+      for(const {id,sig} of lastDismissal)st.dis[id]=sig;
+      save();refresh();
+      panel.querySelector('[data-act="undoAll"]')?.focus();
+      return;
+    }
+    if(act==='undoAll'){
+      for(const {id,sig,previous} of lastDismissal){
+        if(st.dis[id]!==sig)continue;
+        if(previous===undefined)delete st.dis[id];else st.dis[id]=previous;
+      }
+      lastDismissal=[];save();refresh();
+      (panel.querySelector('[data-act="dismissAll"]')||panel.querySelector('#alClose'))?.focus();
+      return;
+    }
     if(act==='dis'&&g){if(g.id==='cancelNew'){cxAck();render();}else{st.dis[g.id]=g.sig;save();}}
     else if(act==='sn'&&g){st.sn[g.id]=Date.now()+86400000;save();}
     else if(act==='off'&&g){st.off[g.id]=true;save();}
-    else if(act==='show'){st.dis={};st.sn={};save();}
+    else if(act==='show'){lastDismissal=[];st.dis={};st.sn={};save();}
     else if(act==='set'){window.open(location.href.split('#')[0]+'#customize','_blank');return;}
     refresh();
   });
@@ -3700,6 +3969,8 @@ function renderElig(){
   function buildSettings(){
     const ul=$('#alList');
     if(ul)ul.innerHTML='<li data-a="bell"><span class="czt">Show Alert Bell<small>Show the bell at the top right of the dashboard. Use the bell on each report above to turn that report\'s alerts on or off.</small></span><label class="czsw"><input type="checkbox" role="switch" aria-label="Show Alert Bell"'+(st.bell?' checked':'')+'></label></li>';
+    if(ul)ul.insertAdjacentHTML('beforeend','<li data-a="reportFresh"><span class="czt">Report update reminders</span><label class="czsw"><input type="checkbox" role="switch" aria-label="Report update reminders"'+(isOn('reportFresh')?' checked':'')+'></label></li>');
+    if(ul&&dashboardCore.settings.read('vd-companion-id-v1',null))ul.insertAdjacentHTML('beforeend','<li data-a="inboxSync"><span class="czt">Sync activity alerts</span><label class="czsw"><input type="checkbox" role="switch" aria-label="Sync activity alerts"'+(isOn('inboxSync')?' checked':'')+'></label></li>');
     document.querySelectorAll('#czList li').forEach(li=>{
       const slot=li.querySelector('.czbl');if(!slot)return;
       const ts=TYPES.filter(x=>{const c=cardOf(x.sel);return c&&cardKey(c)===li.dataset.k;});
@@ -3709,7 +3980,8 @@ function renderElig(){
   }
   window.alertsBuild=buildSettings;
   $('#alList').addEventListener('change',e=>{
-    const li=e.target.closest('li');if(!li||li.dataset.a!=='bell')return;st.bell=e.target.checked;save();
+    const li=e.target.closest('li');if(['inboxSync','reportFresh'].includes(li?.dataset.a)){st.off[li.dataset.a]=!e.target.checked;save();refresh();return;}
+    if(!li||li.dataset.a!=='bell')return;st.bell=e.target.checked;save();
   });
   $('#czList').addEventListener('click',e=>{
     const b=e.target.closest('.czbell');if(!b||b.disabled)return;
@@ -3717,7 +3989,7 @@ function renderElig(){
     paintBell(b.closest('li'));
   });
   $('#czList').addEventListener('change',e=>{if(e.target.matches('.czsw input'))setTimeout(()=>document.querySelectorAll('#czList li').forEach(paintBell),0);});
-  window.addEventListener('storage',e=>{if(e.key===KEY){try{const v=JSON.parse(e.newValue||'null');if(v){st.bell=v.bell!==false;st.off=v.off||{};st.dis=v.dis||{};st.sn=v.sn||{};}}catch(_){}refresh();buildSettings();}});
+  window.addEventListener('storage',e=>{if(e.key===KEY){lastDismissal=[];try{const v=JSON.parse(e.newValue||'null');if(v){st.bell=v.bell!==false;st.off=v.off||{};st.dis=v.dis||{};st.sn=v.sn||{};}}catch(_){}refresh();buildSettings();}});
   window.alertsRefresh=refresh;
   // keep fresh: after every render, at midnight-ish intervals, and when the tab regains focus
   const _r=window.render;if(typeof _r==='function'){window.render=function(){const x=_r.apply(this,arguments);try{refresh();}catch(_){}return x;};}
@@ -4946,11 +5218,26 @@ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>window.
 })();
 </script>
 <dialog id="compDialog" aria-labelledby="compTitle">
-<div class="compHead"><h2 id="compTitle">Vine Inbox</h2><button id="compClose" autofocus>Close</button></div>
-<p>Saved from pages you checked. Order matches use ASIN only. Import your itemized report to update order counts and ETV.</p>
-<div class="compHead"><label>Show <select id="compFilter"><option value="">All items</option><option value="new">New discoveries</option><option value="match">Keyword matches</option><option value="orders">Orders</option><option value="waiting">Awaiting review</option><option value="done">Completed</option></select></label><button id="compRead">Mark shown as seen</button></div>
+<div class="compHead"><h2 id="compTitle">Sync Activity</h2><button id="compClose" autofocus>Close</button></div>
+<section id="compState" aria-live="polite">
+ <div class="compHead"><div><b id="compMode">Checking connection…</b><small id="compLast"></small></div>
+ <button type="button" id="compSync" hidden>Sync Now</button></div>
+ <p id="compHelp"></p>
+</section>
+<div role="status" id="compSyncStatus"></div>
+<div class="compHead"><h3>Recent changes</h3><button type="button" id="compErase" hidden>Clear history</button></div>
+<div id="compHistory"></div>
+<p class="compNote">Order totals and tax values come from your itemized report. Import a new report when you want to update them.</p>
+<details id="compArchive" hidden><summary id="compArchiveLabel">Previously saved items</summary>
+<p>These items were saved by an earlier version of Companion. They are not waiting to sync.</p>
+<div class="compHead"><label>Show <select id="compFilter"><option value="">All items</option><option value="new">New items</option><option value="match">Keyword matches</option><option value="orders">Orders</option><option value="waiting">Awaiting review</option><option value="done">Completed</option></select></label><button id="compRead" hidden>Mark as seen</button></div>
 <p id="compCount" role="status"></p><div id="compRows"></div>
-<div class="compHead"><button id="compClear">Clear inbox</button><small>Inbox history stays in this browser and is excluded from backups.</small></div>
+<div id="compPager" hidden style="margin-bottom:14px"><div class="compHead">
+<button type="button" id="compPrev" aria-controls="compRows">Previous</button>
+<small id="compPage"></small>
+<button type="button" id="compNext" aria-controls="compRows">Next</button>
+</div></div>
+<div class="compHead"><button id="compClear">Delete saved list</button><small>Deleting this list keeps your orders and reviews.</small></div></details>
 </dialog>
 <script>
 (()=>{
@@ -4964,39 +5251,248 @@ const Companion=(()=>{
   if(!Array.isArray(v)||!v.every(x=>x&&valid(x.asin)&&Object.hasOwn(labels,x.source)&&typeof x.title==='string'))throw Error('Cannot read inbox');
   return v;
  }
- function save(rows){if(JSON.stringify(rows).length>1000000)throw Error('Inbox full');localStorage.setItem(key,JSON.stringify(rows));}
- function matches(x){
+ function save(rows){
+  const encoded=JSON.stringify(rows);
+  if(encoded.length>1000000)throw Error('Inbox full');
+  localStorage.setItem(key,encoded);
+ }
+ function matcher(){
   let words=[];
   try{words=JSON.parse(localStorage.getItem('vine-searches')||'[]');}catch{}
-  return Array.isArray(words)&&words.some(w=>typeof w==='string'&&w.trim()&&(x.title+' '+x.asin).toLowerCase().includes(w.trim().toLowerCase()));
+  const terms=Array.isArray(words)?words.filter(w=>typeof w==='string'&&w.trim()).map(w=>w.trim().toLowerCase()):[];
+  return x=>{const text=(x.title+' '+x.asin).toLowerCase();return terms.some(w=>text.includes(w));};
  }
  function identity(x){return x.source+':'+x.asin}
- function reportMatches(x,orders){return orders.filter(o=>!o.fc&&String(o.asin).trim().toUpperCase()===x.asin)}
- return {key,labels,valid,load,save,matches,identity,reportMatches};
+ function reportIndex(orders){
+  const byAsin=new Map();
+  for(const o of orders){
+   if(o.fc)continue;
+   const key=String(o.asin).trim().toUpperCase();
+   if(!byAsin.has(key))byAsin.set(key,[]);
+   byAsin.get(key).push(o);
+  }
+  return byAsin;
+ }
+ return {key,labels,valid,load,save,matcher,identity,reportIndex};
 })();
 
 (()=>{
  const C=Companion,get=id=>document.getElementById('comp'+id),dlg=get('Dialog'),box=get('Rows');
  const message=t=>get('Count').textContent=t;
- let shown=[];
- function update(){
+ const lastKey='vd-last-sync';
+ // The isolated Companion listener supplies status for this paired document only.
+ const live=get('Live');
+ const logKey='vd-activity';
+ const actions={order:'Added to forecast',name:'Product name updated',review:'Marked as reviewed',pending:'Awaiting review',returned:'Moved back to Awaiting Review'};
+ function historyRows(){
+  const data=JSON.parse(localStorage.getItem(logKey)||'[]');
+  return Array.isArray(data)?data.filter(x=>x&&Object.hasOwn(actions,x.type)&&C.valid(x.asin)&&Number.isFinite(x.at)).slice(0,30):[];
+ }
+ function record(changes){
+  if(!changes.length)return;
   try{
-   const items=C.load(),fresh=items.filter(x=>!x.seen).length;
-   get('Open').textContent='Vine Inbox'+(fresh?' ('+fresh+')':'');
-   if(!dlg.open)return;
+   const at=Date.now();
+   const fresh=changes.slice(0,30).map(x=>({at,type:x.type,asin:x.asin,title:String(x.title||'').slice(0,300)}));
+   localStorage.setItem(logKey,JSON.stringify([...fresh,...historyRows()].slice(0,30)));
+   if(dlg.open)showHistory();
+  }catch{if(dlg.open)get('SyncStatus').textContent='Your changes were applied, but the history could not be saved.';}
+ }
+ function cleanTitle(text){return String(text||'').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#39;/g,"'");}
+ function showHistory(){
+  const list=get('History');list.replaceChildren();
+  try{
+   const changes=historyRows();
+   get('Erase').hidden=!changes.length;
+   if(!changes.length){list.textContent='New orders, product names and review updates will appear here.';return;}
+   for(const x of changes){
+    const row=document.createElement('article'),action=document.createElement('b'),time=document.createElement('small'),product=document.createElement('span');
+    action.textContent=actions[x.type];time.textContent=dates.format(x.at);
+    product.textContent=x.title&&x.title!==x.asin?cleanTitle(x.title)+' · '+x.asin:x.asin;
+    row.append(action,time,product);list.append(row);
+   }
+  }catch{list.textContent='Could not load recent changes.';}
+ }
+ get('Erase').onclick=()=>{
+  if(!confirm('Clear recent changes? Your orders, reviews and saved items will stay.'))return;
+  try{localStorage.removeItem(logKey);showHistory();}catch{get('SyncStatus').textContent='Could not clear history.';}
+ };
+ let statusKey;
+ // A comparison that finds nothing to transfer is still a successful check.
+ let checkAt=0,checkPage='',checkDetail='';
+ function checked(page,detail){
+  checkAt=Date.now();checkPage=page;checkDetail=detail;
+  if(!document.hidden)paintLive();
+ }
+ function paintStatus(connected,auto,waiting,problem,last){
+  const key=JSON.stringify([connected,auto,waiting,problem,last,checkAt,checkPage,checkDetail]);
+  if(key===statusKey)return;
+  statusKey=key;
+  const retry=!!problem&&problem!=='Waiting for your edit';
+  const button=get('Sync');
+  button.hidden=!connected||!waiting||(auto&&!retry);
+  button.textContent=retry?'Try Again':'Sync Now';
+  get('State').setAttribute?.('data-tone',!connected?'offline':problem||waiting&&!auto?'wait':'ok');
+  get('Mode').textContent=!connected?'Dashboard Disconnected':problem?'Sync Paused':'Connected · Auto Sync '+(auto?'On':'Off');
+  const activity=[];
+  if(checkAt&&checkAt>=last)activity.push(checkPage+' Checked '+new Date(checkAt).toLocaleString()+' · '+checkDetail);
+  if(last)activity.push('Last Sync '+new Date(last).toLocaleString());
+  get('Last').textContent=connected?activity.join(' · '):'';
+  const amount=waiting+(waiting===1?' change is waiting.':' changes are waiting.');
+  get('Help').textContent=!connected?'Open VineDashboard Companion on this dashboard tab to reconnect.':
+   problem==='Waiting for your edit'?'Finish editing your forecast. Sync will resume automatically.':
+   problem?amount+' '+problem:
+   waiting?(auto?'Updating your dashboard…':amount+' Choose Sync Now to update your dashboard.'):
+   auto&&!last&&!checkAt?'Open Vine Orders or Reviews to check for updates. If the page was already open when you enabled Companion, reload it once.':
+   auto?'Nothing waiting. Keep this tab open while you browse Vine.':'Nothing waiting. When changes are ready, choose Sync Now here.';
+ }
+ let triedSaved=false;
+ function restoreSavedNames(){
+  if(triedSaved||typeof fcItems==='undefined'||fcEditId!=null||!fcItems.length)return;
+  triedSaved=true;
+  try{
+   const saved=C.load().filter(x=>x.source==='orders'&&x.title.trim()).map(x=>({...x,title:cleanTitle(x.title)}));
+   if(saved.length){
+    const outcome=fillNames(saved);
+    if(outcome.issue){get('SyncStatus').textContent=outcome.issue;}
+   }
+  }catch{get('SyncStatus').textContent='Could not check previously saved product names.';}
+ }
+
+ let checkingLink=true,linkTimeout;
+ function paintLive(){
+  if(!live?.dataset)return;
+  const paired=!!connection()&&location.hash!=='#customize';
+  live.hidden=!paired;
+  if(!paired){paintStatus(false);return;}
+  const now=Date.now(),connected=Number(live.dataset.pulse)>now-95000;
+  if(connected||live.dataset.pulse==='0')checkingLink=false;
+  if(checkingLink){
+   live.dataset.state='checking';
+   live.textContent='Connecting to Companion…';
+   get('Mode').textContent='Connecting to Companion…';
+   get('Help').textContent='Checking this dashboard’s connection.';
+   get('Sync').hidden=true;
+   if(linkTimeout==null)linkTimeout=setTimeout(()=>{checkingLink=false;paintLive();},4000);
+   return;
+  }
+  if(linkTimeout!=null){clearTimeout(linkTimeout);linkTimeout=null;}
+  const last=Number(live.dataset.last)||0;
+  const recentCheck=checkAt>0&&checkAt>=last;
+  const at=recentCheck?checkAt:last,age=Math.max(0,now-at);
+  const when=age<60000?'Just Now':age<3600000?Math.floor(age/60000)+' Min Ago':age<86400000?Math.floor(age/3600000)+' Hr Ago':new Date(at).toLocaleDateString();
+  const auto=live.dataset.auto==='on';
+  const waiting=Number(live.dataset.waiting)||0;
+  const problem=live.dataset.issue||'';
+  paintStatus(connected,auto,waiting,problem,last);
+  if(connected&&auto&&!waiting&&!problem&&!triedSaved)restoreSavedNames();
+  const parts=connected?['Connected','Auto Sync '+(auto?'On':'Off')]:['Open Companion Here to Reconnect'];
+  if(connected&&!waiting&&!problem){
+   if(recentCheck)parts.push(checkPage+' Checked '+when,checkDetail);
+   else if(last)parts.push('Last Synced '+when);
+   else if(auto)parts.push('Open Vine Orders or Reviews to Check for Updates');
+  }
+  if(connected&&waiting)parts.push(waiting+' Pending');
+  if(connected&&problem)parts.push(problem==='Waiting for your edit'?'Waiting for Your Edit':problem);
+  const label=parts.join(' · ');
+  if(live.textContent!==label)live.textContent=label;
+  live.dataset.state=connected?(problem?'paused':'connected'):'offline';
+  live.title=connected&&last?'Last Successful Sync '+new Date(last).toLocaleString():'';
+ }
+ if(live?.dataset){
+  live.addEventListener('vd-status',paintLive);
+  setInterval(()=>{if(!document.hidden)paintLive();},30000);
+  document.addEventListener('visibilitychange',paintLive);
+ }
+ const pendingNotices=new Set();
+ let summary={added:0,filled:0,completed:0},summaryTimer;
+ function flushSummary(){
+  if(document.hidden)return;
+  const {added,filled,completed}=summary;
+  const reviews=[...pendingNotices].filter(id=>window.vdAwaiting.has(id)&&!rvSel.has(id)).length;
+  pendingNotices.clear();
+  const lines=[];
+  if(added)lines.push(added+(added===1?' order added to forecast':' orders added to forecast'));
+  if(filled)lines.push(filled+(filled===1?' product name updated':' product names updated'));
+  if(completed)lines.push(completed+(completed===1?' product marked reviewed':' products marked reviewed'));
+  if(reviews)lines.push(reviews+(reviews===1?' product awaiting review':' products awaiting review'));
+  if(!lines.length)return;
+  summary={added:0,filled:0,completed:0};
+  if(typeof toast==='function')toast('Dashboard updated',6500,lines.join(' · '));
+ }
+ function queueSummary(changes){
+  for(const k of Object.keys(summary))summary[k]+=changes[k]||0;
+  if(document.hidden)return;
+  clearTimeout(summaryTimer);summaryTimer=setTimeout(flushSummary,550);
+ }
+ document.addEventListener?.('visibilitychange',flushSummary);
+ let pendingNotice='';
+ function notifySync(text){
+  pendingNotice=text;
+  if(!document.hidden&&typeof toast==='function'){
+   toast(pendingNotice,5000);pendingNotice='';
+  }
+ }
+ document.addEventListener?.('visibilitychange',()=>{
+  if(!document.hidden&&pendingNotice)notifySync(pendingNotice);
+ });
+ const dates=new Intl.DateTimeFormat(undefined,{dateStyle:'short',timeStyle:'medium'});
+ let previousAlert;
+ function refreshSync(last=JSON.parse(localStorage.getItem(lastKey)||'null')){
+  paintLive();
+  const alert=last?.alert||null;
+  const signature=JSON.stringify(alert);
+  if(previousAlert!==signature){
+   previousAlert=signature;window.vdInboxAlert=alert;
+   window.alertsRefresh?.();
+  }
+ }
+ get('Sync').onclick=()=>{get('SyncStatus').textContent='Open Companion on this dashboard tab to enable sync. Then try again.';};
+ const pageSize=50;
+ let shown=[],page=0;
+ function update(rows,last){
+  try{
+   refreshSync(last);
+   if(!rows&&!get('Archive').open){
+    get('Open').textContent='Sync Activity';
+    const raw=localStorage.getItem(C.key);
+    get('Archive').hidden=!raw||raw==='[]';
+    get('ArchiveLabel').textContent='Previously saved items';
+    return;
+   }
+   const items=rows??C.load();
+   let fresh=0;
+   for(const item of items)if(!item.seen)fresh++;
+   get('Open').textContent='Sync Activity';
+   get('Archive').hidden=!items.length;
+   get('ArchiveLabel').textContent='Previously saved items ('+items.length+')';
+   if(!dlg.open||!get('Archive').open)return fresh;
+   const matches=C.matcher(),byAsin=C.reportIndex(orders);
    const f=get('Filter').value,completed=new Set(items.filter(x=>x.source==='done').map(x=>x.asin));
-   shown=items.filter(x=>!f||(f==='match'?C.matches(x):f==='new'?!x.seen:x.source===f)).sort((a,b)=>b.last-a.last);
-   get('Read').disabled=shown.every(x=>x.seen);get('Clear').disabled=!items.length;
-   message(shown.length?shown.length+' shown · '+fresh+' new across all sections':items.length?'No items match this filter.':'Open the extension on a Vine page, scan it and save your selection.');
+   const filtered=items.filter(x=>!f||(f==='match'?matches(x):f==='new'?!x.seen:x.source===f)).sort((a,b)=>b.last-a.last);
+   const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
+   page=Math.min(page,pages-1);
+   const start=page*pageSize;
+   shown=filtered.slice(start,start+pageSize);
+   get('Pager').hidden=pages===1;
+   get('Page').textContent='Page '+(page+1)+' of '+pages;
+   get('Prev').disabled=page===0;
+   get('Next').disabled=page>=pages-1;
+   const unread=shown.filter(x=>!x.seen).length;
+   get('Read').hidden=unread===0;
+   get('Read').textContent='Mark '+unread+(unread===1?' new item':' new items')+' as seen';
+   get('Clear').disabled=!items.length;
+   const total=pages>1?(start+1)+'–'+(start+shown.length)+' of '+filtered.length:shown.length+(shown.length===1?' item':' items');
+   message(shown.length?total+' · '+(unread?unread+' new on this page':'All seen on this page'):
+    f==='new'?'All caught up. No new items.':items.length?'No items match this filter.':'No saved items.');
    box.replaceChildren();
    for(const x of shown){
     const row=document.createElement('article'),name=document.createElement('b'),meta=document.createElement('small'),desc=document.createElement('p'),flag=document.createElement('strong');
-    flag.textContent=[!x.seen?'New':'',C.matches(x)?'Keyword match':''].filter(Boolean).join(' · ');
+    flag.textContent=[!x.seen?'New':'',matches(x)?'Keyword match':''].filter(Boolean).join(' · ');
     if(flag.textContent)flag.textContent+=' · ';
-    name.textContent=x.title;
-    meta.textContent=x.asin+' · '+C.labels[x.source]+' · Last saved '+new Date(x.last).toLocaleString();
-    const found=C.reportMatches(x,orders),reviewed=rvSel.has(x.asin);
-    desc.textContent=!found.length?'No matching ASIN in loaded reports':found.length>1?'Multiple orders share this ASIN. Check manually.':found[0].cx?'Cancelled in report':reviewed?'Marked reviewed in dashboard':'ASIN found in report';
+    name.textContent=cleanTitle(x.title);
+    meta.textContent=x.asin+' · '+C.labels[x.source]+' · Last saved '+dates.format(x.last);
+    const found=byAsin.get(x.asin)||[],reviewed=rvSel.has(x.asin);
+    desc.textContent=!found.length?'Not found in your report':found.length>1?'More than one order matches this product.':found[0].cx?'Cancelled in report':reviewed?'Marked reviewed in dashboard':'Found in your report';
     if(x.source==='waiting'&&completed.has(x.asin))desc.textContent+=' · Also seen in Completed';
     row.append(flag,name,document.createElement('br'),meta,desc);
     if(x.source==='done'&&found.length===1&&!found[0].cx&&!reviewed){
@@ -5004,30 +5500,56 @@ const Companion=(()=>{
      b.onclick=()=>{
       if(!confirm('Mark '+x.asin+' as reviewed? Confirm the product and review status on Amazon first.'))return;
       try{
-       if(JSON.stringify(JSON.parse(localStorage.getItem('vine-rvpick')||'[]').map(v=>String(v).split('|').pop().toUpperCase()).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i))!==JSON.stringify([...rvSel])){message('Review data changed. Reload this dashboard before marking reviews.');return;}
-       localStorage.setItem('vine-rvpick',JSON.stringify([...rvSel,x.asin]));
+       if(JSON.stringify([...new Set(JSON.parse(localStorage.getItem('vine-rvpick')||'[]').map(v=>String(v).split('|').pop().toUpperCase()).filter(Boolean))])!==JSON.stringify([...rvSel])){message('Review data changed. Reload this dashboard before marking reviews.');return;}
+       window.vdSavePicks(new Set([...rvSel,x.asin]));
       }catch{message('Could not save review progress.');return;}
-      rvSel.add(x.asin);render();update();message(x.asin+' marked reviewed. You can undo this in Review Ratio Tracker.');
+      rvSel.add(x.asin);window.vdClearReviewed?.();render();update();message(x.asin+' marked reviewed. You can undo this in Review Ratio Tracker.');
      };row.append(b);
     }
     box.append(row);
    }
-  }catch{message('Could not read the local inbox.');}
+   return fresh;
+  }catch{message('Could not read previously saved items.');}
  }
- const showVineInbox=()=>{if(!dlg.open)dlg.showModal();update()};
- get('Open').onclick=showVineInbox;get('Close').onclick=()=>dlg.close();
- get('Filter').onchange=update;
+ const showSyncActivity=()=>{
+  pendingNotice='';page=0;box.scrollTop=0;
+  get('Archive').open=false;get('Filter').value='';get('SyncStatus').textContent='';
+  if(!dlg.open)dlg.showModal();showHistory();get('History').scrollTop=0;
+  try{const last=JSON.parse(localStorage.getItem(lastKey)||'null');
+   if(last?.alert){last.alert=null;localStorage.setItem(lastKey,JSON.stringify(last));}
+  }catch{}
+  update();
+ };
+ get('Archive').ontoggle=()=>{if(get('Archive').open&&dlg.open)update();else{shown=[];box.replaceChildren();}};
+ get('Open').onclick=showSyncActivity;get('Close').onclick=()=>dlg.close();
+ function goPage(n){page=Math.max(0,n);update();box.scrollTop=0;}
+ get('Filter').onchange=()=>goPage(0);
+ get('Prev').onclick=()=>goPage(page-1);
+ get('Next').onclick=()=>goPage(page+1);
+ dlg.addEventListener('close',()=>{if(!dlg.open){box.replaceChildren();shown=[];}});
  get('Read').onclick=()=>{
-  try{const ids=new Set(shown.map(C.identity));C.save(C.load().map(x=>ids.has(C.identity(x))?{...x,seen:true}:x));update();}
+  try{
+   const ids=new Set(shown.filter(x=>!x.seen).map(C.identity));
+   let changed=0;
+   const next=C.load().map(x=>{
+    if(x.seen||!ids.has(C.identity(x)))return x;
+    changed++;return {...x,seen:true};
+   });
+   if(changed)C.save(next);
+   update(next);
+   if(get('Filter').value==='new')box.scrollTop=0;
+   if(changed)message('Marked '+changed+(changed===1?' item':' items')+' as seen. Reviews unchanged. '+get('Count').textContent);
+   if(get('Read').hidden)get('Filter').focus?.();
+  }
   catch{message('Could not save changes.');}
  };
  get('Clear').onclick=()=>{
-  if(confirm('Clear all inbox items and baselines? Your reports and checked reviews will stay.')){
-   try{localStorage.removeItem(C.key);update();}catch{message('Could not clear inbox.');}
+  if(confirm('Delete the previously saved list? Your orders, reviews and recent changes will stay.')){
+   try{localStorage.removeItem(C.key);localStorage.removeItem(lastKey);update();}catch{message('Could not delete saved items.');}
   }
  };
 
- window.addEventListener('storage',e=>{if([C.key,pairingKey,'vine-searches',null].includes(e.key)){try{refreshButton();update();}catch{}}});
+ window.addEventListener('storage',e=>{if(e.key===logKey&&dlg.open)showHistory();if([C.key,lastKey,pairingKey,'vine-searches',null].includes(e.key)){try{refreshButton();update();}catch{}}});
 // The companion sends only the user-selected product rows. Reports stay in this file's browser storage.
 const pairingKey='vd-companion-id-v1';
 const filePath=()=>location.href.split('#')[0];
@@ -5038,9 +5560,76 @@ function connection(){
  }catch{return null;}
 }
 function refreshButton(){
- get('Open').hidden=!(connection()||localStorage.getItem(C.key));get('Wipe').hidden=get('Open').hidden;
+ paintLive();
+ get('Open').hidden=!(connection()||localStorage.getItem(C.key)||localStorage.getItem(logKey));get('Wipe').hidden=get('Open').hidden;
 }
-function receive(action,id,rows){
+ // Only update forecast placeholders. Never infer an identifier from a product title.
+ function missingForecastName(item,asin){
+  if(String(item.asin||'').trim().toUpperCase()!==asin)return false;
+  const name=item.name.trim().toUpperCase();
+  return !name||name===asin||name==='ITEM '+asin;
+ }
+ function fillNames(rows,mode='names'){
+  if(!Array.isArray(rows)||rows.length>5000)throw Error('Invalid list.');
+  if(typeof fcItems==='undefined'||!rows.some(x=>['orders','product'].includes(x?.source)))return {filled:0};
+  if(mode!=='preview'&&fcEditId!=null)return {filled:0,editing:true,issue:'Finish editing your forecast, then retry.'};
+  const titles=new Map();
+  for(const row of rows){
+   if(!['orders','product'].includes(row?.source)||!C.valid(row.asin)||typeof row.title!=='string')continue;
+   const name=row.title.replace(/\s+/g,' ').trim(),key=row.asin;
+   if(!name||name.length>300||/^(?:Item\s+)?[A-Z0-9]{10}$/i.test(name)&&(/\d/.test(name)||name.toUpperCase().endsWith(key))||
+      /^(?:view (?:product|order|details)|see details|product image|unavailable|not available|n\/a|asin\s*:?\s*[a-z0-9]{10})$/i.test(name)||/(?:\.\.\.|…)$/.test(name))continue;
+   if(!titles.has(key))titles.set(key,name);
+   else if(titles.get(key)!==name)titles.set(key,null);
+  }
+  const matches=[], additions=[],unknown=[],renamed=[];
+  let filled=0;
+  const next=fcItems.map(item=>{
+   const asin=String(item.asin||'').trim().toUpperCase();
+   if(!titles.get(asin)||!missingForecastName(item,asin))return item;
+   matches.push(asin);if(mode!=='preview')renamed.push({type:'name',asin,title:titles.get(asin)});filled++;return {...item,name:titles.get(asin)};
+  });
+  // Product visits can only rename an existing forecast entry.
+  if(mode!=='names'&&!rows.some(r=>r.source==='orders')){
+   if(mode==='preview')return {matches};
+  }else if(mode!=='names'){
+   const known=new Set([...orders,...fcItems].map(x=>String(x.asin||'').trim().toUpperCase()).filter(Boolean));
+   const reportReady=orders.some(x=>!x.fc&&C.valid(String(x.asin||'').trim().toUpperCase()));
+   const counts=new Map();
+   for(const r of rows)counts.set(r.asin,(counts.get(r.asin)||0)+1);
+   for(const r of rows){
+    if(r.source!=='orders'||!C.valid(r.asin)||known.has(r.asin)||counts.get(r.asin)!==1||(!titles.get(r.asin)&&r.title!==r.asin))continue;
+    if(!reportReady){unknown.push(r.asin);continue;}
+    const {od,val}=r;
+    if(!Number.isSafeInteger(od)||od%86400000!==0||od<Date.UTC(2000,0,1)||od>Date.now()+86400000||
+       !Number.isFinite(val)||val<0||!Number.isSafeInteger(Math.round(val*100))||Math.abs(val*100-Math.round(val*100))>1e-6){
+     unknown.push(r.asin);continue;
+    }
+    known.add(r.asin);matches.push(r.asin);
+    additions.push({name:titles.get(r.asin)||"Item "+r.asin,asin:r.asin,od,sd:null,val});
+   }
+   if(mode==='preview')return {matches,note:unknown.length?(reportReady?unknown.length+' skipped. Order date or ETV missing or invalid.':'Load an itemized report with ASINs and revisit Orders to add missing products.'):''};
+   if(unknown.length)return {issue:'Load your report and recheck the order dates and values before syncing.'};
+  }
+  const added=additions.length;
+  if(!filled&&!added)return {filled:0,added:0};
+  const stored=JSON.parse(dashboardStore.getItem('vine-fc')||'null');
+  if((!stored&&fcItems.length)||(stored&&stored.items?.length!==fcItems.length)||fcItems.some((item,i)=>{
+   const other=stored.items[i];
+   return !other||['id','name','asin','val','od','sd'].some(k=>(other[k]??null)!==(item[k]??null));
+  }))return {filled:0,issue:'Forecast data changed. Refresh the dashboard before retrying.'};
+  for(const item of additions)next.push({...item,id:fcId(),detectedAt:Date.now()});
+  if(!fcSave(next))return {filled:0,issue:'Unable to save forecast items. Check browser storage.'};
+  fcItems=next;
+  record([...renamed,...additions.map(x=>({type:'order',asin:x.asin,title:x.name}))]);
+  if(typeof refreshLiveForecast==='function')refreshLiveForecast(added);
+  else renderForecast();
+  return {filled,added};
+ }
+ function nameMessage(result){
+  return result.issue||(result.filled?result.filled+' forecast '+(result.filled===1?'name updated':'names updated'):'No missing names matched these orders.');
+ }
+function receive(action,id,rows,notify=true){
  if(location.protocol!=='file:'||location.hash==='#customize')return {error:'Open the local dashboard in normal view.'};
  try{
   let current=connection();
@@ -5053,13 +5642,132 @@ function receive(action,id,rows){
    return {id:current,version:1};
   }
   if(!current||id!==current)return {error:'This dashboard needs to be connected again.'};
-  if(action==='check')return {version:1,ready:true};
+  if(action==='check')return {version:1,ready:true,orderNames:true,forecastSync:true,reviewAlerts:true,completedReviews:true};
+  if(action==='completedReviews'){
+   if(!Array.isArray(rows)||!rows.length||rows.length>5000||rows.some(id=>typeof id!=='string'||!C.valid(id)))return {error:'Invalid completed review list.'};
+   if(!orders.some(o=>!o.fc&&C.valid(String(o.asin||'').trim().toUpperCase())))return {issue:'Load your itemized report to match completed reviews.'};
+   const ids=new Set(rows),byAsin=C.reportIndex(orders);
+   const saved=JSON.parse(localStorage.getItem('vine-rvpick')||'[]');
+   if(!Array.isArray(saved))return {issue:'Cannot read saved review selections. Check your dashboard.'};
+   const stored=new Set(saved.map(v=>String(v).split('|').pop().toUpperCase()).filter(Boolean));
+   if(stored.size!==rvSel.size||[...rvSel].some(id=>!stored.has(id)))return {issue:'Review selections changed in another tab. Refresh your dashboard before syncing.'};
+   const add=[];
+   let skipped=0;
+   for(const asin of ids){
+    const found=byAsin.get(asin)||[];
+    if(found.length!==1||found[0].cx){skipped++;continue;}
+    if(!rvSel.has(asin))add.push(asin);
+   }
+   if(add.length){
+    window.vdSavePicks(new Set([...rvSel,...add]));
+    for(const asin of add)rvSel.add(asin);
+   }
+   const cleared=[...ids].some(id=>window.vdAwaiting.has(id));
+   if(cleared){
+    const pending=new Map(window.vdAwaiting);
+    for(const id of ids)pending.delete(id);
+    localStorage.setItem('vd-awaiting',JSON.stringify([...pending]));
+    window.vdAwaiting=pending;
+   }
+   if(add.length)record(add.map(asin=>({type:'review',asin,title:byAsin.get(asin)?.[0]?.name})));
+   if(add.length||cleared){
+    const draw=()=>{
+     if(typeof renderReview==='function'){
+      if(rvSortKey==='sel')rvPickSig='';
+      renderReview(orders.filter(o=>!o.cx&&passes(o)));
+     }
+     if(dlg.open)update();
+     window.alertsRefresh?.();
+    };
+    if(typeof preserveLivePosition==='function')preserveLivePosition(draw);else draw();
+    if(notify&&add.length)queueSummary({completed:add.length});
+   }
+   const message=[add.length?add.length+' marked reviewed.':'',ids.size-add.length-skipped?(ids.size-add.length-skipped)+' already reviewed.':'',skipped?skipped+' skipped without a unique, active report match.':''].filter(Boolean).join(' ');
+   if(dlg.open&&skipped)get('SyncStatus').textContent=skipped+' could not be matched to a single active order in your report.';
+   return {marked:add.length,skipped,message};
+  }
+  if(action==='reviewAlerts'){
+   if(!Array.isArray(rows)||rows.length>500||rows.some(r=>!r||!C.valid(r.asin)||typeof r.title!=='string'||r.title.length>180))return {error:'Invalid review list.'};
+   const pending=new Map(window.vdAwaiting),fresh=[],returned=new Set();
+   const now=Date.now(),grace=24*60*60*1000;
+   let times,byAsin,changed=false;
+   for(const {asin,title,loadedAt} of rows){
+    if(pending.has(asin))continue;
+    if(rvSel.has(asin)){
+     if(!Number.isSafeInteger(loadedAt)||loadedAt<=0||loadedAt>now)continue;
+     byAsin??=C.reportIndex(orders);
+     const found=byAsin.get(asin);
+     if(found?.length!==1||found[0].cx)continue;
+     if(!times){
+      const saved=window.vdStoredPicks();
+      if(saved.size!==rvSel.size||[...rvSel].some(id=>!saved.has(id)))return {issue:'Review selections changed in another tab. Refresh your dashboard before syncing.'};
+      times=window.vdReviewTimes();
+     }
+     const at=times.get(asin);
+     if(!at||at>now){times.set(asin,now);changed=true;continue;}
+     if(loadedAt-at<grace)continue;
+     returned.add(asin);
+    }
+    pending.set(asin,title.trim()||asin);fresh.push(asin);
+   }
+   if(changed)localStorage.setItem('vine-rvmarked',JSON.stringify([...times]));
+   if(fresh.length){
+    const previous=localStorage.getItem('vd-awaiting');
+    if(returned.size){
+     const latest=new Map(JSON.parse(previous||'[]'));
+     for(const id of latest.keys())if(!rvSel.has(id)&&!pending.has(id))pending.set(id,latest.get(id));
+    }
+    localStorage.setItem('vd-awaiting',JSON.stringify([...pending]));
+    if(returned.size){
+     try{window.vdSavePicks(new Set([...rvSel].filter(id=>!returned.has(id))));}
+     catch(e){if(previous===null)localStorage.removeItem('vd-awaiting');else localStorage.setItem('vd-awaiting',previous);throw e;}
+     for(const id of returned){rvSel.delete(id);window.rvStay?.delete(id);}
+    }
+    window.vdAwaiting=pending;
+    record(fresh.map(asin=>({type:returned.has(asin)?'returned':'pending',asin,title:pending.get(asin)})));
+    if(returned.size&&typeof renderReview==='function'){
+     const draw=()=>{
+      if(rvSortKey==='sel')rvPickSig='';
+      renderReview(orders.filter(o=>!o.cx&&passes(o)));
+      if(dlg.open)update();
+     };
+     if(typeof preserveLivePosition==='function')preserveLivePosition(draw);else draw();
+    }else if(typeof rvPickApply==='function'&&window.rvItems)rvPickApply();
+    window.alertsRefresh?.();
+    if(notify){for(const id of fresh)pendingNotices.add(id);queueSummary({});}
+   }
+   if(rows.length&&!fresh.length)checked('Awaiting Review','No New Alerts');
+   return {added:fresh.length,returned:returned.size};
+  }
+  if(action==='productMatch'){
+   if(typeof rows!=='string'||!C.valid(rows))return {eligible:false};
+   const eligible=fcItems.some(item=>missingForecastName(item,rows));
+   if(!eligible)checked('Product','No Forecast Name Needed');
+   return {eligible};
+  }
+  if(action==='forecastPreview'){
+   const preview=fillNames(rows,'preview');
+   if(rows?.length&&preview.matches?.length===0)checked('Orders',preview.note||'No Changes Needed');
+   return preview;
+  }
+  if(action==='forecastSync'){
+   const result=fillNames(rows,'apply');
+ 
+   if(notify&&(result.added||result.filled))queueSummary(result);
+   return result;
+  }
+  if(action==='names'){
+   const result=fillNames(rows);
+   if(result.filled&&notify)notifySync(nameMessage(result));
+   get('SyncStatus').textContent=nameMessage(result);
+   return result;
+  }
   if(action==='disconnect'){
-   localStorage.removeItem(pairingKey);refreshButton();return {disconnected:true};
+   checkAt=0;checkPage=checkDetail='';localStorage.removeItem(pairingKey);refreshButton();return {disconnected:true};
   }
   if(action!=='sync'||!Array.isArray(rows)||!rows.length||rows.length>5000)return {error:'Invalid sync request.'};
   const history=C.load(),map=new Map(history.map(x=>[C.identity(x),x]));
-  let added=0;
+  let added=0,changed=false;const additions=[];
   const existing=new Set(history.map(x=>x.source)),baseline=new Map();
   for(const x of rows)if(!existing.has(x.source))baseline.set(x.source,Math.min(baseline.get(x.source)??Infinity,x.first));
   for(const row of rows){
@@ -5070,15 +5778,35 @@ function receive(action,id,rows){
    const k=C.identity(row),old=map.get(k);
    if(!old){
     const seen=baseline.get(source)===first||['orders','waiting','done'].includes(source);
-    map.set(k,{asin,title,source,first,last,seen});added++;
+    map.set(k,{asin,title,source,first,last,seen});added++;additions.push(row);
    }
-   else if(last>=old.last){old.last=last;if(title!==asin)old.title=title;}
+   else if(last>=old.last&&(last!==old.last||(title!==asin&&title!==old.title))){
+    changed=true;old.last=last;if(title!==asin)old.title=title;
+   }
   }
   const merged=[...map.values()];
-  C.save(merged);
-  refreshButton();update();
-  return {accepted:rows.length,added,unread:merged.filter(x=>!x.seen).length};
- }catch{return {error:'Dashboard storage is unavailable or full. Your queue was kept.'};}
+  if(added||changed)C.save(merged);
+  const at=Date.now(),last=JSON.parse(localStorage.getItem(lastKey)||'null');
+  let alert=notify?last?.alert:null;
+  if(added&&notify){
+   const counts=new Map();
+   for(const x of additions)counts.set(x.source,(counts.get(x.source)||0)+1);
+   const lines=[...counts].map(([k,n])=>C.labels[k]+' · '+n);
+   const matches=additions.filter(C.matcher()).length;
+   if(matches)lines.push(matches+' keyword '+(matches===1?'match':'matches'));
+   alert={id:'inboxSync',sig:String(at),title:added+(added===1?' item synced':' items synced'),rows:lines};
+  }
+  localStorage.setItem(lastKey,JSON.stringify({at,alert}));
+  refreshButton();
+  const unread=update(merged,{at,alert});
+  const names=fillNames(rows);
+  if(names.issue||names.filled)get('SyncStatus').textContent=nameMessage(names);
+  if(notify&&(added||names.filled))notifySync([added?alert.title+' to Sync Activity':'',names.filled?nameMessage(names):''].filter(Boolean).join(' · '));
+  if(!notify)pendingNotice='';
+  return {accepted:rows.length,added,filled:names.filled,nameIssue:names.issue,unread:unread??merged.filter(x=>!x.seen).length};
+ }catch(e){
+  return {error:e.message==='Inbox full'?'Your saved list is full. Delete the old list before trying again. Your pending changes are safe.':'Your browser could not save these changes. They are still waiting to sync.'};
+ }
 }
 if(location.protocol==='file:')Object.defineProperty(window,'VineDashboardLink',{value:Object.freeze({version:1,receive})});
 try{refreshButton();if(!get('Open').hidden)update();}catch{}
