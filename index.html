@@ -176,6 +176,7 @@ tr.tot td{font-weight:650;border-top:2px solid var(--line)}
 .tall{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:var(--table-radius)}
 .tall table td{border-bottom-color:var(--grid)}
 td.name{white-space:normal;text-align:left;max-width:560px}
+td.category-cell{text-align:left;white-space:nowrap}
 th.sort{cursor:pointer;user-select:none}
 th.sort:hover{color:var(--text)}
 svg text{fill:var(--text2);font:11.5px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
@@ -315,7 +316,9 @@ td.product-cell{width:100%;max-width:none}
 .pn.tog.open::before{content:"\25BE\00a0"}
 .pn.tog:focus-visible{outline:2px solid var(--s2);outline-offset:2px}
 .fcchk{display:flex;gap:8px;align-items:center;margin:6px 0 12px;font-size:14px}
-.fcchk input{padding:0;height:auto;width:auto}
+.fcchk input{padding:0;height:auto;width:auto;flex:none;margin:0}
+.fcchk label{cursor:pointer}
+.fcchk .info{flex:none;margin-left:-6px;padding:5px}
 .fcact{display:flex;gap:6px;justify-content:flex-end}
 .paidbtn{padding:3px 14px;font-size:13px;white-space:nowrap}
 .fcact button{padding:3px 14px;font-size:13px}
@@ -1184,7 +1187,7 @@ html.cz #compOpen{display:none}
 
   <div class="card" id="fcCard">
     <h2><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M2 5h12v11H2zM14 9h4.5l3.5 4v3h-8z"/><path d="M2 5h12v11H9.5M4.5 16H2V5M14 9h4.5l3.5 4v3h-2.5M14 16h1.5"/><circle cx="7" cy="17" r="2.2"/><circle cx="17.5" cy="17" r="2.2"/></svg>Unshipped &amp; Forecast Items<span class="info" role="button" tabindex="0" data-i="forecast" aria-label="More information"></span></h2>
-    <p class="note">Add items missing from your report or items you plan to order. Paste an Amazon product link or ASIN to get started. When an imported order matches the ASIN and order date, the dashboard counts it only once. Automatic removal keeps a copy so the forecast item returns if you unload the matching report.</p>
+    <p class="note">Track items missing from your report or purchases you’re planning. Paste an Amazon product link or ASIN to get started.</p>
     <div class="frow" id="fcForm">
       <label>ASIN<input id="fcAsin" type="text" placeholder="Paste Amazon link or ASIN" autocomplete="off" required></label>
       <label>Product Name (Optional)<input id="fcName" type="text" placeholder="Product name" maxlength="300"></label>
@@ -1194,8 +1197,8 @@ html.cz #compOpen{display:none}
       <button id="fcAdd"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg>Add Item</button>
     </div>
     <div class="error-message" id="fcMsg" role="alert"></div>
-    <label class="fcchk"><input type="checkbox" id="fcOn" checked>Include unshipped and forecast items in trackers and tax estimates</label>
-    <label class="fcchk"><input type="checkbox" id="fcAutoRemove" checked>Automatically remove items found in imported reports</label>
+    <div class="fcchk"><input type="checkbox" id="fcOn" checked aria-describedby="fcOnHelp"><label for="fcOn">Include unshipped and forecast items in trackers and tax estimates</label><span class="info" role="button" tabindex="0" data-i="fcOn" aria-label="How forecast items affect estimates" aria-describedby="fcOnHelp"></span><span id="fcOnHelp" hidden></span></div>
+    <div class="fcchk"><input type="checkbox" id="fcAutoRemove" checked aria-describedby="fcAutoRemoveHelp"><label for="fcAutoRemove">Automatically remove items found in imported reports</label><span class="info" role="button" tabindex="0" data-i="fcAutoRemove" aria-label="How automatic removal works" aria-describedby="fcAutoRemoveHelp"></span><span id="fcAutoRemoveHelp" hidden></span></div>
     <div class="callout near" id="fcDup" role="status"></div>
     <div class="error-message" id="fcRowMsg" role="alert"></div>
     <div class="tall" role="region" aria-label="Unshipped and forecast items table" tabindex="0"><table id="fcTable"></table></div>
@@ -1735,6 +1738,8 @@ const TIPS={
   warn:'Shows a warning once your rolling order count reaches this percent of your limit.',
   taxpct:'The share of your order value treated as taxable income. The estimated tax is order value multiplied by this percentage.',
   income:'Each payment covers a different income period: Jan 1 to Mar 31, Apr 1 to May 31, Jun 1 to Aug 31 and Sep 1 to Dec 31. A due date moves to the next business day when it falls on a weekend or federal holiday.',
+  fcOn:"Includes these items in your taxable value and order quantity limits and quarterly tax estimates. Uncheck to use imported orders only.",
+  fcAutoRemove:"An item leaves this list when its ASIN and order date match a single non-canceled order in your report. Choose Undo to bring it back, or remove the matching report to restore it automatically.",
   forecast:"Track items that haven’t appeared in your itemized report and manually add items you plan to order. Unshipped items may still be cancelled. Marking an item reviewed removes its matching ASIN from this list. Undo Done restores it. Choose whether to include forecasts in your trackers and estimates. Automatic removal requires one matching order with the same ASIN and order date. Turn it off to see those items again.",
   'Review Runway':'Shows the reviews you need across your evaluation period compared with the reviews you have. Orange is the reviews required: your required ratio times your orders, taken from your actual orders up to today and projected after that at your average pace over the last 4 full weeks. Blue is the reviews you have now, held flat because future reviews are unknown. Green is the weekly review pace that keeps you ahead, or catches you up by the end if you are behind. When blue is below orange you are under the required ratio. Hover over the chart for the numbers on any date.',
   rvrev:'Your count of reviewed items. It is the number of products you have checked in the Items You Have Reviewed list below, so it updates as you check or uncheck items. It cannot be typed in here. Your ratio is this number divided by the shipped orders in your evaluation period.',
@@ -2087,6 +2092,7 @@ $('#btnTheme').onclick=()=>{
 };
 try{const sv=dashboardStore.getItem('vine-theme');if(sv)document.documentElement.dataset.theme=sv;}catch(e){}
 const tip=$('#tip');
+document.querySelectorAll('.fcchk .info').forEach(el=>{document.getElementById(el.dataset.i+'Help').textContent=TIPS[el.dataset.i];});
 document.querySelectorAll('.info:empty').forEach(e=>{e.innerHTML=INFO_SVG;});
 let infoEl=null;
 function openInfo(el){
@@ -5442,7 +5448,7 @@ function renderCancelledOrders(visible){
       return `<tr><td data-v="${k}">${monthLabel(k)}</td><td>${m.c}</td>${rate}<td data-v="${m.v}">${money(m.v)}</td></tr>`;
     }).join('');
   $('#cxTable').innerHTML='<tr>'+sth('Order Date','numa')+sth('Cancelled Date','numa')+sth('Days to Cancel')+sth('Product','str',true)+sth('Category','str',true)+sth('ASIN','str')+sth('Order #','str')+sth('Est. Tax Value')+'</tr>'
-    +cancelled.map((o,i)=>({o,i})).sort((a,b)=>(b.o.cd??0)-(a.o.cd??0)).map(({o,i})=>`<tr><td data-v="${o.od}">${fmtDate(o.od)}</td><td data-v="${o.cd??0}">${o.cd!=null?fmtDate(o.cd):(esc(o.cdRaw)||'N/A')}</td><td data-v="${cxDays[i]??-9999}">${cxDays[i]??'N/A'}</td><td class="name product-cell" style="min-width:280px"><div class="product-line">${cxNew.has(o)?'<span class="badge good">New</span> ':''}${pn(o.name)}</div></td><td class="name" style="min-width:120px">${esc(o.cat)}</td><td>${esc(o.asin)}</td><td>${esc(o.num)}</td><td data-v="${o.etv}">${money(o.etv)}</td></tr>`).join('');
+    +cancelled.map((o,i)=>({o,i})).sort((a,b)=>(b.o.cd??0)-(a.o.cd??0)).map(({o,i})=>`<tr><td data-v="${o.od}">${fmtDate(o.od)}</td><td data-v="${o.cd??0}">${o.cd!=null?fmtDate(o.cd):(esc(o.cdRaw)||'N/A')}</td><td data-v="${cxDays[i]??-9999}">${cxDays[i]??'N/A'}</td><td class="name product-cell" style="min-width:280px"><div class="product-line">${cxNew.has(o)?'<span class="badge good">New</span> ':''}${pn(o.name)}</div></td><td class="category-cell">${esc(o.cat)}</td><td>${esc(o.asin)}</td><td>${esc(o.num)}</td><td data-v="${o.etv}">${money(o.etv)}</td></tr>`).join('');
 }
 $('#cxScope').onchange=()=>{
   if(!limState)return;
@@ -5460,7 +5466,7 @@ function renderAll(){
   const cols=[['od','Order Date'],['name','Product'],['cat','Category'],['asin','ASIN'],['num','Order #'],['sd',isFc?'Ship Date (Estimate)':'Shipped'],['cd','Cancelled Date'],['days','Days to Ship'],['etv','Est. Tax Value']].filter(c=>!(isFc&&c[0]==='cd'));
   shown=list;
   $('#allTable').innerHTML='<tr>'+cols.map(c=>`<th class="sort" data-k="${c[0]}" style="${(c[0]==='name'||c[0]==='cat')?'text-align:left':''}">${c[1]}${sortKey===c[0]?(sortDir>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>'
-    +(list.length?list.map(o=>`<tr><td style="text-align:left">${fmtDate(o.od)}</td><td class="name product-cell"><div class="product-line">${pn(o.name)}${o.cx?' <span class="badge bad">Cancelled</span>':''}${o.fc?' <span class="badge warn">Forecast</span>':''}</div></td><td class="name">${esc(o.cat)}</td><td>${esc(o.asin)}</td><td>${esc(o.num)}</td><td>${o.fc?(o.sd!=null?fmtDate(o.sd)+' (est.)':'Not Set'):(fmtDate(o.sd)||'N/A')}</td>${o.fc?'':`<td>${o.cd!=null?fmtDate(o.cd):(o.cx?(esc(o.cdRaw)||'N/A'):'')}</td>`}<td>${shipDays(o)??'N/A'}</td><td>${money(o.etv)}</td></tr>`).join('')
+    +(list.length?list.map(o=>`<tr><td style="text-align:left">${fmtDate(o.od)}</td><td class="name product-cell"><div class="product-line">${pn(o.name)}${o.cx?' <span class="badge bad">Cancelled</span>':''}${o.fc?' <span class="badge warn">Forecast</span>':''}</div></td><td class="category-cell">${esc(o.cat)}</td><td>${esc(o.asin)}</td><td>${esc(o.num)}</td><td>${o.fc?(o.sd!=null?fmtDate(o.sd)+' (est.)':'Not Set'):(fmtDate(o.sd)||'N/A')}</td>${o.fc?'':`<td>${o.cd!=null?fmtDate(o.cd):(o.cx?(esc(o.cdRaw)||'N/A'):'')}</td>`}<td>${shipDays(o)??'N/A'}</td><td>${money(o.etv)}</td></tr>`).join('')
       :'<tr><td colspan="'+cols.length+'" style="text-align:center;color:var(--muted)">No orders match the filters.</td></tr>');
   $('#cnt').textContent=isFc?`${list.length} of ${pool.length} Forecast Items · ${money(sum(list.map(o=>o.etv)))}`:(()=>{const act=list.filter(o=>!o.cx),cxl=list.filter(o=>o.cx),tot=orders.filter(o=>!o.cx).length;
     if(!act.length&&cxl.length)return `${cxl.length} of ${orders.length-tot} Cancelled Orders · ${money(sum(cxl.map(o=>o.etv)))}`;
