@@ -371,6 +371,7 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 .slider-control input[type=range]::-moz-range-thumb{box-sizing:border-box;width:20px;height:20px;border:2px solid var(--surface);border-radius:50%;background:var(--s1);box-shadow:0 0 0 1px var(--s1)}
 .tax-year-control{flex:0 1 134px;grid-template-columns:minmax(0, 1fr);min-width:min(100%, 108px);font-size:13px}
 .tax-year-control select{width:100%;padding:4px 6px}
+#rvClear:disabled{opacity:.55;cursor:default}
 .tracker-clear{margin-bottom:7px}
 #reconcileDetails{width:min(1040px, calc(100% - 24px));max-height:88vh;padding:clamp(12px, 1.25vw, 20px);border:1px solid var(--line);border-radius:var(--rc);background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
 #reconcileDetails::backdrop,#wipeDlg::backdrop{background:rgba(0,0,0,.55)}
@@ -1101,22 +1102,12 @@ body.empty #alertWrap{display:none !important}
 
   <div class="card tracker-card" id="rvCard">
     <h2><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11v6H9l-6 4V6q0-2 2-2h9m-6 6 3 3L21 3"/></svg>Review Ratio Tracker</h2>
-    <p class="note">Amazon compares the reviews you have completed with the orders you placed over your evaluation period. Check off the products you have reviewed in the list below, and the tracker counts them as your Total Reviews. Then set the ratio Amazon requires, and the minimum number of orders per evaluation period. Gold members need 90% and 80 orders to stay Gold, and Silver members need the same to upgrade. To avoid account review, Silver members must keep at least 80% of their orders reviewed, so change Ratio Amazon Requires to that number to check how close you are. The tracker divides your reviews by the orders in your report. It uses a rolling 180 days unless you enter the Evaluation Period Start date shown on your Account page, which makes the ratio match Amazon. Check your Vine Account page for your exact requirement.</p>
+    <p class="note">Choose your tier and enter the evaluation start date from your Vine account. Check off completed reviews below to track your progress toward Gold. Without a start date, the tracker uses the last 180 days. Check your Vine account for official progress and requirements.</p>
     
     <div class="slider-grid">
             <div class="slider-control" id="rvRevBox">
         <div class="slider-heading"><label for="rvRev">Total Reviews</label><span class="info" role="button" tabindex="0" data-i="rvrev" aria-label="More information"></span></div>
         <input id="rvRev" class="slider-number" type="number" min="0" step="1" value="0">
-      </div>
-      <div class="slider-control">
-        <div class="slider-heading"><label for="rvTarget">Ratio Amazon Requires (%)</label><span class="info" role="button" tabindex="0" data-i="rvtarget" aria-label="More information"></span></div>
-        <input type="range" data-slider-for="rvTarget" data-slider-format="percent" min="1" max="100" step="1" value="90" aria-label="Required review ratio slider">
-        <input id="rvTarget" class="slider-number" type="number" min="1" max="100" step="any" value="90">
-      </div>
-      <div class="slider-control">
-        <div class="slider-heading"><label for="rvMin">Orders Amazon Requires</label><span class="info" role="button" tabindex="0" data-i="rvmin" aria-label="More information"></span></div>
-        <input type="range" data-slider-for="rvMin" data-slider-format="count" min="0" max="300" step="1" value="80" aria-label="Minimum orders slider">
-        <input id="rvMin" class="slider-number" type="number" min="0" step="1" value="80">
       </div>
       <div class="slider-control" id="rvTierBox">
         <div class="slider-heading"><label for="rvTier">Your Vine Tier</label><span class="info" role="button" tabindex="0" data-i="rvtier" aria-label="More information"></span></div>
@@ -1126,7 +1117,6 @@ body.empty #alertWrap{display:none !important}
         <div class="slider-heading"><label for="rvStart">Evaluation Period Start</label><span class="info" role="button" tabindex="0" data-i="rvstart" aria-label="More information"></span></div>
         <input id="rvStart" class="slider-number" type="date" style="width:100%;text-align:left" aria-label="Evaluation period start date">
       </div>
-      <button type="button" class="tracker-clear" id="rvClear">Clear Reviews</button>
     </div>
     <div class="slider-errors"></div>
     <div class="callout" id="rvNote"></div>
@@ -1134,7 +1124,7 @@ body.empty #alertWrap{display:none !important}
     <div class="rvpick" id="rvPick">
       <div class="rvpick-head"><b>Items You Have Reviewed</b><span class="info" role="button" tabindex="0" data-i="rvpick" aria-label="More information"></span></div>
       <div class="rvmodebar"><div class="seg" id="rvMode" role="group" aria-label="Show items" style="margin-bottom:10px"><button type="button" data-f="all" aria-pressed="true">All Items</button><button type="button" data-f="sel" aria-pressed="false">Reviewed</button><button type="button" data-f="unsel" aria-pressed="false">Not Reviewed</button><button type="button" data-f="over" aria-pressed="false">Overdue</button><button type="button" data-f="due" aria-pressed="false">Reminders Due</button></div><label class="rq-days" for="rqDays">Overdue After (Days Since Shipped)<input id="rqDays" type="number" min="1" step="1" value="30"></label></div>
-      <div class="rvpick-ctl"><span class="rvpick-sw"><input type="search" id="rvPickSearch" class="si" placeholder="Search products, ASIN or Amazon link" aria-label="Search products, ASIN or Amazon link"><button type="button" id="rvPickX" class="rvpick-x" aria-label="Clear Search" title="Clear Search" hidden>&times;</button></span><button type="button" id="rvPickAll">Select Shown</button><button type="button" id="rvPickNone">Deselect Shown</button><span class="rvpick-cf" id="rvPickConfirm" role="alert" hidden><span id="rvcMsg"></span><button type="button" id="rvcYes">Confirm</button><button type="button" id="rvcNo">Cancel</button></span></div>
+      <div class="rvpick-ctl"><span class="rvpick-sw"><input type="search" id="rvPickSearch" class="si" placeholder="Search products, ASIN or Amazon link" aria-label="Search products, ASIN or Amazon link"><button type="button" id="rvPickX" class="rvpick-x" aria-label="Clear Search" title="Clear Search" hidden>&times;</button></span><button type="button" id="rvClear" disabled>Clear Review Filters</button><button type="button" id="rvPickAll">Select Shown</button><button type="button" id="rvPickNone">Deselect Shown</button><span class="rvpick-cf" id="rvPickConfirm" role="alert" hidden><span id="rvcMsg"></span><button type="button" id="rvcYes">Confirm</button><button type="button" id="rvcNo">Cancel</button></span></div>
       <div class="rvpick-paste"><textarea id="rvPickPaste" rows="2" placeholder="Paste the ASINs or Amazon links of items you have reviewed, one per line or separated by commas" aria-label="Paste ASINs or Amazon links of items you have reviewed"></textarea><button type="button" id="rvPickPasteBtn">Mark Pasted Reviewed</button></div>
       <div class="rvpick-msg" id="rvPickMsg" aria-live="polite"></div>
       <div class="rvpick-list" id="rvPickList"></div>
@@ -1450,6 +1440,7 @@ const statusPill = ongoing => ongoing
   ? '<span class="stat warn"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="currentColor"/><rect x="8" y="4" width="2" height="6.5" rx="1" fill="#fff"/><circle cx="9" cy="13" r="1.2" fill="#fff"/></svg>Ongoing</span>'
   : '<span class="stat"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="currentColor"/><path d="M5 9.2l2.7 2.7L13 6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Ended</span>';
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const GOLD_TARGETS=Object.freeze({ratio:90,orders:80});
 const TIPS={
   winSingle:'Each order appears in one row here. An order placed 45 days before the selected date appears only in 31 to 60 Days Ago. Last 30 Days includes the selected date and the 30 days before it.',
   winTotal:'Each longer period includes the shorter ones. For example, Last 90 Days includes every order in Last 30 Days and Last 60 Days. Do not add these rows together.', 
@@ -1464,8 +1455,8 @@ const TIPS={
   'Review Runway':'Shows the reviews you need across your evaluation period compared with the reviews you have. Orange is the reviews required: your required ratio times your orders, taken from your actual orders up to today and projected after that at your average pace over the last 4 full weeks. Blue is the reviews you have now, held flat because future reviews are unknown. Green is the weekly review pace that keeps you ahead, or catches you up by the end if you are behind. When blue is below orange you are under the required ratio. Hover over the chart for the numbers on any date.',
   rvrev:'Your count of reviewed items. It is the number of products you have checked in the Items You Have Reviewed list below, so it updates as you check or uncheck items. It cannot be typed in here. Your ratio is this number divided by the shipped orders in your evaluation period.',
   rvpick:'Check every product you have already reviewed. Your choices are saved in this browser, so you only mark each item once. Only items ordered in your evaluation period are counted, and the count is used as your Total Reviews. Reviews are matched by order, so a newer report with the same orders keeps your choices.',
-  rvtarget:'The review-to-order ratio you want to measure against. Use 90% to stay Gold or to upgrade from Silver. Silver members who want to check the minimum for keeping their account active can set it to 80%. Amazon puts accounts under review if the ratio falls below the minimum, and closes them after 30 days of monitoring if reviews do not improve.',
-  rvmin:'The fewest orders Amazon expects in an evaluation period to be Gold or to upgrade from Silver. It is 80 items. Silver members checking only the minimum to keep their account can set it to 0.',
+  'Review Ratio':`The Gold target is ${GOLD_TARGETS.ratio}%. The tracker divides the reviews you checked off by the orders counted in this period.`,
+  'Minimum Orders':`The Gold target is ${GOLD_TARGETS.orders} orders in the evaluation period. This does not limit the number of orders you can track.`,
   rvtier:'Silver uses 3 picks per day and Gold uses 8. Enter your evaluation start date to see whether enough days remain to reach your minimum order count.',
   rvstart:'The start date of your current evaluation period, shown on your Vine Account page as Evaluation period. Amazon does not put this in the report, so enter it once. The days remaining roll over at midnight Pacific time, as on Amazon, and the tracker does the same. Clear the date to use the rolling 180 days.',
   'Total Reviews Needed':'The total number of reviews you need to meet the required ratio across the orders in this period. It rounds up to a whole review.',
@@ -3025,6 +3016,7 @@ let rvFilter=(()=>{try{const v=localStorage.getItem('vine-rvfilter');return v===
 function rvPickSave(){try{localStorage.setItem('vine-rvpick',JSON.stringify([...rvSel]));}catch(_){}}
 window.rvStay=new Set();
 function rvPickApply(){
+  $('#rvClear').disabled=rvFilter==='all'&&!$('#rvPickSearch').value;
   $('#rvPickX').hidden=!$('#rvPickSearch').value;let q=($('#rvPickSearch').value||'').trim();{const m=q.match(/(?:\/(?:dp|gp\/product|gp\/aw\/d|product|d)\/|[?&]asin=)([A-Za-z0-9]{10})(?![A-Za-z0-9])/i);if(m)q=m[1];}q=q.toLowerCase();const f=rvFilter;
   $('#rvPickList').querySelectorAll('.rvpick-row').forEach(row=>{
     const on=rvSel.has(row.dataset.k),isOv=!on&&+row.dataset.ss>=rqDays,isDue=!on&&!!row.dataset.rem&&row.dataset.rem<=rqToday();
@@ -3101,16 +3093,16 @@ function renderReview(active0){
   const pk=rvPickSync(active,start,refMs);
   document.querySelectorAll('#rvMode button').forEach(b=>b.setAttribute('aria-pressed',String(rvFilter===b.dataset.f)));
   {$('#rvRev').readOnly=true;$('#rvRevBox').classList.add('ro');}
-  const target=trackerValues.rvTarget,revRaw=pk.count,rev=Math.min(revRaw,n);
+  const target=GOLD_TARGETS.ratio,revRaw=pk.count,rev=Math.min(revRaw,n);
   const ratio=n?rev/n*100:0,needDone=Math.ceil(n*target/100-1e-9),more=Math.max(0,needDone-rev),pend=n-rev,allowed=Math.floor(n*(1-target/100)+1e-9),spare=allowed-pend;
-  const minN=trackerValues.rvMin,minOk=n>=minN,ok=ratio>=target,have=revRaw>0;
+  const minN=GOLD_TARGETS.orders,minOk=n>=minN,ok=ratio>=target,have=revRaw>0;
   window.rvRunway=null;let runTxt='';
   if(srcDate&&!minOk){const e=new Date(dms);e.setUTCMonth(e.getUTCMonth()+6);const endMs=e.getTime()-DAY,left=Math.round((endMs-epToday())/DAY)+1,cap=tier==='gold'?8:3,need=minN-n;
     if(left>0){const max=cap*left,short=need>max;window.rvRunway={need,left,cap,max,short,endMs,minN,tier};runTxt=short?` · only ${left} ${left===1?'day':'days'} left, at most ${max} more can be picked`:` · ${left} ${left===1?'day':'days'} left, up to ${max} more can be picked`;}} const rW=(()=>{let v=Math.round(ratio*10)/10;if(!ok&&v>=target)v=Math.floor(ratio*10)/10;if(rev<n&&v>=100)v=99.9;return String(+v.toFixed(1));})();
   const span=custom?`since ${fmtDate(start)}`:'in the last 180 days';
   const t=[[custom?'Orders in Period':'Orders in 180 Days',String(n),custom?`${srcDate?'period start':'estimated period start'} ${fmtDate(start)}`:`placed ${fmtShort(start)} to ${fmtShort(refMs)}`],
     ['Total Reviews',have?String(rev):'N/A',have?`${revRaw} ${revRaw===1?'item':'items'} you checked as reviewed`:'check your reviewed items below'],
-    ['Review Ratio',have&&n?rW+'%':'N/A',have&&n?(ok?`meets your ${target}% requirement`:`below your ${target}% requirement`):'check your reviewed items below'],
+    ['Review Ratio',have&&n?rW+'%':'N/A',have&&n?(ok?`meets your ${target}% requirement`:`below your ${target}% requirement`):`Gold target: ${target}%`],
     ['Total Reviews Needed',n?String(needDone):'N/A',n?(have?(rev>=needDone?`to reach ${target}% of ${n} orders · you have ${rev}`:`to reach ${target}% of ${n} orders · you have ${rev}, ${needDone-rev} short`):`to reach ${target}% of ${n} orders`):'no orders in this period'],
     ['Minimum Orders',minOk?'Met':'Not Met',minOk?`${n} placed, ${minN} required`:`${n} placed, ${minN-n} more needed to reach ${minN}`+runTxt],
     [ok||!have?'Room Left':'Reviews Needed',have&&n?String(ok?spare:more):'N/A',have?(ok?`more orders can go unreviewed and still meet ${target}%`:`more reviews to reach ${target}%`):'check your reviewed items below']];
@@ -3189,7 +3181,13 @@ document.getElementById('rvMode').addEventListener('click',e=>{const b=e.target.
     render();});
 })();
 (function(){const el=document.getElementById('rvStart');try{const v=localStorage.getItem('vine-rvstart');if(v)el.value=v;}catch(e){}
-  document.getElementById('rvClear').addEventListener('click',()=>{{const btn=document.getElementById('rvClear');if(!rvSel.size)return;if(btn.dataset.ask!=='1'){btn.dataset.ask='1';btn.textContent='Confirm Clear?';clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.dataset.ask='';btn.textContent='Clear Reviews';},5000);return;}clearTimeout(btn._t);btn.dataset.ask='';btn.textContent='Clear Reviews';rvSel.clear();rvPickSave();render();return;}});
+  document.getElementById('rvClear').addEventListener('click',()=>{
+    document.getElementById('rvcNo').click();
+    document.getElementById('rvPickSearch').value='';
+    rvFilter='all';
+    try{localStorage.setItem('vine-rvfilter',rvFilter);}catch(_){}
+    render();
+  });
   el.addEventListener('blur',()=>{if(!el.value)render();});
   el.addEventListener('change',()=>{try{el.value?localStorage.setItem('vine-rvstart',el.value):localStorage.removeItem('vine-rvstart');}catch(e){}render();});})();
 function renderVolume(){
@@ -4001,7 +3999,7 @@ $('#taxYear').onchange=()=>render();
 const trackerValues={};
 const trackerStorageKeys={
   limVal:'vine-limit',limWin:'vine-limwin',limWarn:'vine-limwarn',
-  ovThr:'vine-ovThr',ovWin:'vine-ovWin',ovWarn:'vine-ovWarn',taxPct:'vine-taxpct',rvRev:'vine-rvrev',rvTarget:'vine-rvtarget',rvMin:'vine-rvmin'
+  ovThr:'vine-ovThr',ovWin:'vine-ovWin',ovWarn:'vine-ovWarn',taxPct:'vine-taxpct',rvRev:'vine-rvrev'
 };
 function trackerInputError(number,format){
   if(number.validity.badInput||(number.value!==''&&!Number.isFinite(number.valueAsNumber)))return 'Enter a valid number.';
@@ -4114,7 +4112,9 @@ function setupTrackerSliders() {
     });
     try {
       const saved = localStorage.getItem(storageKey);
-      if (saved !== null) number.value = saved;
+      if (saved !== null) {
+        number.value = saved;
+      }
     } catch (e) {}
     if (trackerInputError(number, format) || (!clearButton && number.value === '')) number.value = number.defaultValue;
     trackerValues[number.id] = number.value === '' ? 0 : number.valueAsNumber;
