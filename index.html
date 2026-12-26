@@ -305,8 +305,10 @@ body:not(.empty) #emptyState{display:none}
 .stat{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--grn);white-space:nowrap}
 .stat.warn{color:var(--warn)}
 .stat svg{flex:none}
-td .pn{display:inline-block;vertical-align:bottom;max-width:320px}
-td .pn.open{display:inline-block;max-width:320px}
+td.product-cell{width:100%;max-width:none}
+.product-line{display:flex;align-items:center;gap:6px;min-width:220px;contain:inline-size}
+.product-line .pn{min-width:0;max-width:100%;flex:0 1 auto}
+.product-line .badge{flex:none;white-space:nowrap}
 .pn.open{white-space:normal;overflow:visible;overflow-wrap:anywhere}
 .pn.tog{cursor:pointer}
 .pn.tog::before{content:"\25B8\00a0";color:var(--s2)}
@@ -744,6 +746,37 @@ body.empty main.wrap{padding-bottom:30px}
 .rvpick-row .ac .rqmark{background:var(--yel);border-color:var(--yel-border);color:var(--yel-text)}
 .rvpick-row .ac .rqmark:hover{background:var(--yel-hover)}
 .rvpick-row .ac .rqmark.undo{background:transparent;border-color:var(--btn-border,var(--line));color:var(--text)}
+/* Keep review headers and visible rows on the same content-sized tracks. */
+#rvCard:has(#rvAwaiting[aria-pressed="true"]) .rvpick-row.vd-awaiting .nm::before{content:none}
+#rvPickList .rvpick-row .nm{position:relative;display:flex;align-items:flex-start;overflow:visible}
+#rvPickList .rv-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rvPickList .rv-expand{position:absolute;right:calc(100% + 1px);top:-2px;width:24px;height:24px;padding:0;background:transparent;border:0;box-shadow:none;color:var(--s2);font:inherit;line-height:24px;text-align:center}
+#rvPickList .rv-expand[hidden]{display:none}
+#rvPickList .rv-expand::before{content:"\25B8"}
+#rvPickList .rv-expand[aria-expanded="true"]::before{content:"\25BE"}
+#rvPickList .rv-expand[aria-expanded="true"] + .rv-name{white-space:normal;overflow-wrap:anywhere;overflow:visible}
+#rvPickList .rv-expand:hover{background:var(--s1soft)}
+#rvPickList .rv-expand:focus-visible{outline:2px solid var(--s1)}
+#rvPickList .rvpick-row{padding-block:5px}
+#rvPickList .rm{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#rvPickList .rm .due{margin:0}
+#rvPickList .ac :is(a,button){padding-inline:8px}
+@supports (grid-template-columns:subgrid){
+ #rvPickList{display:grid;grid-template-columns:26px 12px minmax(190px,1fr) repeat(4,max-content) minmax(60px,max-content) max-content;column-gap:9px;align-content:start}
+ #rvPickList :is(.rvpick-hd,.rvpick-row){display:grid;grid-template-columns:subgrid;grid-column:1/-1;min-width:0;column-gap:inherit;padding-inline:10px}
+ #rvPickList .rvpick-empty{grid-column:1/-1}
+ #rvPickList .rvpick-row>input[type=checkbox]{grid-column:span 2;margin:0!important;width:16px;height:16px}
+ #rvPickList :is(.rvpick-hd,.rvpick-row)>:is(.as,.dt,.ds,.rm,.vl,.ac){width:auto;min-width:0}
+ #rvPickList .rvpick-hd .sl{margin:0}
+ #rvPickList .rvpick-hd .nm{min-width:0}
+ #rvPickList .rvpick-row .ac{justify-content:flex-end}
+ #rvPickList .rvpick-hd{min-height:34px}
+ #rvPickList .rvpick-hd :is(.hs,.ac){padding-block:7px}
+}
+@supports not (grid-template-columns:subgrid){
+ #rvPickList .rm{width:162px}
+}
+
 .rvpick-paste textarea{padding:10px 12px;line-height:1.4;background:var(--surface,#fff);border:1px solid var(--line);border-radius:6px;color:var(--text)}
 .rvpick-paste textarea::placeholder{color:var(--muted)}
 #cpaForm,#cpaForm details[open]{display:grid;gap:12px;min-width:0}
@@ -2202,7 +2235,7 @@ function drawTopDays(){
   const mx=list.length?list[0].v:1;
   $('#topDays').innerHTML='<tr>'+sth('Date','numa')+sth('Day','numa')+sth('Orders')+sth('Total Value')+sth('Avg / Order')+sth('Best Item That Day','str',true)+'</tr>'
     +(list.length?list.map(d=>{const best=[...d.l].sort((a,b)=>b.etv-a.etv)[0];
-      return `<tr><td data-v="${d.t}">${fmtDate(d.t)}</td><td data-v="${wd(d.t)}">${DOW[wd(d.t)]}</td><td>${d.l.length}</td><td data-v="${d.v}">${money(d.v)}</td><td data-v="${d.v/d.l.length}">${money(d.v/d.l.length)}</td><td class="name">${pn(best.name)}</td></tr>`}).join('')
+      return `<tr><td data-v="${d.t}">${fmtDate(d.t)}</td><td data-v="${wd(d.t)}">${DOW[wd(d.t)]}</td><td>${d.l.length}</td><td data-v="${d.v}">${money(d.v)}</td><td data-v="${d.v/d.l.length}">${money(d.v/d.l.length)}</td><td class="name product-cell"><div class="product-line">${pn(best.name)}</div></td></tr>`}).join('')
       :'<tr><td colspan="6" style="text-align:center;color:var(--muted)">No orders match.</td></tr>');
 }
 function insights(active,days){
@@ -2402,7 +2435,7 @@ function renderReconciliation() {
       if (projectedForecasts.has(order.num)) contribution = 'Projected Forecast';
       else contribution = 'Outside Tracker Window';
     }
-    return `<tr><td data-v="${date}">${fmtDate(date)}</td><td class="name">${pn(order.name)}</td>
+    return `<tr><td data-v="${date}">${fmtDate(date)}</td><td class="name product-cell"><div class="product-line">${pn(order.name)}</div></td>
       <td class="name">${esc(contribution)}</td><td>${esc(order.asin || 'N/A')}</td>
       <td>${orderNumber}</td><td class="name">${esc(source)}</td><td data-v="${order.etv}">${value}</td></tr>`;
   }).join('');
@@ -2679,7 +2712,7 @@ function renderForecast(){
   if(!list.length){$('#fcTable').innerHTML=head+'<tr><td colspan="6" style="text-align:center;color:var(--muted)">No unshipped or forecast items yet. Add one above.</td></tr>';return;}
   $('#fcTable').innerHTML=head+list.map(i=>i.id===fcEditId
     ?`<tr class="editing"><td class="name"><input data-f="name" type="text" maxlength="300" value="${esc(i.name)}" aria-label="Product name"></td><td><input data-f="asin" type="text" value="${esc(i.asin||'')}" aria-label="ASIN"></td><td><input data-f="od" type="date" value="${isoDate(i.od)}" aria-label="Order date"></td><td><input data-f="sd" type="date" value="${i.sd!=null?isoDate(i.sd):''}" aria-label="Ship date estimate"></td><td><input data-f="val" type="number" min="0" step="0.01" value="${i.val}" aria-label="Value"></td><td><div class="fcact"><button data-act="save" data-id="${esc(i.id)}">Save</button><button data-act="cancel" data-id="${esc(i.id)}">Cancel</button></div></td></tr>`
-    :`<tr><td class="name">${pn(i.name)}${fm.has(i.id)?` <span class="badge warn" title="${esc('Matching order '+fm.get(i.id).num+' placed '+fmtDate(fm.get(i.id).od))}">In Report</span>`:''}</td><td>${esc(i.asin||'')||'N/A'}</td><td>${fmtDate(i.od)}</td><td>${i.shipped?'<span class="badge ok">Shipped</span> '+(i.shippedOn!=null?fmtDate(i.shippedOn):'Date Unknown'):i.sd!=null?'Est. '+fmtDate(i.sd):'Not Set'}</td><td>${money(i.val)}</td><td><div class="fcact"><button data-act="edit" data-id="${esc(i.id)}">Edit</button><button data-act="del" data-id="${esc(i.id)}">Delete</button></div></td></tr>`).join('')
+    :`<tr><td class="name product-cell"><div class="product-line">${pn(i.name)}${fm.has(i.id)?` <span class="badge warn" title="${esc('Matching order '+fm.get(i.id).num+' placed '+fmtDate(fm.get(i.id).od))}">In Report</span>`:''}</div></td><td>${esc(i.asin||'')||'N/A'}</td><td>${fmtDate(i.od)}</td><td>${i.shipped?'<span class="badge ok">Shipped</span>'+(i.shippedOn!=null?' '+fmtDate(i.shippedOn):''):i.sd!=null?'Est. '+fmtDate(i.sd):'Not Set'}</td><td>${money(i.val)}</td><td><div class="fcact"><button data-act="edit" data-id="${esc(i.id)}">Edit</button><button data-act="del" data-id="${esc(i.id)}">Delete</button></div></td></tr>`).join('')
     +`<tfoot><tr class="tot"><td style="text-align:left">Total (${list.length} ${list.length===1?'item':'items'})</td><td></td><td></td><td></td><td>${money(sum(list.map(i=>i.val)))}</td><td></td></tr></tfoot>`;
 }
 function inReport(asin){
@@ -3412,6 +3445,7 @@ function rvPickApply(){
     row.hidden=!((!q||row.dataset.n.includes(q))&&(fm||window.rvStay.has(row.dataset.k)));
   });
   const ha=document.getElementById('rvPickHdAll');if(ha){const vis=[...$('#rvPickList').querySelectorAll('.rvpick-row:not([hidden])')],n=vis.filter(x=>rvSel.has(x.dataset.k)).length;ha.checked=vis.length>0&&n===vis.length;ha.indeterminate=n>0&&n<vis.length;ha.disabled=!vis.length;}
+  window.queueReviewNames?.();
 }
 function rvPickChips(rev,total,ov,due){
   [['all','All Items',total],['sel','Reviewed',rev],['unsel','Not Reviewed',total-rev],['over','Overdue',ov],['due','Reminders Due',due]].forEach(([k,l,n])=>{const b=document.querySelector('#rvMode button[data-f="'+k+'"]');if(b)b.textContent=l+' '+n;});
@@ -3424,7 +3458,7 @@ function rvPickSync(active0,start,end){
   const host=$('#rvPickList');
   if(sig!==rvPickSig){
     rvPickSig=sig;
-    host.innerHTML=`<div class="rvpick-hd"><input type="checkbox" class="hck" id="rvPickHdAll" aria-label="Select all shown" title="Select all shown"><button type="button" class="hs sl${rvSortKey==='sel'?(rvSortDir>0?' asc':' desc'):''}" data-s="sel" aria-label="Sort by Reviewed" title="Sort by Reviewed"></button>${[['name','Product','nm'],['asin','ASIN','as'],['od','Order Date','dt'],['ds','Days Shipped','ds'],['rm','Reminder','rm'],['etv','Value','vl']].map(([k,l,c])=>`<button type="button" class="hs ${c}${rvSortKey===k?(rvSortDir>0?' asc':' desc'):''}" data-s="${k}" aria-label="Sort by ${k==='ds'?'Days Since Shipped':(l||'Reviewed')}"${k==='ds'?' title="Days Since Shipped"':''}${rvSortKey===k?` aria-sort="${rvSortDir>0?'ascending':'descending'}"`:''}>${l||'&#10003;'}</button>`).join('')}<span class="ac">Review</span></div>`+(list.length?list.map(o=>`<label class="rvpick-row" data-ss="${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}" data-rem="${esc(rqRem[rvKey(o)]||'')}" data-k="${esc(rvKey(o))}" data-a="${esc((o.asin||'').toLowerCase())}" data-n="${esc(((o.name||'')+' '+(o.asin||'')).toLowerCase())}"><input type="checkbox"><span class="nm" title="${esc(o.name||'')}">${o.asin?`<a class="pl" href="https://www.amazon.com/dp/${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">${esc(o.name||o.asin)}</a>`:esc(o.name||'Item')}</span><span class="as">${esc(o.asin||'')}</span><span class="dt">${fmtDate(o.od)}</span><span class="ds">${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}</span><span class="rm${rqRem[rvKey(o)]?'':' empty'}"><button type="button" class="rqset" aria-label="Set a Reminder Date">+ Set Reminder</button><input type="date" class="rqd" value="${esc(rqRem[rvKey(o)]||'')}" aria-label="Reminder date"><span class="due" hidden>Due</span></span><span class="vl">${money(o.etv)}</span><span class="ac">${o.asin?`<a href="https://www.amazon.com/review/create-review?asin=${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">Write Review</a>`:''}<button type="button" class="rqmark">Mark Done</button><button type="button" class="rqdraft" title="Add notes and copy an AI prompt for a review">Review Helper</button></span></label>`).join(''):'<div class="rvpick-empty">No orders in your evaluation period yet.</div>');
+    host.innerHTML=`<div class="rvpick-hd"><input type="checkbox" class="hck" id="rvPickHdAll" aria-label="Select all shown" title="Select all shown"><button type="button" class="hs sl${rvSortKey==='sel'?(rvSortDir>0?' asc':' desc'):''}" data-s="sel" aria-label="Sort by Reviewed" title="Sort by Reviewed"></button>${[['name','Product','nm'],['asin','ASIN','as'],['od','Order Date','dt'],['ds','Days Shipped','ds'],['rm','Reminder','rm'],['etv','Value','vl']].map(([k,l,c])=>`<button type="button" class="hs ${c}${rvSortKey===k?(rvSortDir>0?' asc':' desc'):''}" data-s="${k}" aria-label="Sort by ${k==='ds'?'Days Since Shipped':(l||'Reviewed')}"${k==='ds'?' title="Days Since Shipped"':''}${rvSortKey===k?` aria-sort="${rvSortDir>0?'ascending':'descending'}"`:''}>${l||'&#10003;'}</button>`).join('')}<span class="ac">Review</span></div>`+(list.length?list.map(o=>`<label class="rvpick-row" data-ss="${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}" data-rem="${esc(rqRem[rvKey(o)]||'')}" data-k="${esc(rvKey(o))}" data-a="${esc((o.asin||'').toLowerCase())}" data-n="${esc(((o.name||'')+' '+(o.asin||'')).toLowerCase())}"><input type="checkbox"><span class="nm"><button type="button" class="rv-expand" hidden aria-expanded="false" aria-label="Expand product name" title="Click to show the full name"></button><span class="rv-name" title="${esc(o.name||'')}">${o.asin?`<a class="pl" href="https://www.amazon.com/dp/${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">${esc(o.name||o.asin)}</a>`:esc(o.name||'Item')}</span></span><span class="as">${esc(o.asin||'')}</span><span class="dt">${fmtDate(o.od)}</span><span class="ds">${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}</span><span class="rm${rqRem[rvKey(o)]?'':' empty'}"><button type="button" class="rqset" aria-label="Set a Reminder Date">+ Set Reminder</button><input type="date" class="rqd" value="${esc(rqRem[rvKey(o)]||'')}" aria-label="Reminder date"><span class="due" hidden>Due</span></span><span class="vl">${money(o.etv)}</span><span class="ac">${o.asin?`<a href="https://www.amazon.com/review/create-review?asin=${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">Write Review</a>`:''}<button type="button" class="rqmark">Mark Done</button><button type="button" class="rqdraft" title="Add notes and copy an AI prompt for a review">Review Helper</button></span></label>`).join(''):'<div class="rvpick-empty">No orders in your evaluation period yet.</div>');
   }
   rvPickApply();
   const count=list.filter(o=>rvSel.has(rvKey(o))).length;
@@ -3434,6 +3468,33 @@ function rvPickSync(active0,start,end){
 }
 (function(){
   const host=document.getElementById('rvPickList');
+  // The arrow sits in the checkbox gutter so measuring a name never changes its width.
+  let nameFrame=0;
+  window.queueReviewNames=()=>{
+    if(nameFrame)return;
+    nameFrame=requestAnimationFrame(()=>{
+      nameFrame=0;
+      const changes=[];
+      for(const name of host.querySelectorAll('.rvpick-row:not([hidden]) .rv-name')){
+        const button=name.previousElementSibling;
+        const hide=button.getAttribute('aria-expanded')!=='true'&&name.scrollWidth<=name.clientWidth+1;
+        if(button.hidden!==hide)changes.push([button,hide]);
+      }
+      for(const [button,hide] of changes)button.hidden=hide;
+    });
+  };
+  if(window.ResizeObserver)new ResizeObserver(window.queueReviewNames).observe(host);
+  else window.addEventListener('resize',window.queueReviewNames);
+  host.addEventListener('click',e=>{
+    const button=e.target.closest('.rv-expand');
+    if(!button)return;
+    e.preventDefault();
+    const expand=button.getAttribute('aria-expanded')!=='true';
+    button.setAttribute('aria-expanded',String(expand));
+    button.setAttribute('aria-label',expand?'Collapse product name':'Expand product name');
+    button.title=expand?'Click to collapse':'Click to show the full name';
+    if(!expand)window.queueReviewNames();
+  });
   host.addEventListener('click',e=>{const b=e.target.closest('.hs');if(!b)return;const k=b.dataset.s;if(rvSortKey===k)rvSortDir*=-1;else{rvSortKey=k;rvSortDir=(k==='name'||k==='asin')?1:-1;}rvSortTick++;render();});
   host.addEventListener('change',e=>{if(e.target.type!=='checkbox')return;if(e.target.id==='rvPickHdAll'){const on=e.target.checked;host.querySelectorAll('.rvpick-row:not([hidden])').forEach(row=>on?rvSel.add(row.dataset.k):rvSel.delete(row.dataset.k));rvPickSave();render();return;}const row=e.target.closest('.rvpick-row');if(!row)return;e.target.checked?rvSel.add(row.dataset.k):rvSel.delete(row.dataset.k);{const k=row.dataset.k;window.rvStay.add(k);setTimeout(()=>{window.rvStay.delete(k);rvPickApply();},900);}rvPickSave();render();});
   host.addEventListener('click',e=>{const dbt=e.target.closest('.rqdraft');if(dbt){e.preventDefault();drOpen(dbt.closest('.rvpick-row').dataset.k);return;}const bt=e.target.closest('.rqmark');if(!bt)return;e.preventDefault();const row=bt.closest('.rvpick-row'),k=row.dataset.k;rvSel.has(k)?rvSel.delete(k):rvSel.add(k);window.rvStay.add(k);setTimeout(()=>{window.rvStay.delete(k);rvPickApply();},900);rvPickSave();render();});
@@ -5120,7 +5181,7 @@ function render(){
   if(lastOrder!=null)hl.push(`Last order was ${fmtDate(lastOrder)} (${gap} days ago).`);
   $('#hl').innerHTML=hl.map(h=>`<li>${h}</li>`).join('');
   $('#topTable').innerHTML='<tr>'+sth('Product','str',true)+sth('ASIN','str')+sth('Order Date','numa')+sth('Value')+'</tr>'
-    +sortedV.slice(0,10).map(o=>`<tr><td class="name">${pn(o.name)}</td><td>${esc(o.asin)||'N/A'}</td><td data-v="${o.od}">${fmtDate(o.od)}</td><td data-v="${o.etv}">${money(o.etv)}</td></tr>`).join('');
+    +sortedV.slice(0,10).map(o=>`<tr><td class="name product-cell"><div class="product-line">${pn(o.name)}</div></td><td>${esc(o.asin)||'N/A'}</td><td data-v="${o.od}">${fmtDate(o.od)}</td><td data-v="${o.etv}">${money(o.etv)}</td></tr>`).join('');
   renderCancelledOrders(vis);
   renderAll();
 }
@@ -5164,7 +5225,7 @@ function renderCancelledOrders(visible){
       return `<tr><td data-v="${k}">${monthLabel(k)}</td><td>${m.c}</td>${rate}<td data-v="${m.v}">${money(m.v)}</td></tr>`;
     }).join('');
   $('#cxTable').innerHTML='<tr>'+sth('Order Date','numa')+sth('Cancelled Date','numa')+sth('Days to Cancel')+sth('Product','str',true)+sth('Category','str',true)+sth('ASIN','str')+sth('Order #','str')+sth('Est. Tax Value')+'</tr>'
-    +cancelled.map((o,i)=>({o,i})).sort((a,b)=>(b.o.cd??0)-(a.o.cd??0)).map(({o,i})=>`<tr><td data-v="${o.od}">${fmtDate(o.od)}</td><td data-v="${o.cd??0}">${o.cd!=null?fmtDate(o.cd):(esc(o.cdRaw)||'N/A')}</td><td data-v="${cxDays[i]??-9999}">${cxDays[i]??'N/A'}</td><td class="name" style="min-width:280px">${cxNew.has(o)?'<span class="badge good">New</span> ':''}${pn(o.name)}</td><td class="name" style="min-width:120px">${esc(o.cat)}</td><td>${esc(o.asin)}</td><td>${esc(o.num)}</td><td data-v="${o.etv}">${money(o.etv)}</td></tr>`).join('');
+    +cancelled.map((o,i)=>({o,i})).sort((a,b)=>(b.o.cd??0)-(a.o.cd??0)).map(({o,i})=>`<tr><td data-v="${o.od}">${fmtDate(o.od)}</td><td data-v="${o.cd??0}">${o.cd!=null?fmtDate(o.cd):(esc(o.cdRaw)||'N/A')}</td><td data-v="${cxDays[i]??-9999}">${cxDays[i]??'N/A'}</td><td class="name product-cell" style="min-width:280px"><div class="product-line">${cxNew.has(o)?'<span class="badge good">New</span> ':''}${pn(o.name)}</div></td><td class="name" style="min-width:120px">${esc(o.cat)}</td><td>${esc(o.asin)}</td><td>${esc(o.num)}</td><td data-v="${o.etv}">${money(o.etv)}</td></tr>`).join('');
 }
 $('#cxScope').onchange=()=>{
   if(!limState)return;
@@ -5182,7 +5243,7 @@ function renderAll(){
   const cols=[['od','Order Date'],['name','Product'],['cat','Category'],['asin','ASIN'],['num','Order #'],['sd',isFc?'Ship Date (Estimate)':'Shipped'],['cd','Cancelled Date'],['days','Days to Ship'],['etv','Est. Tax Value']].filter(c=>!(isFc&&c[0]==='cd'));
   shown=list;
   $('#allTable').innerHTML='<tr>'+cols.map(c=>`<th class="sort" data-k="${c[0]}" style="${(c[0]==='name'||c[0]==='cat')?'text-align:left':''}">${c[1]}${sortKey===c[0]?(sortDir>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>'
-    +(list.length?list.map(o=>`<tr><td style="text-align:left">${fmtDate(o.od)}</td><td class="name">${pn(o.name)}${o.cx?' <span class="badge bad">Cancelled</span>':''}${o.fc?' <span class="badge warn">Forecast</span>':''}</td><td class="name">${esc(o.cat)}</td><td>${esc(o.asin)}</td><td>${esc(o.num)}</td><td>${o.fc?(o.sd!=null?fmtDate(o.sd)+' (est.)':'Not Set'):(fmtDate(o.sd)||'N/A')}</td>${o.fc?'':`<td>${o.cd!=null?fmtDate(o.cd):(o.cx?(esc(o.cdRaw)||'N/A'):'')}</td>`}<td>${shipDays(o)??'N/A'}</td><td>${money(o.etv)}</td></tr>`).join('')
+    +(list.length?list.map(o=>`<tr><td style="text-align:left">${fmtDate(o.od)}</td><td class="name product-cell"><div class="product-line">${pn(o.name)}${o.cx?' <span class="badge bad">Cancelled</span>':''}${o.fc?' <span class="badge warn">Forecast</span>':''}</div></td><td class="name">${esc(o.cat)}</td><td>${esc(o.asin)}</td><td>${esc(o.num)}</td><td>${o.fc?(o.sd!=null?fmtDate(o.sd)+' (est.)':'Not Set'):(fmtDate(o.sd)||'N/A')}</td>${o.fc?'':`<td>${o.cd!=null?fmtDate(o.cd):(o.cx?(esc(o.cdRaw)||'N/A'):'')}</td>`}<td>${shipDays(o)??'N/A'}</td><td>${money(o.etv)}</td></tr>`).join('')
       :'<tr><td colspan="'+cols.length+'" style="text-align:center;color:var(--muted)">No orders match the filters.</td></tr>');
   $('#cnt').textContent=isFc?`${list.length} of ${fcItems.length} Forecast Items · ${money(sum(list.map(o=>o.etv)))}`:(()=>{const act=list.filter(o=>!o.cx),cxl=list.filter(o=>o.cx),tot=orders.filter(o=>!o.cx).length;
     if(!act.length&&cxl.length)return `${cxl.length} of ${orders.length-tot} Cancelled Orders · ${money(sum(cxl.map(o=>o.etv)))}`;
