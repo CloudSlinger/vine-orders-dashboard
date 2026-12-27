@@ -193,6 +193,70 @@ svg .val{fill:var(--text);font-weight:650}
 #tip.info::after{content:"";position:absolute;left:var(--ax,20px);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent}
 #tip.info.up::after{top:100%;border-top:7px solid #246fb6}
 #tip.info.down::after{bottom:100%;border-bottom:7px solid #246fb6}
+.yearly{container-type:inline-size}
+.yearly [hidden],#czList li[hidden]{display:none!important}
+.yr-tools,.yr-head,#yrLegend{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.yr-tools{align-items:end;margin:12px 0 15px}
+.yr-tools label{display:grid;gap:5px;font-size:13px;font-weight:650;color:var(--text)}
+.yr-tools select,.yr-tools input[type=number]{width:138px;height:var(--btn-h,38px);min-width:0}
+#annualForm .slider-grid{align-items:flex-end;margin-top:12px}
+#annualForm .slider-heading label{display:inline}
+#annualForm .slider-number{width:100%;height:auto}
+#annualForm .slider-control:first-child{grid-template-columns:minmax(0,1fr) minmax(0,96px)}
+#annualForm .yr-check{font-size:13px;color:var(--text)}
+.yr-tools .yr-check{display:flex;align-items:center;gap:8px;min-height:var(--btn-h,38px);cursor:pointer;font-weight:500}
+.yr-check input{margin:0;accent-color:var(--s1);width:16px;height:16px}
+.yr-tools button{font-size:14px;min-height:var(--btn-h,38px)}
+.yr-head{justify-content:space-between}
+.ab-detail .ab-balance{color:var(--grn)}
+.ab-detail .ab-excess{color:var(--bad)}
+.ab-detail{font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+.ab-detail .ab-used{margin:4px 0 2px;font-size:13px;color:var(--text2)}
+.ab-detail .ab-used b{color:var(--text);font-weight:600}
+
+.yr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px}
+.yr-kpis div{border:1px solid var(--line);padding:13px 16px;border-radius:var(--rc);background:var(--surface2);color:var(--text2);font-size:13px}
+.yr-kpis strong{display:block;font-size:clamp(18px,2cqw,24px);font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--hd);margin:4px 0}
+.yr-kpis small{font-size:12px;color:var(--muted)}
+#annualSummary .note{margin:12px 0 0}
+.yr-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:24px}
+#yrTable{width:100%;font-variant-numeric:tabular-nums}
+#yrTable th,#yrTable td{padding:11px 10px;text-align:right;white-space:nowrap;cursor:default}
+#yrTable th:first-child{text-align:left}
+#yrTable tbody th{background:transparent;font-weight:550;color:var(--text);position:static;text-transform:none;letter-spacing:normal}
+#yrTable td:nth-child(3){color:var(--s1);font-weight:700}
+.yr-plot{min-width:0;--earlier:color-mix(in srgb,var(--s1) 52%,var(--surface));--later:var(--s1)}
+#yrLegend{font-size:13px;font-weight:600}
+#yrLegend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+#yrBars{overflow-x:auto;margin-top:8px}
+#yrBars svg{display:block;width:100%;min-width:480px;max-width:none;height:auto}
+#yrBars text{font-size:12px;fill:var(--text2)}
+#yrBars g[tabindex]:focus-visible{outline:2px solid var(--s1);outline-offset:-2px}
+@container (max-width:980px){.yr-grid{grid-template-columns:minmax(0,1fr);gap:18px}}
+#annualCard{position:relative}
+#annualCard h2{padding-right:130px}
+#annualEdit{position:absolute;right:18px;top:16px;font-size:13px;min-height:32px}
+.ab-overview,.ab-metrics{display:flex;align-items:stretch;gap:18px}
+.ab-overview{margin-top:18px;align-items:center;gap:28px;flex-wrap:wrap}
+.ab-detail{flex:1.3 1 345px;display:flex;align-items:center;gap:clamp(12px,1.4cqw,22px);flex-wrap:wrap}
+.ab-numbers{min-width:0;flex:1 1 213px}
+.ab-ring{width:106px;height:106px;position:relative;display:grid;place-content:center;text-align:center;flex:none}
+.ab-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ab-ring b{font-size:19px;line-height:1.2;color:var(--text);letter-spacing:-.035em}
+.ab-ring small{line-height:1.4}
+@container(max-width:390px){.ab-ring{width:82px;height:82px}.ab-ring b{font-size:15px}.ab-numbers{flex-basis:150px}}
+.ab-numbers>strong{font-size:clamp(25px,2.5cqw,32px);letter-spacing:-.04em;color:var(--s1)}
+.ab-label,.ab-metrics span{color:var(--text2);font-size:13px;font-weight:600}
+.ab-caption,.ab-overview small{font-size:12.5px;color:var(--muted)}
+.ab-caption{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.ab-metrics{flex:2 1 460px;gap:10px;flex-wrap:wrap}
+.ab-metrics>div{flex:1 1 145px;min-width:0;padding:14px;background:var(--surface2);border:1px solid var(--line);border-radius:var(--rc)}
+.ab-metrics strong{display:block;font-size:clamp(18px,1.8cqw,24px);letter-spacing:-.035em;margin:5px 0;color:var(--hd);overflow-wrap:anywhere}
+.ab-metrics .ab-primary{background:var(--s1soft)}
+.ab-primary strong{color:var(--s1)}
+.ab-high strong{color:var(--bad)}
+@container(max-width:440px){#annualEdit{position:static;margin:0 0 8px}#annualCard h2{padding:0}.ab-overview{gap:14px;margin-top:8px}}
+
 #tip.chart-tip{
  --edge:color-mix(in srgb,var(--s1) 32%,var(--surface));
  box-sizing:border-box;width:max-content;min-width:min(190px,90vw);max-width:min(340px,calc(100vw - 20px));
@@ -1301,6 +1365,22 @@ html:has(#czView[open]){overflow:hidden}
     <div class="tscroll"><table id="winTable"></table></div>
   </div>
 
+  <div class="card czhide yearly" data-available="false" id="yearCompare">
+    <h2><svg class="vdi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M7 16V9m4 7V5m5 11v-5m4 5V7"/></svg>Year-over-Year Comparison</h2>
+    <div class="yr-tools">
+      <label id="yrBaseLabel">Earlier year<select id="yrBase"></select></label>
+      <label id="yrNewLabel">Later year<select id="yrNew"></select></label>
+      <label class="yr-check"><input id="yrMatch" type="checkbox">Compare Same Period</label>
+    </div>
+    <p class="note" id="yrScope"></p>
+    <div class="yr-grid">
+      <div class="tscroll"><table id="yrTable" aria-label="Yearly metrics and percentage change"></table></div>
+      <div class="yr-plot">
+        <div class="yr-head"><div id="yrLegend"></div><div class="seg" id="yrMetric" role="group" aria-label="Monthly comparison"><button type="button" data-m="orders" aria-pressed="true">Orders</button><button type="button" data-m="etv" aria-pressed="false">ETV</button></div></div>
+        <div id="yrBars"></div>
+      </div>
+    </div>
+  </div>
   <div class="card" id="srCard">
     <h2><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M6 3h12v18l-6-4.5L6 21z"/><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>Saved Vine Searches<span class="info" role="button" tabindex="0" data-i="searches" aria-label="More information"></span></h2>
     <div id="srBody">
@@ -1345,6 +1425,31 @@ html:has(#czView[open]){overflow:hidden}
     <div class="tall" role="region" aria-label="Unshipped and forecast items table" tabindex="0"><table id="fcTable"></table></div>
   </div>
 
+  <div class="card czhide yearly" data-available="false" id="annualCard">
+    <h2><svg class="vdi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>Annual Taxable Value Budget</h2>
+    <button type="button" id="annualEdit" hidden>Edit Budget</button>
+    <p class="note" id="annualNote"></p>
+    <form id="annualForm" novalidate>
+      <div class="yr-tools slider-grid">
+        <div class="slider-control">
+          <div class="slider-heading"><label for="annualGoal">Annual Budget ($)</label> <span class="info" role="button" tabindex="0" data-i="annualgoal" aria-label="About the annual budget"></span></div>
+          <input type="range" id="annualGoalRange" min="0" max="100000" step="500" value="0" aria-label="Annual budget slider">
+          <input id="annualGoal" class="slider-number" type="number" min="0.01" max="999999999.99" step="0.01" placeholder="No budget" required aria-describedby="annualError">
+        </div>
+        <div class="slider-control">
+          <div class="slider-heading"><label for="annualWarn">Warn at (% of Budget)</label> <span class="info" role="button" tabindex="0" data-i="annualwarn" aria-label="About the annual budget warning"></span></div>
+          <input type="range" id="annualWarnRange" min="1" max="100" step="1" value="90" aria-label="Annual budget warning slider">
+          <input id="annualWarn" class="slider-number" type="number" min="1" max="100" step="1" value="90" required aria-describedby="annualError">
+        </div>
+        <label class="yr-check"><input id="annualForecast" type="checkbox">Include Forecast Items</label>
+        <button class="primary-lg" type="submit" id="annualSave">Set Budget</button>
+        <button type="button" id="annualCancel" hidden>Cancel</button>
+        <button type="button" id="annualClear" hidden>Clear Budget</button>
+      </div>
+      <div class="error-message" id="annualError" role="alert"></div>
+    </form>
+    <div id="annualSummary" aria-live="polite"></div>
+  </div>
   <div class="card tracker-card" id="limitCard">
     <h2><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M3 6h17v14H5q-2 0-2-2z"/><path d="M20 6H5a2 2 0 0 1 0-4h11v4M3 4v14q0 2 2 2h15V6M21 11h-5a2 2 0 0 0 0 4h5z"/></svg>Taxable Value Limit Tracker</h2>
     <p class="note">Enter the taxable value you want to stay under. The tracker adds up estimated tax value over a rolling window of days, marks the date each time you go over the limit, and estimates the date you fall back under it if no new orders are placed. It counts back from the date in the control at the top of the page.</p>
@@ -1883,6 +1988,8 @@ const TIPS={
   searches:'Keywords you search for on Amazon Vine. Click one to open the Vine items page for it in a new tab. Saved searches stay in this browser and are included in the backup file.',
   count:'The as-of date for the 30, 60, 90 and 180 day totals and for both limit trackers. Today uses the current date. Latest Order uses the date of your newest order.',
   window:'The number of days counted in each rolling total.',
+  annualgoal:'Choose a personal taxable value target for this calendar year. The slider moves in $500 steps. Type an exact amount, including cents or values above $100,000, in the field beside it.',
+  annualwarn:'Choose the percentage of your annual budget that triggers a warning. For example, 90% of $64,000 is $57,600. This setting is independent of your rolling limits.',
   limwarn:'Shows a warning once your rolling taxable value reaches this percent of your limit. A dotted line on the chart marks the warning level.',
   warn:'Shows a warning once your rolling order count reaches this percent of your limit.',
   taxpct:'The share of your order value treated as taxable income. The estimated tax is order value multiplied by this percentage.',
@@ -3140,6 +3247,7 @@ function refreshLiveForecast(added){
  });
 }
 function renderForecast(){
+  window.refreshBudget?.();
   const fm=fcMatches(),fd=$('#fcDup');
   fd.innerHTML=fm.size?`<b>${fm.size===1?'1 forecast item already appears':fm.size+' forecast items already appear'} in your report</b>. Matching items are excluded from forecast calculations. <button id="fcDupRm">Remove ${fm.size===1?'Match':'Matches'}</button>`:'';
   const reportDates=fcReportShipments();
@@ -4418,6 +4526,7 @@ function renderElig(){
     {id:'runS',name:'Silver: Gold Upgrade Runway',sel:'#rvPickList'},
     {id:'runG',name:'Gold: Keep Gold Runway',sel:'#rvPickList'},
     {id:'dup',name:'Duplicate ASINs in Forecast',sel:'#fcTable'},
+    {id:'annualBudget',name:'Annual Taxable Value Budget',sel:'#annualCard'},
     {id:'limT',name:'Taxable Value Limit',sel:'#limTiles'},
     {id:'limQ',name:'Order Quantity Limit',sel:'#volCard'},
     {id:'tax',name:'Quarterly Estimated Tax',sel:'#taxTiles'},
@@ -4436,6 +4545,7 @@ function renderElig(){
   function compute(){
     const out=[];
     if(!orders.length||!datasets.length)return out;
+    const budgetAlert=window.annualBudgetAlert?.();if(budgetAlert)out.push(budgetAlert);
     const resources=window.vdResourceAlert?.();if(resources)out.push(resources);
     const unread=window.vdResourceUnread?.();if(unread)out.push(unread);
     const etv=window.vdETVAlert?.();if(etv)out.push(etv);
@@ -5309,12 +5419,17 @@ reportCards().forEach(c=>{
   g.innerHTML='<svg width="12" height="16" viewBox="0 0 12 16" fill="currentColor"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="9" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="9" cy="13" r="1.5"/></svg>';
   h.insertBefore(g,h.firstChild);
 });
+// Older layouts and backups identify the budget card by its original heading.
+function readLayoutSetting(key,fallback){
+  return JSON.parse(dashboardStore.getItem(key)||fallback,(_,value)=>
+    value==='Annual ETV Budget'?'Annual Taxable Value Budget':value);
+}
 const defaultLayout=getCardLayout();
-try{const sl=JSON.parse(dashboardStore.getItem('vine-layout')||'null');if(Array.isArray(sl))setCardLayout(sl);}catch(e){}
-const hiddenKeys=()=>{try{const a=JSON.parse(dashboardStore.getItem('vine-hidden')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}};
+try{const sl=readLayoutSetting('vine-layout','null');if(Array.isArray(sl))setCardLayout(sl);}catch(e){}
+const hiddenKeys=()=>{try{const a=readLayoutSetting('vine-hidden','[]');return Array.isArray(a)?a:[];}catch(e){return [];}};
 function applyHidden(){
   const hid=hiddenKeys();
-  reportCards().forEach(c=>c.classList.toggle('czhide',hid.includes(cardKey(c))));
+  reportCards().forEach(c=>c.classList.toggle('czhide',c.dataset.available==='false'||hid.includes(cardKey(c))));
   dashEl.querySelectorAll('.grid2').forEach(group=>{
     const count=[...group.children].filter(card=>isReport(card)&&!card.classList.contains('czhide')).length;
     group.hidden=count===0;
@@ -5326,7 +5441,7 @@ function applyHidden(){
 applyHidden();
 addEventListener('storage',e=>{
   if(e.key!=='vine-layout'&&e.key!=='vine-hidden'&&e.key!==null)return;
-  let sl=null;try{sl=JSON.parse(dashboardStore.getItem('vine-layout')||'null');}catch(_){}
+  let sl=null;try{sl=readLayoutSetting('vine-layout','null');}catch(_){}
   setCardLayout(Array.isArray(sl)?sl:defaultLayout);applyHidden();
 
 });
@@ -5494,6 +5609,8 @@ function czSave(order,hid){
   $('#czView').close();
 }
 function updateCustomizeRows(rows) {
+  const unavailable=new Set(reportCards().filter(c=>c.dataset.available==='false').map(cardKey));
+  rows=rows.filter(row=>{row.hidden=unavailable.has(row.dataset.k);return !row.hidden;});
   let visible = 0;
   rows.forEach((row, index) => {
     const shown = row.querySelector('input').checked;
@@ -5505,7 +5622,8 @@ function updateCustomizeRows(rows) {
   $('#czCount').textContent = `${visible} of ${rows.length} visible`;
 }
 function czBuild(reset=false) {
-  const hidden = new Set(reset?[]:hiddenKeys());
+  const unavailable=new Set(reportCards().filter(c=>c.dataset.available==='false').map(cardKey));
+  const hidden = new Set(hiddenKeys().filter(key=>!reset||unavailable.has(key)));
   const list = $('#czList');
   const grip = '<svg width="12" height="16" viewBox="0 0 12 16" fill="currentColor"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="9" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="9" cy="13" r="1.5"/></svg>';
   function arrow(direction, name) {
@@ -5542,7 +5660,9 @@ function czSubmit() {
   ul.addEventListener('change',e=>{if(e.target.matches('input'))czCommit();});
   ul.addEventListener('click',e=>{
     const b=e.target.closest('[data-mv]');if(!b||b.getAttribute('aria-disabled')==='true')return;
-    const li=b.closest('li'),d=+b.dataset.mv,sib=d<0?li.previousElementSibling:li.nextElementSibling;
+    const li=b.closest('li'),d=+b.dataset.mv;
+    let sib=d<0?li.previousElementSibling:li.nextElementSibling;
+    while(sib?.hidden)sib=d<0?sib.previousElementSibling:sib.nextElementSibling;
     if(!sib)return;
     if(d<0)ul.insertBefore(li,sib);else ul.insertBefore(sib,li);
     czCommit();b.focus();
@@ -5716,7 +5836,306 @@ function setupTiles(){
   $('#btnResetTiles').onclick=()=>{TILE_BOXES.forEach(([b])=>{try{dashboardStore.removeItem(tileStore(b));}catch(e){}});try{dashboardStore.removeItem('vine-layout');dashboardStore.removeItem('vine-hidden');}catch(e){}setCardLayout(defaultLayout);applyHidden();render();};
 }
 setupTiles();
+// Annual reports use complete, merged imports. Order dates are UTC calendar days.
+function reportYears(files){
+ return [...new Set(files.filter(f=>Number.isFinite(f.max)).map(f=>new Date(f.max).getUTCFullYear()))].sort((a,b)=>a-b);
+}
+function annualStats(rows,year,through=Date.UTC(year,11,31)){
+ const start=Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
+ const months=Array.from({length:12},()=>({orders:0,etv:0}));
+ let count=0,net=0,active=0,zero=0,cancelled=0,first=Infinity,last=-Infinity;
+ for(const o of rows){
+  if(o.fc||o.od<start||o.od>=end||o.od>through||!Number.isFinite(o.od))continue;
+  first=Math.min(first,o.od);last=Math.max(last,o.od);
+  const cents=Math.round(o.etv*100),m=months[new Date(o.od).getUTCMonth()];
+  net+=cents;m.etv+=cents;
+  if(o.cx){cancelled++;continue;}
+  count++;m.orders++;active+=cents;
+  if(!cents&&o.hasValue!==false)zero++;
+ }
+ return {count,net,average:count?Math.round(active/count):null,zero,cancelled,months,first,last};
+}
+function annualBudget(rows,forecasts,reported,settings,today){
+ const year=new Date(today).getUTCFullYear(),start=Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
+ const stats=annualStats(rows,year),days=(end-today)/DAY;
+ const from=Math.max(start,today-29*DAY);
+ let extra=0,pace=0;
+ for(const o of rows)if(!o.fc&&o.od>=from&&o.od<=today)pace+=Math.round(o.etv*100);
+ if(settings.forecast)for(const item of forecasts){
+  if(!(item.od>=start&&item.od<end)||reported.has(fcKey(item)))continue;
+  const cents=Math.round(item.val*100);
+  extra+=cents;
+  if(item.od>=from&&item.od<=today)pace+=cents;
+ }
+ const used=stats.net+extra,remaining=settings.goal-used,windowDays=(today-from)/DAY+1;
+ const pct=100*used/settings.goal;
+ return {year,days,net:stats.net,extra,used,remaining,pct,allowance:Math.max(0,Math.floor(remaining/days)),
+  projection:used+Math.round(Math.max(0,pace)*(days-1)/windowDays),windowDays,
+  status:remaining<0?'over':remaining===0?'reached':pct>=settings.warn?'near':''};
+}
+function comparisonEnd(year,cutoff){
+ if(cutoff==null)return Date.UTC(year,11,31);
+ const d=new Date(cutoff),m=d.getUTCMonth();
+ return Math.min(Date.UTC(year,m,d.getUTCDate()),Date.UTC(year,m+1,0));
+}
+function annualChange(a,b){
+ if(a==null||b==null||(!a&&b))return '—';
+ if(a===b)return '0%';
+ const p=Math.abs((b-a)/a)*100;
+ return (b>a?'↑ ':'↓ ')+(p<.1?'&lt;0.1':p.toFixed(1))+'%';
+}
+// Live limits use local today and the full merged order history, even when a report is filtered.
+function liveLimits(today,rows,forecasts,reported,includeForecast,limits,annual){
+ const year=new Date(today).getUTCFullYear(),dayMs=86400000;
+ const result={day:today};
+ const total=(list,value)=>list.reduce((n,o)=>n+value(o),0);
+ const active=rows.filter(o=>!o.fc);
+ const extra=forecasts.filter(o=>Number.isFinite(o.od)&&!reported.has(fcKey(o)));
+ const eligible=includeForecast?extra:[];
+ const inWindow=(date,w)=>date>=today-(w-1)*dayMs&&date<=today;
+ if(limits.limVal>0){
+  const days=limits.limWin;
+  const used=total(active.filter(o=>inWindow(limitDate(o),days)),o=>Math.round(o.etv*100))+
+    total(eligible.filter(o=>inWindow(o.od,days)),o=>Math.round(o.val*100));
+  result.rolling={days,used,limit:Math.round(limits.limVal*100),warn:limits.limWarn,forecast:includeForecast};
+ }
+ if(limits.ovThr>0){
+  const days=limits.ovWin;
+  const used=active.filter(o=>!o.cx&&inWindow(o.od,days)).length+eligible.filter(o=>inWindow(o.od,days)).length;
+  result.quantity={days,used,limit:limits.ovThr,warn:limits.ovWarn,forecast:includeForecast};
+ }
+ if(annual){
+  const b=annualBudget(active,forecasts,reported,annual,today);
+  result.annual={used:b.used,limit:annual.goal,warn:annual.warn,forecast:annual.forecast};
+  const spent=Math.max(0,total(active.filter(o=>o.od===today),o=>Math.round(o.etv*100))+
+    (annual.forecast?total(extra.filter(o=>o.od===today),o=>Math.round(o.val*100)):0));
+  // Reconstruct the start-of-day allowance so an order does not also reduce its own threshold.
+  result.pace={spent,allowance:Math.max(0,Math.floor((b.remaining+spent)/b.days))};
+ }
+ return result;
+}
+
+function liveBudgetAccess(paired,pulse,mode,now){
+ return !!paired&&mode==='on'&&pulse>now-95000&&pulse<=now+5000;
+}
+(function(){
+ const budget=$('#annualCard'),compare=$('#yearCompare'),base=$('#yrBase'),later=$('#yrNew'),match=$('#yrMatch');
+ const goal=$('#annualGoal'),warn=$('#annualWarn'),fc=$('#annualForecast'),error=$('#annualError');
+ const cash=n=>money(n/100),yearOf=t=>new Date(t).getUTCFullYear();
+ let years=[],metric='orders',lastDay,loadedYear,config=null,active=false,yearSignature='';
+ const budgetKey=y=>'vine-annual-budget-'+y;
+ // Annual settings stay in the form until the user saves the budget.
+ function bindAnnualRange(field,range,isMoney){
+  const min=Number(range.min),baseMax=Number(range.max);
+  function paint(){
+   const value=range.valueAsNumber;
+   range.style.setProperty('--slider-progress',100*(value-min)/(Number(range.max)-min)+'%');
+   range.setAttribute('aria-valuetext',isMoney?(value?money(value,0):'No budget'):value+'%');
+  }
+  function sync(){
+   const value=field.valueAsNumber;
+   if(!Number.isFinite(value)||!field.validity.valid){
+    if(field.value!==''||field.validity.badInput)return;
+    range.max=String(baseMax);
+    range.value=isMoney?'0':'90';
+   }else{
+    if(isMoney)range.max=String(Math.min(Math.floor(Number(field.max)/500)*500,Math.max(baseMax,Math.ceil(value/baseMax)*baseMax)));
+    range.value=String(value);
+   }
+   paint();
+  }
+  field.addEventListener('input',sync);
+  range.addEventListener('input',()=>{
+   field.value=isMoney&&range.value==='0'?'':range.value;
+   paint();
+  });
+  return sync;
+ }
+ const syncGoal=bindAnnualRange(goal,$('#annualGoalRange'),true);
+ const syncWarn=bindAnnualRange(warn,$('#annualWarnRange'),false);
+ function loadBudget(year){
+  loadedYear=year;config=null;
+  try{
+   const c=JSON.parse(dashboardStore.getItem(budgetKey(year)));
+   if(Number.isSafeInteger(c?.goal)&&c.goal>0&&c.goal<=99999999999&&Number.isInteger(c.warn)&&c.warn>=1&&c.warn<=100)config={goal:c.goal,warn:c.warn,forecast:c.forecast===true};
+  }catch{}
+  goal.value=config?(config.goal/100).toFixed(2):'';
+  warn.value=config?.warn??90;fc.checked=config?.forecast??true;error.textContent='';
+  syncGoal();syncWarn();
+ }
+ let editing=false;
+ function snapshot(){
+  const today=todayMs(),year=yearOf(today);
+  if(!orders.length||!datasets.length)return {};
+  const cfg=years.includes(year)&&loadedYear===year?config:null;
+  return liveLimits(today,orders,fcItems,fcReports,$('#fcOn').checked,trackerValues,cfg);
+ }
+ window.vdLimitSnapshot=snapshot;
+ function paintBudget(){
+  if(!active)return;
+  const today=todayMs(),year=yearOf(today);
+  if(year!==loadedYear){loadBudget(year);editing=false;}
+  const ready=years.includes(year);
+  const form=$('#annualForm'),button=$('#annualEdit'),box=$('#annualSummary');
+  form.hidden=!!config&&!editing;
+  button.hidden=!config||editing;
+  $('#annualCancel').hidden=!config;
+  $('#annualClear').hidden=!config;
+  $('#annualSave').textContent=config?'Save Budget':'Set Budget';
+  $('#annualNote').hidden=ready&&!!config;
+  $('#annualNote').textContent=ready?'Set a personal budget for your estimated taxable value in '+year+'. Your daily pace adjusts as orders come in.':'Import a '+year+' report to see this year’s remaining budget.';
+  if(!config||!ready){box.innerHTML='';delete box._rendered;return;}
+  const b=annualBudget(orders,fcItems,fcReports,config,today),s=snapshot();
+  const room=s.rolling?s.rolling.limit-s.rolling.used:Infinity;
+  const tighter=room<b.remaining,available=Math.min(room,b.remaining);
+  const daily=s.pace.allowance-s.pace.spent;
+  const tile=(name,value,detail,accent='')=>'<div class="'+accent+'"><span>'+name+'</span><strong>'+value+'</strong><small>'+detail+'</small></div>';
+  const line=s.rolling?s.rolling.days+'-day limit':'';
+  const cap=tighter?line:'Annual budget';
+  const alert=b.status==='near'?'Warning threshold reached at '+config.warn+'%':b.status==='reached'?'Budget reached':'Warning at '+config.warn+'%';
+  const html=`<div class="ab-overview"><div class="ab-detail">
+    <div class="ab-ring" role="img" aria-label="${b.pct.toFixed(1)}% of annual budget used">
+      <svg viewBox="0 0 108 108" fill="none" stroke-width="9" aria-hidden="true">
+        <circle cx="54" cy="54" r="48" stroke="var(--line)"/>
+        <circle cx="54" cy="54" r="48" stroke="${b.remaining<0?'var(--bad)':'var(--s1)'}" pathLength="100" stroke-dasharray="${Math.min(100,Math.max(0,b.pct))} 100"/>
+      </svg>
+      <b${Math.abs(b.pct)>=1000?' style="font-size:12px"':''}>${Math.abs(b.pct)>=10000?b.pct.toExponential(1):b.pct.toFixed(1)}%</b><small>used</small>
+    </div>
+    <div class="ab-numbers"><div class="ab-label">${year} ${b.remaining<0?'over budget':'budget remaining'}</div>
+    <strong class="${b.remaining<0?'ab-excess':'ab-balance'}">${cash(Math.abs(b.remaining))}</strong>
+    <div class="ab-used">${cash(b.used)} of ${cash(config.goal)} used</div>
+    <small class="${b.projection>config.goal?'ab-excess':''}">Projected year-end taxable value ${cash(b.projection)}${b.projection>config.goal?' (over budget)':''}</small></div></div>
+    <div class="ab-metrics">
+     ${s.rolling?tile(available<0?'Over Taxable Value Limit':'Taxable Value Headroom Today',cash(Math.abs(available)),cap+(available<0?' exceeded':' applies'),available<0?'ab-high':'ab-primary'):''}
+     ${tile(daily<0?'Above Daily Pace':'Daily Pace Left',cash(Math.abs(daily)),cash(s.pace.spent)+' of '+cash(s.pace.allowance)+' today',daily<0?'ab-high':'')}
+     ${s.quantity?tile(s.quantity.used>s.quantity.limit?'Orders Over Limit':'Orders Remaining',Math.abs(s.quantity.limit-s.quantity.used),s.quantity.used+' of '+s.quantity.limit+' in '+s.quantity.days+' days',s.quantity.used>=s.quantity.limit?'ab-high':''):''}
+    </div></div>
+    <div class="ab-caption">All ${year} orders · ${config.forecast?'Includes '+cash(b.extra)+' in forecasts':'Forecasts excluded'} · ${b.days} ${b.days===1?'day':'days'} left including today · ${alert}${s.rolling&&s.rolling.forecast!==config.forecast?' · Rolling limits '+(s.rolling.forecast?'include':'exclude')+' forecasts':''}</div>`;
+  if(box._rendered!==html){box.innerHTML=html;box._rendered=html;}
+ }
+ $('#annualEdit').onclick=()=>{editing=true;paintBudget();goal.focus();};
+ $('#annualCancel').onclick=()=>{editing=false;loadBudget(yearOf(todayMs()));paintBudget();$('#annualEdit').focus();};
+ function saveBudget(next){
+  const year=yearOf(todayMs());
+  if(year!==loadedYear){loadBudget(year);paintBudget();error.textContent='The budget year changed. Please enter your new budget.';return;}
+  try{
+   if(next)dashboardStore.setItem(budgetKey(year),JSON.stringify(next));
+   else dashboardStore.removeItem(budgetKey(year));
+  }catch{error.textContent='Could not save your budget. Check browser storage and try again.';return;}
+  editing=false;loadBudget(year);paintBudget();window.alertsRefresh?.();
+ }
+ $('#annualForm').addEventListener('submit',e=>{
+  e.preventDefault();if(!active)return;
+  if(!goal.validity.valid){error.textContent='Enter a budget from $0.01 to $999,999,999.99 with up to two decimal places.';goal.focus();return;}
+  if(!warn.validity.valid){error.textContent='Enter a whole warning percentage from 1 to 100.';warn.focus();return;}
+  saveBudget({goal:Math.round(goal.valueAsNumber*100),warn:warn.valueAsNumber,forecast:fc.checked});
+ });
+ $('#annualForm').addEventListener('input',()=>{error.textContent='';});
+ $('#annualClear').onclick=()=>{if(active)saveBudget(null);};
+ window.annualBudgetAlert=()=>{
+  if(!active||!config||!years.includes(loadedYear)||loadedYear!==yearOf(todayMs())||budget.classList.contains('czhide'))return;
+  const b=annualBudget(orders,fcItems,fcReports,config,todayMs());
+  if(!b.status)return;
+  const title={near:'Approaching Annual Taxable Value Budget',reached:'Annual Taxable Value Budget Reached',over:'Annual Taxable Value Budget Exceeded'}[b.status];
+  return {id:'annualBudget',card:budget,title,rows:[b.year+' · '+cash(b.used)+' of '+cash(config.goal)+' used'+(config.forecast?' including forecasts':'')+'.'],sig:[b.year,config.goal,config.warn,b.status].join('|')};
+ };
+ function drawMonths(a,b,through){
+  const data=[a,b],colors=['var(--earlier)','var(--later)'],labels=[base.value,later.value];
+  $('#yrLegend').innerHTML=labels.map((y,i)=>'<span><i style="background:'+colors[i]+'"></i>'+y+'</span>').join('');
+  const count=through==null?12:new Date(through).getUTCMonth()+1;
+  const vals=data.flatMap(d=>d.months.slice(0,count).map(m=>m[metric]));
+  const min=Math.min(0,...vals),max=Math.max(0,...vals);
+  // Keep ticks in whole orders or cents, with a baseline even for negative adjustments.
+  const target=Math.max(1,(max-min)/3),unit=10**Math.floor(Math.log10(target));
+  const interval=Math.ceil([1,2,2.5,5,10].find(n=>n*unit>=target)*unit);
+  const lo=Math.floor(min/interval)*interval,hi=Math.max(interval,Math.ceil(max/interval)*interval);
+  const y=v=>172-(v-lo)/(hi-lo)*150,step=528/count,bw=Math.min(23,step*.36);
+  const fmt=v=>metric==='orders'?String(v):cash(v);
+  let svg='<svg viewBox="0 0 620 202" role="group" aria-label="Monthly '+(metric==='orders'?'orders':'ETV')+' by year">';
+  for(let v=lo;v<=hi;v+=interval){
+   const yy=y(v);
+   svg+=`<path d="M84 ${yy}H612" stroke="var(--line)" stroke-dasharray="3 3"/><text x="77" y="${yy+4}" text-anchor="end">${metric==='orders'?v:interval%100===0?money0(v/100):cash(v)}</text>`;
+  }
+  svg+='<path d="M84 '+y(0)+'H612" stroke="var(--muted)"/>';
+  for(let m=0;m<count;m++){
+   const cx=84+(m+.5)*step;
+   svg+='<text x="'+cx+'" y="193" text-anchor="middle">'+MON[m]+'</text>';
+   data.forEach((d,i)=>{
+    const v=d.months[m][metric],x=cx+(i?2:-bw-2),yy=Math.min(y(v),y(0)),h=Math.abs(y(v)-y(0));
+    svg+=`<g tabindex="0" role="img" aria-label="${MON[m]} ${labels[i]} · ${fmt(v)}" data-m="${m}" data-y="${i}"><rect x="${x}" y="${yy}" width="${bw}" height="${h}" rx="2" fill="${colors[i]}"/><rect x="${x}" y="12" width="${bw}" height="160" fill="transparent"/></g>`;
+   });
+  }
+  const host=$('#yrBars');host.innerHTML=svg+'</svg>';
+  host.querySelectorAll('g[data-m]').forEach(g=>{
+   const m=+g.dataset.m;
+   const open=e=>showTip('<b>'+MON[m]+' · '+(metric==='orders'?'Orders':'ETV')+'</b>'+data.map((d,i)=>labels[i]+': '+fmt(d.months[m][metric])).join('<br>'),e,chartBar(g.firstElementChild,g));
+   g.onmousemove=g.onfocus=open;g.onmouseleave=g.onblur=hideTip;
+   g.onkeydown=e=>{if(e.key==='Escape')hideTip();};
+  });
+ }
+ function paintComparison(){
+  if(years.length<2)return;
+  const old=+base.value,newer=+later.value;
+  const latest=Math.max(...datasets.filter(d=>yearOf(d.max)===newer).map(d=>d.max));
+  const cutoff=match.checked?(newer===yearOf(todayMs())?Math.min(todayMs(),latest):latest):null;
+  const a=annualStats(orders,old,comparisonEnd(old,cutoff)),b=annualStats(orders,newer,comparisonEnd(newer,cutoff));
+  const period=cutoff==null?'All imported dates':'January 1 through '+MON[new Date(cutoff).getUTCMonth()]+' '+new Date(cutoff).getUTCDate()+' in both years, based on the later report’s last order';
+  $('#yrScope').textContent=period+' · Based on imported orders only. Filters and forecasts are excluded. Missing months may reflect incomplete reports.';
+  const metrics=[['Total Orders','count'],['Net ETV','net',cash],['Average ETV','average',cash],['$0 ETV Items','zero'],['Cancelled Orders','cancelled']];
+  $('#yrTable').innerHTML=`<thead><tr><th>Metric</th><th>${old}</th><th>${newer}</th><th>Change</th></tr></thead><tbody>`+metrics.map(([label,key,fmt=String])=>{
+   const x=a[key],y=b[key];
+   return '<tr><th scope="row">'+label+'</th><td>'+(x==null?'—':fmt(x))+'</td><td>'+(y==null?'—':fmt(y))+'</td><td>'+annualChange(x,y)+'</td></tr>';
+  }).join('')+'</tbody>';
+  drawMonths(a,b,cutoff);
+ }
+ function chooseYears(changed){
+  if(years.length<2)return;
+  const first=years[0],last=years.at(-1);
+  let a=+base.value,b=+later.value;
+  if(!years.includes(b)||b===first)b=last;
+  if(!years.includes(a)||a===last)a=years.at(-2);
+  if(a>=b){if(changed===base)b=years.find(y=>y>a);else a=years.filter(y=>y<b).at(-1);}
+  const options=ys=>ys.map(y=>'<option>'+y+'</option>').join('');
+  base.innerHTML=options(years.slice(0,-1));later.innerHTML=options(years.slice(1));
+  base.value=String(a);later.value=String(b);
+  $('#yrBaseLabel').hidden=$('#yrNewLabel').hidden=years.length===2;
+  paintComparison();
+ }
+ base.onchange=later.onchange=e=>chooseYears(e.target);
+ match.onchange=paintComparison;
+ $('#yrMetric').onclick=e=>{
+  const btn=e.target.closest('button[data-m]');if(!btn)return;
+  metric=btn.dataset.m;for(const b of btn.parentNode.children)b.setAttribute('aria-pressed',String(b===btn));
+  paintComparison();
+ };
+ function refresh(force=false){
+  const today=todayMs(),next=reportYears(datasets),sig=next.join(',');
+  const enabled=!!orders.length&&!!next.length&&!!window.vdAnnualAccess?.();
+  const changed=active!==enabled||sig!==yearSignature;
+  if(!changed&&!force&&lastDay===today)return;
+  const reset=yearSignature!==sig;
+  active=enabled;years=next;yearSignature=sig;lastDay=today;
+  budget.dataset.available=String(active);compare.dataset.available=String(years.length>1);
+  if(changed){
+   applyHidden();window.navBuild?.();
+   if($('#czView').open)updateCustomizeRows([...$('#czList').children]);
+  }
+  if(active)paintBudget();
+  else if(changed){editing=false;loadedYear=null;config=null;goal.value='';fc.checked=false;warn.value='90';error.textContent='';$('#annualSummary').innerHTML='';delete $('#annualSummary')._rendered;}
+  if(reset){
+   if(years.length<2){$('#yrTable').innerHTML=$('#yrBars').innerHTML=$('#yrLegend').innerHTML='';}
+   base.value=later.value='';match.checked=years.at(-1)===yearOf(today);
+   chooseYears();
+  }else if(force&&years.length>1)paintComparison();
+  if(!force)window.alertsRefresh?.();
+ }
+ window.refreshAnnual=refresh;
+ window.refreshBudget=()=>{if(active){paintBudget();window.alertsRefresh?.();}};
+ document.addEventListener('vd-reports-cleared',()=>refresh(true));
+ window.addEventListener('storage',e=>{if(e.key===budgetKey(yearOf(todayMs()))||e.key===null){loadedYear=null;refresh(true);window.alertsRefresh?.();}});
+})();
 function render(){
+  window.refreshAnnual?.(true);
   if(!orders.length){return;}
   $('#title').textContent='VineDashboard';
   $('.eyebrow').textContent='Amazon Vine ETV Tracker & Analytics';
@@ -6131,8 +6550,10 @@ const Companion=(()=>{
 
  const waitingForReport=()=>document.body.classList.contains('empty');
  let checkingLink=true,linkTimeout;
+ window.vdAnnualAccess=()=>liveBudgetAccess(connection(),Number(live?.dataset?.pulse),live?.dataset?.auto,Date.now());
  function paintLive(){
   if(!live?.dataset)return;
+  window.refreshAnnual?.();
   const paired=!!connection()&&location.hash!=='#customize';
   live.hidden=!paired;
   if(!paired){paintStatus(false);return;}
@@ -6581,6 +7002,7 @@ function receive(action,id,rows,notify=true){
    return {id:current,version:1};
   }
   if(!current||id!==current)return {error:'This dashboard needs to be connected again.'};
+  if(action==='limitSnapshot')return window.vdLimitSnapshot?.()||{};
   if(action==='check')return {version:1,ready:true,orderNames:true,forecastSync:true,reviewAlerts:true,completedReviews:true,shipping:true};
   if(waitingForReport()&&action!=='disconnect'){
    const issue='Import an itemized report to resume sync.';
