@@ -2038,6 +2038,8 @@ function trackReport(ds,legacy=false){
  const previous=log[stamp]||datasets.find(x=>x.reportStamp===stamp)?.changedAt;
  ds.reportStamp=stamp;
  ds.changedAt=[previous,legacy&&ds.changedAt,legacy&&cxHistory.last].find(t=>Number.isFinite(t)&&t>0&&t<=now)||now;
+ // Opening a saved dashboard is not a new import.
+ ds.importedAt=legacy?(Number.isFinite(ds.importedAt)&&ds.importedAt>0&&ds.importedAt<=now?ds.importedAt:ds.changedAt):now;
  log[stamp]=ds.changedAt;
  try{dashboardStore.setItem(reportLedger,JSON.stringify(Object.fromEntries(Object.entries(log).slice(-120))));}catch{}
 }
@@ -2045,38 +2047,38 @@ function currentReport(reports=datasets){
  return reports.reduce((best,d)=>!best||d.max>best.max||(d.max===best.max&&d.changedAt>best.changedAt)?d:best,null);
 }
 function reportReminder(now=Date.now()){
- // Calendar year follows the device clock. Imported order dates use UTC midnight.
- // Keep comparison reports in the dashboard, but never use them for reminders.
  const year=new Date(now).getFullYear(),start=Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
- const inYear=od=>od>=start&&od<end;
- const d=currentReport(datasets.filter(report=>inYear(report.max)));
- if(!d||!d.changedAt)return null;
- const days=Math.max(0,Math.floor((now-d.changedAt)/DAY));
- const missing=fcItems.filter(i=>inYear(i.od)&&i.detectedAt>=d.changedAt&&!reportedAsins.has(String(i.asin).trim().toUpperCase()));
- if(days<4&&!missing.length)return null;
- const level=days>=7?'warning':days>=4?'info':'orders';
- const count=missing.length;
- const title=days>=7?'Your Vine Report May Be Outdated':days>=4?'Check for a Newer Vine Report':count===1?'1 New Order Is Missing from Your Report':count+' New Orders Are Missing from Your Report';
- const rows=[];
- if(days>=4)rows.push('The latest '+year+' report data was first imported '+days+' days ago.');
- if(count){
-  const subject=days>=4?(count===1?'1 new order is':count+' new orders are'):(count===1?'This order is':'These orders are');
-  rows.push(subject+' in your forecast only. Unshipped items may appear in a later report.');
+ const reports=datasets.filter(d=>d.max>=start&&d.max<end);
+ const d=reports.reduce((best,r)=>!best||r.max>best.max||
+  (r.max===best.max&&(r.importedAt||r.changedAt)>(best.importedAt||best.changedAt))?r:best,null);
+ if(!d)return null;
+ const last=d.importedAt||d.changedAt;
+ if(!last)return null;
+ const days=Math.floor((now-last)/DAY);
+ // Allow 48 hours from confirmation. An estimated date never qualifies.
+ const due=fcItems.filter(item=>{
+  if(item.shipped!==true||!(item.od>=start&&item.od<end)||fcReports.has(fcKey(item)))return false;
+  const confirmed=item.shipConfirmedAt??item.shippedOn;
+  return Number.isFinite(confirmed)&&confirmed>last&&now-confirmed>=2*DAY;
+ });
+ if(due.length){
+  const count=due.length;
+  return {id:'reportFresh',title:'Check for a Newer Vine Report',level:'info',
+   rows:[(count===1?'One order was':count+' orders were')+' confirmed shipped at least 48 hours ago. Check your Vine account to see if your itemized report includes '+(count===1?'it.':'them.')],
+   sig:[year,d.reportStamp,last,...due.map(fcToken).sort()].join('|')};
  }
- rows.push('Download your latest itemized report from your Vine account, then import it here.');
- return {id:'reportFresh',title,rows,level,sig:[d.reportStamp,level,count,missing.reduce((n,i)=>Math.max(n,i.detectedAt),0)].join('|')};
+ if(days<7)return null;
+ return {id:'reportFresh',title:'Check for a Newer Vine Report',level:'info',
+  rows:['You last imported your '+year+' report '+days+' days ago. Check your Vine account for an updated itemized report.'],
+  sig:[year,d.reportStamp,last].join('|')};
 }
 function addDataset(ds){
  const year=new Date().getFullYear();
  const inYear=o=>o.od>=Date.UTC(year,0,1)&&o.od<Date.UTC(year+1,0,1);
- const incoming=ds.orders.filter(inYear);
- let updated=false;
- if(incoming.length&&window.vdETVAlert?.()){
-  const latest=items=>items.reduce((d,o)=>Math.max(d,o.od),0);
-  const current=datasets.map(d=>d.orders.filter(inYear)).filter(items=>items.length);
-  const stamp=reportStamp({orders:incoming});
-  updated=current.every(items=>latest(incoming)>=latest(items)&&stamp!==reportStamp({orders:items}));
- }
+ // Only a report covering the latest current-year order can acknowledge an ETV change.
+ const latest=rows=>rows.reduce((last,o)=>inYear(o)?Math.max(last,o.od):last,0);
+ const incoming=latest(ds.orders);
+ const updated=incoming>0&&window.vdETVAlert?.()&&datasets.every(d=>incoming>=latest(d.orders));
  trackReport(ds);
  datasets=datasets.filter(d=>d.name!==ds.name&&d.reportStamp!==ds.reportStamp);
  datasets.push(ds);datasets.sort((x,y)=>x.min-y.min);
@@ -2875,7 +2877,7 @@ function fcCommitReconciled(next,saved){
  try{
   const stored=JSON.parse(dashboardStore.getItem('vine-fc')||'null');
   const agrees=(rows,items)=>Array.isArray(rows)&&rows.length===items.length&&items.every((x,i)=>rows[i]&&
-   ['id','asin','name','od','sd','val','detectedAt','shipped','shippedOn'].every(k=>(rows[i][k]??null)===(x[k]??null)));
+   ['id','asin','name','od','sd','val','detectedAt','shipped','shippedOn','shipConfirmedAt'].every(k=>(rows[i][k]??null)===(x[k]??null)));
   if(!agrees(stored?.items,fcItems)||!agrees(stored?.reviewed??[],fcReviewed))throw Error();
   if(!fcSave(next,saved))throw Error();
  }catch{
@@ -2907,7 +2909,7 @@ function fcLoad(){
   try{
     const s=JSON.parse(dashboardStore.getItem('vine-fc')||'null');
     if(s){
-      const loadItems=items=>items.filter(i=>i&&typeof i.id==='string'&&typeof i.name==='string'&&typeof i.od==='number'&&typeof i.val==='number'&&isFinite(i.val)).map(i=>({id:i.id,name:i.name,asin:typeof i.asin==='string'?i.asin:'',od:i.od,sd:typeof i.sd==='number'?i.sd:null,val:i.val,...(i.shipped===true?{shipped:true,shippedOn:Number.isSafeInteger(i.shippedOn)?i.shippedOn:null}:{}),...(Number.isFinite(i.detectedAt)?{detectedAt:i.detectedAt}:{})}));
+      const loadItems=items=>items.filter(i=>i&&typeof i.id==='string'&&typeof i.name==='string'&&typeof i.od==='number'&&typeof i.val==='number'&&isFinite(i.val)).map(i=>({id:i.id,name:i.name,asin:typeof i.asin==='string'?i.asin:'',od:i.od,sd:typeof i.sd==='number'?i.sd:null,val:i.val,...(i.shipped===true?{shipped:true,shippedOn:Number.isSafeInteger(i.shippedOn)?i.shippedOn:null}:{}),...(i.shipped===true&&Number.isFinite(i.shipConfirmedAt)?{shipConfirmedAt:i.shipConfirmedAt}:{}),...(Number.isFinite(i.detectedAt)?{detectedAt:i.detectedAt}:{})}));
       if(Array.isArray(s.items))fcItems=loadItems(s.items);
       if(Array.isArray(s.reviewed))fcReviewed=loadItems(s.reviewed);
       $('#fcOn').checked=s.on!==false;
@@ -3234,7 +3236,8 @@ function fcSaveDraft(){
   const items=fcItems.map(item=>{
     if(item.id!==id)return item;
     const sd=shipped?(item.asin===asin&&item.od===od?item.sd:null):shipDate;
-    return {...item,name,asin,od,sd,val:value.valueAsNumber,shipped:shipped||undefined,shippedOn:shipped?shipDate:undefined};
+    return {...item,name,asin,od,sd,val:value.valueAsNumber,shipped:shipped||undefined,shippedOn:shipped?shipDate:undefined,
+      shipConfirmedAt:shipped?(item.shipped&&item.asin===asin&&item.od===od?item.shipConfirmedAt:Date.now()):undefined};
   });
   if(!fcSave(items)){
     fcRowErr(tr,null,'Could not save changes in this browser.');
@@ -4346,7 +4349,7 @@ function renderElig(){
     const resources=window.vdResourceAlert?.();if(resources)out.push(resources);
     const unread=window.vdResourceUnread?.();if(unread)out.push(unread);
     const etv=window.vdETVAlert?.();if(etv)out.push(etv);
-    const reminder=reportReminder();if(reminder)out.push(reminder);
+    const reminder=reportReminder();if(reminder&&(!etv||!isOn('etvChange')))out.push(reminder);
     if(window.vdInboxAlert)out.push(window.vdInboxAlert);
     const pending=[...window.vdAwaiting].filter(([id])=>reportedAsins.has(id)&&!rvSel.has(id));
     if(pending.length)out.push({id:'vineAwaiting',title:pending.length+(pending.length===1?' Product Needs a Review':' Products Need Reviews'),
@@ -4391,8 +4394,14 @@ function renderElig(){
   }
   const icoX='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   let shown=[],hidN=0,lastDismissal=[];
+  function activeReportReminder(){
+    if(!isOn('reportFresh'))return null;
+    const year=new Date().getFullYear();
+    if(!datasets.some(d=>d.max>=Date.UTC(year,0,1)&&d.max<Date.UTC(year+1,0,1)))return null;
+    return (isOn('etvChange')&&window.vdETVAlert?.())||reportReminder();
+  }
   function paintReport(){
-    const g=reportReminder(),box=$('#reportReminder');
+    const g=activeReportReminder(),box=$('#reportReminder');
     const visible=g&&isOn(g.id)&&st.dis[g.id]!==g.sig&&!(st.sn[g.id]>Date.now());
     box.hidden=!visible;
     if(!visible)return;
@@ -4401,8 +4410,8 @@ function renderElig(){
     if($('#reportCopy').textContent!==g.rows.join(' '))$('#reportCopy').textContent=g.rows.join(' ');
   }
   $('#reportImport').onclick=()=>$('#file').click();
-  $('#reportTomorrow').onclick=()=>{const date=new Date();date.setHours(24,0,0,0);st.sn.reportFresh=date.getTime();save();refresh();};
-  $('#reportDismiss').onclick=()=>{const g=reportReminder();if(g){st.dis.reportFresh=g.sig;save();refresh();}};
+  $('#reportTomorrow').onclick=()=>{const g=activeReportReminder();if(!g)return;const date=new Date();date.setHours(24,0,0,0);st.sn[g.id]=date.getTime();save();refresh();};
+  $('#reportDismiss').onclick=()=>{const g=activeReportReminder();if(g){st.dis[g.id]=g.sig;save();refresh();}};
   function refresh(){
     paintReport();
     const empty=document.body.classList.contains('empty')||document.documentElement.classList.contains('cz')||typeof orders==='undefined'||!orders.length;
@@ -4498,7 +4507,7 @@ function renderElig(){
   function buildSettings(){
     const ul=$('#alList');
     if(ul)ul.innerHTML='<li data-a="bell"><span class="czt">Show Alert Bell<small>Show the bell at the top right of the dashboard. Use the bell on each report above to turn that report\'s alerts on or off.</small></span><label class="czsw"><input type="checkbox" role="switch" aria-label="Show Alert Bell"'+((draft||st).bell?' checked':'')+'></label></li>';
-    if(ul)ul.insertAdjacentHTML('beforeend','<li data-a="reportFresh"><span class="czt">Report update reminders (current year only)</span><label class="czsw"><input type="checkbox" role="switch" aria-label="Report update reminders"'+(enabled('reportFresh')?' checked':'')+'></label></li>');
+    if(ul)ul.insertAdjacentHTML('beforeend','<li data-a="reportFresh"><span class="czt">Report update reminders (48 hours after shipment confirmation, after 7 days, or when current-year ETV changes)</span><label class="czsw"><input type="checkbox" role="switch" aria-label="Report update reminders"'+(enabled('reportFresh')?' checked':'')+'></label></li>');
     if(ul&&dashboardCore.settings.read('vd-companion-id-v1',null))ul.insertAdjacentHTML('beforeend','<li data-a="etvChange"><span class="czt">Vine Account ETV changes (current year only)</span><label class="czsw"><input type="checkbox" role="switch" aria-label="Vine Account ETV changes (current year only)"'+(enabled('etvChange')?' checked':'')+'></label></li>');
     if(ul&&dashboardCore.settings.read('vd-companion-id-v1',null))ul.insertAdjacentHTML('beforeend','<li data-a="resourceChange"><span class="czt">New and updated Vine resources</span><label class="czsw"><input type="checkbox" role="switch" aria-label="New and updated Vine resources"'+(enabled('resourceChange')?' checked':'')+'></label></li>');
     if(ul&&dashboardCore.settings.read('vd-companion-id-v1',null))ul.insertAdjacentHTML('beforeend','<li data-a="resourceUnread"><span class="czt">Vine resources not yet viewed</span><label class="czsw"><input type="checkbox" role="switch" aria-label="Vine resources not yet viewed"'+(enabled('resourceUnread')?' checked':'')+'></label></li>');
@@ -5935,16 +5944,27 @@ const Companion=(()=>{
  const live=get('Live');
  const logKey='vd-activity';
  const actions={resource:'Vine resources changed',shipment:'Shipment confirmed',order:'Added to forecast',name:'Product name updated',review:'Marked as reviewed',reviewRemoval:'Reviewed · Removed from forecast',pending:'Awaiting review',returned:'Moved back to Awaiting Review'};
- function historyRows(){
-  const data=JSON.parse(localStorage.getItem(logKey)||'[]');
-  return Array.isArray(data)?data.filter(x=>x&&Object.hasOwn(actions,x.type)&&(x.type==='resource'||C.valid(x.asin))&&Number.isFinite(x.at)).slice(0,30):[];
+ const historyLimit=30,historyAge=30*86400000;
+ function historyRows(now=Date.now(),cleanup=true){
+  const raw=localStorage.getItem(logKey);
+  if(raw===null)return [];
+  const data=JSON.parse(raw);
+  if(!Array.isArray(data))return [];
+  const cutoff=now-historyAge;
+  const rows=data.filter(x=>x&&Object.hasOwn(actions,x.type)&&(x.type==='resource'||C.valid(x.asin))&&Number.isFinite(x.at)&&x.at>cutoff).slice(0,historyLimit);
+  if(cleanup){
+   if(!rows.length)localStorage.removeItem(logKey);
+   else if(rows.length!==data.length)localStorage.setItem(logKey,JSON.stringify(rows));
+  }
+  return rows;
  }
+ try{historyRows();}catch{}
  function record(changes){
   if(!changes.length)return;
   try{
    const at=Date.now();
-   const fresh=changes.slice(0,30).map(x=>({at,type:x.type,asin:x.asin,title:String(x.title||'').slice(0,300)}));
-   localStorage.setItem(logKey,JSON.stringify([...fresh,...historyRows()].slice(0,30)));
+   const fresh=changes.slice(0,historyLimit).map(x=>({at,type:x.type,asin:x.asin,title:String(x.title||'').slice(0,300)}));
+   localStorage.setItem(logKey,JSON.stringify([...fresh,...historyRows(at,false)].slice(0,historyLimit)));
    if(dlg.open)showHistory();
   }catch{if(dlg.open)get('SyncStatus').textContent='Your changes were applied, but the history could not be saved.';}
  }
@@ -6288,7 +6308,7 @@ function refreshButton(){
   const stored=JSON.parse(dashboardStore.getItem('vine-fc')||'null');
   if((!stored&&fcItems.length)||(stored&&stored.items?.length!==fcItems.length)||fcItems.some((item,i)=>{
    const other=stored.items[i];
-   return !other||['id','name','asin','val','od','sd','shipped','shippedOn'].some(k=>(other[k]??null)!==(item[k]??null));
+   return !other||['id','name','asin','val','od','sd','shipped','shippedOn','shipConfirmedAt'].some(k=>(other[k]??null)!==(item[k]??null));
   }))return {filled:0,issue:'Forecast data changed. Refresh the dashboard before retrying.'};
   for(const item of additions)next.push({...item,id:fcId(),detectedAt:Date.now()});
   if(!fcSave(next))return {filled:0,issue:'Unable to save forecast items. Check browser storage.'};
@@ -6332,12 +6352,12 @@ function syncShipments(rows,notify){
   const asin=String(item.asin||'').trim().toUpperCase(),r=observations.get(asin);
   if(!r||item.shipped&&r.date===null)return item;
   changes.push({type:'shipment',asin,title:item.name});
-  return {...item,shipped:true,shippedOn:r.date};
+  return {...item,shipped:true,shippedOn:r.date,shipConfirmedAt:item.shipConfirmedAt??Date.now()};
  });
  if(!changes.length)return {shipped:0};
  const stored=JSON.parse(dashboardStore.getItem('vine-fc')||'null')?.items;
  if(!Array.isArray(stored)||stored.length!==fcItems.length||fcItems.some((x,i)=>!stored[i]||
-  ['id','name','asin','val','od','sd','shipped','shippedOn'].some(k=>(stored[i][k]??null)!==(x[k]??null))))
+  ['id','name','asin','val','od','sd','shipped','shippedOn','shipConfirmedAt'].some(k=>(stored[i][k]??null)!==(x[k]??null))))
   return {issue:'Your forecast changed in another tab. Refresh the dashboard and retry.'};
  if(!fcSave(next))return {issue:'Could not save shipment updates.'};
  fcItems=next;record(changes);
@@ -6445,7 +6465,7 @@ window.vdETVAlert=()=>{
  return {id:'etvChange',sig:v.change,title:'Your Vine ETV Has Changed',rows:[
   v.year+' estimated taxable value '+(delta>0?'increased':'decreased')+' by '+usd(Math.abs(delta))+'.',
   'Previous ETV '+usd(v.previous)+' · Current ETV '+usd(v.cents),
-  'Your itemized report may have been updated. Check Vine Account for a newer download.'
+  'Check your Vine account for a newer itemized report.'
  ]};
 };
 window.vdETVImport=(year)=>{
