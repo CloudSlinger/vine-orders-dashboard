@@ -2710,7 +2710,7 @@ function fcFillReportNames(){
  if(next===fcItems)return false;
  return fcCommitReconciled(next,fcReviewed);
 }
-function fcReconcileReviews(){
+function fcReconcileReviews(onRemoval=fcReconcileReviews.onRemoval){
  if(fcEditId!=null)return false;
  const removed=fcItems.filter(i=>fcAlreadyReviewed(i.asin));
  const restored=fcReviewed.filter(i=>!fcAlreadyReviewed(i.asin));
@@ -2721,7 +2721,13 @@ function fcReconcileReviews(){
  const active=new Set(next.map(key));
  for(const item of restored)if(!active.has(key(item))){next.push(item);active.add(key(item));}
  saved.push(...removed);
- return fcCommitReconciled(restored.length?fcNamesFromReport(next):next,saved);
+ if(!fcCommitReconciled(restored.length?fcNamesFromReport(next):next,saved))return false;
+ if(removed.length){
+  const entries=removed.map(i=>({type:'reviewRemoval',asin:key(i),title:i.name}));
+  if(onRemoval)onRemoval(entries);
+  else (fcReconcileReviews.pending??=[]).push(...entries);
+ }
+ return true;
 }
 function fcCommitReconciled(next,saved){
  try{
@@ -5631,7 +5637,7 @@ const Companion=(()=>{
  // The isolated Companion listener supplies status for this paired document only.
  const live=get('Live');
  const logKey='vd-activity';
- const actions={shipment:'Shipment confirmed',order:'Added to forecast',name:'Product name updated',review:'Marked as reviewed',pending:'Awaiting review',returned:'Moved back to Awaiting Review'};
+ const actions={shipment:'Shipment confirmed',order:'Added to forecast',name:'Product name updated',review:'Marked as reviewed',reviewRemoval:'Reviewed · Removed from forecast',pending:'Awaiting review',returned:'Moved back to Awaiting Review'};
  function historyRows(){
   const data=JSON.parse(localStorage.getItem(logKey)||'[]');
   return Array.isArray(data)?data.filter(x=>x&&Object.hasOwn(actions,x.type)&&C.valid(x.asin)&&Number.isFinite(x.at)).slice(0,30):[];
@@ -5645,6 +5651,12 @@ const Companion=(()=>{
    if(dlg.open)showHistory();
   }catch{if(dlg.open)get('SyncStatus').textContent='Your changes were applied, but the history could not be saved.';}
  }
+ function connectRemovalHistory(){
+  if(typeof fcReconcileReviews!=='function')return;
+  fcReconcileReviews.onRemoval=record;
+  if(fcReconcileReviews.pending?.length)record(fcReconcileReviews.pending.splice(0));
+ }
+ connectRemovalHistory();
  function cleanTitle(text){return String(text||'').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#39;/g,"'");}
  function showHistory(){
   const list=get('History');list.replaceChildren();
@@ -5682,7 +5694,7 @@ const Companion=(()=>{
   get('State').setAttribute?.('data-tone',!connected?'offline':problem||waiting&&!auto?'wait':'ok');
   get('Mode').textContent=!connected?'Dashboard Disconnected':problem?'Sync Paused':'Connected · Auto Sync '+(auto?'On':'Off');
   const activity=[];
-  if(checkAt&&checkAt>=last)activity.push(checkPage+' Checked '+new Date(checkAt).toLocaleString()+' · '+checkDetail);
+  if(checkAt&&checkAt>=last)activity.push(checkPage+' Checked '+new Date(checkAt).toLocaleString()+(checkDetail?' · '+checkDetail:''));
   if(last)activity.push('Last Sync '+new Date(last).toLocaleString());
   get('Last').textContent=connected?activity.join(' · '):'';
   const amount=waiting+(waiting===1?' change is waiting.':' changes are waiting.');
@@ -5740,9 +5752,9 @@ const Companion=(()=>{
     if(checkPage==='Order History'&&checkDetail==='Shipment Details Unavailable')parts.push('Could Not Read Shipment Details');
     else if(skipped)parts.push(skipped[1]+' Skipped · See Sync Activity');
     else if(checkDetail.startsWith('Load an itemized'))parts.push('Import a Report');
-    else parts.push(checkPage+' Checked '+when,checkDetail);
+    else {parts.push(checkPage+' Checked '+when);if(checkDetail)parts.push(checkDetail);}
    }
-   else if(last)parts.push('Last Synced '+when);
+   else if(last)parts.push((Number(live.dataset.nameUpdatedAt)===last?'Product Name Updated ':'Last Synced ')+when);
    else if(auto)parts.push('Open Vine Orders or Reviews to Check for Updates');
   }
   if(connected&&waiting)parts.push(waiting+' Pending');
@@ -6040,8 +6052,14 @@ function receive(action,id,rows,notify=true){
   }
   if(!current||id!==current)return {error:'This dashboard needs to be connected again.'};
   if(action==='check')return {version:1,ready:true,orderNames:true,forecastSync:true,reviewAlerts:true,completedReviews:true,shipping:true};
+  if(action==='accountVisit'){checked('Account','');return {checked:true};}
+  if(action==='queueCheck'){
+   const queues={potluck:'Recommended for You',last_chance:'Available for All',encore:'Additional Items'};
+   if(typeof rows!=='string'||!Object.hasOwn(queues,rows))return {error:'Invalid Vine queue.'};
+   checked(queues[rows],'');return {checked:true};
+  }
   if(action==='shipmentCheck'){
-   const detail={none:'No New Shipments',empty:'No Pending Items',unreadable:'Shipment Details Unavailable'};
+   const detail={none:'',empty:'No Pending Items',unreadable:'Shipment Details Unavailable'};
    if(!Object.hasOwn(detail,rows))return {error:'Invalid shipment status.'};
    checked('Order History',detail[rows]);return {checked:true};
   }
@@ -6066,7 +6084,15 @@ function receive(action,id,rows,notify=true){
     window.vdSavePicks(new Set([...rvSel,...add]));
     for(const asin of add)rvSel.add(asin);
    }
-   if(fcReconcileReviews())refreshLiveForecast(1);
+   const removals=[];
+   const reconciled=fcReconcileReviews(entries=>removals.push(...entries));
+   const removedIds=new Set(removals.map(x=>x.asin));
+   for(const entry of removals){
+    const name=byAsin.get(entry.asin)?.[0]?.name;
+    if(name&&missingForecastName({asin:entry.asin,name:entry.title},entry.asin))entry.title=name;
+   }
+   record([...removals,...add.filter(asin=>!removedIds.has(asin)).map(asin=>({type:'review',asin,title:byAsin.get(asin)?.[0]?.name}))]);
+   if(reconciled)refreshLiveForecast(1);
    const cleared=[...ids].some(id=>window.vdAwaiting.has(id));
    if(cleared){
     const pending=new Map(window.vdAwaiting);
@@ -6074,7 +6100,6 @@ function receive(action,id,rows,notify=true){
     localStorage.setItem('vd-awaiting',JSON.stringify([...pending]));
     window.vdAwaiting=pending;
    }
-   if(add.length)record(add.map(asin=>({type:'review',asin,title:byAsin.get(asin)?.[0]?.name})));
    if(add.length||cleared){
     const draw=()=>{
      if(typeof renderReview==='function'){
@@ -6089,7 +6114,8 @@ function receive(action,id,rows,notify=true){
    }
    const message=[add.length?add.length+' marked reviewed.':'',ids.size-add.length-skipped?(ids.size-add.length-skipped)+' already reviewed.':'',skipped?skipped+' skipped without a unique, active report match.':''].filter(Boolean).join(' ');
    if(dlg.open&&skipped)get('SyncStatus').textContent=skipped+' could not be matched to a single active order in your report.';
-   return {marked:add.length,skipped,message};
+   if(!add.length&&!cleared)checked('Reviewed',skipped?skipped+' Skipped':'');
+   return {marked:add.length,skipped,message,cleared};
   }
   if(action==='reviewAlerts'){
    if(!Array.isArray(rows)||rows.length>500||rows.some(r=>!r||!C.valid(r.asin)||typeof r.title!=='string'||r.title.length>180))return {error:'Invalid review list.'};
@@ -6142,18 +6168,17 @@ function receive(action,id,rows,notify=true){
     window.alertsRefresh?.();
     if(notify){for(const id of fresh)pendingNotices.add(id);queueSummary({});}
    }
-   if(rows.length&&!fresh.length)checked('Awaiting Review','No New Alerts');
+   if(rows.length&&!fresh.length)checked('Awaiting Review','');
    return {added:fresh.length,returned:returned.size};
   }
   if(action==='productMatch'){
    if(typeof rows!=='string'||!C.valid(rows))return {eligible:false};
    const eligible=fcItems.some(item=>missingForecastName(item,rows));
-   if(!eligible)checked('Product','No Forecast Name Needed');
    return {eligible};
   }
   if(action==='forecastPreview'){
    const preview=fillNames(rows,'preview');
-   if(rows?.length&&preview.matches?.length===0)checked('Orders',preview.note||'No Changes Needed');
+   if(rows?.length&&preview.matches?.length===0)checked('Orders',preview.note||'');
    return preview;
   }
   if(action==='forecastSync'){
