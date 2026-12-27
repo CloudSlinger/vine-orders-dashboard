@@ -1001,6 +1001,7 @@ html.nv-min .nv-foot .nv-item{flex:none;width:46px;padding:0}
 #alertPanel .al-top button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;background:transparent;color:var(--text2);border-radius:var(--btn-radius) !important}
 #alertPanel .al-top button:hover{background:var(--s1soft);color:var(--s1)}
 .al-body{overflow-y:auto;padding:6px 8px;flex:1}
+.al-g.etv-info{background:color-mix(in srgb,#3286d4 9%,var(--surface));border-left:3px solid #3286d4}
 .al-g{padding:10px 10px 8px;border-bottom:1px solid var(--grid)}
 .al-g:last-child{border-bottom:0}
 #alertPanel .al-go{border:0;background:none;padding:0;text-align:left;color:var(--text);font:inherit;font-size:14px;cursor:pointer;border-radius:6px !important}
@@ -1021,6 +1022,20 @@ html.nv-min .nv-foot .nv-item{flex:none;width:46px;padding:0}
 #alList li:hover,#alList li:focus-within{background:var(--surface2)}
 #alList .czt{font-size:14px;font-weight:600}
 #alList .czt small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;color:var(--text2)}
+#navOptions{margin-top:16px}
+.nv-option{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;cursor:pointer;font-size:14px;font-weight:600}
+.nv-option small{display:block;margin-top:3px;font-size:12.5px;font-weight:400;color:var(--text2)}
+/* Keep the original dashboard gutter while the labels overlay the page. */
+html.nv-peek{--navw:72px}
+html.nv-peek #sideNav{width:280px;box-shadow:0 8px 24px rgba(30,18,55,.16)}
+html.nv-peek:not(.nv-r) #navMin .nvi{transform:scaleX(-1)}
+html.nv-peek.nv-r #navMin .nvi{transform:none}
+@media(prefers-reduced-motion:no-preference){
+ html.nv-peek #sideNav{animation:nvReveal 170ms ease-out}
+ html.nv-peek.nv-r #sideNav{animation-name:nvRevealRight}
+ @keyframes nvReveal{from{clip-path:inset(0 calc(100% - 72px) 0 0)}to{clip-path:inset(0)}}
+ @keyframes nvRevealRight{from{clip-path:inset(0 0 0 calc(100% - 72px))}to{clip-path:inset(0)}}
+}
 #alPanel{margin-top:16px}
 html.cz #alertWrap,html:not(.cz) #alPanel{display:none !important}
 @media print{#alertWrap{display:none !important}}
@@ -1557,6 +1572,10 @@ Required Notice: © 2026 CloudSlinger · VineDashboard
     <div class="cz-panel-head"><h2>Reports</h2><span id="czCount"></span></div>
     <ul id="czList"></ul>
   </div>
+  <div class="cz-panel" id="navOptions">
+    <div class="cz-panel-head"><h2>Navigation</h2></div>
+    <label class="nv-option" for="navEdge"><span>Expand Minimized Navigation on Hover<small>Pause at the screen edge beside the icons to open the panel. Move away to minimize it again.</small></span><span class="czsw"><input type="checkbox" role="switch" id="navEdge" checked></span></label>
+  </div>
   <div class="cz-panel" id="alPanel"><div class="cz-panel-head"><h2>Alert Bell</h2><span>Per-report alerts are set with the bell on each report above</span></div><ul id="alList"></ul></div>
   <p class="czsaved" id="czSaved" role="status"></p>
 </section>
@@ -1949,9 +1968,20 @@ function reportReminder(now=Date.now()){
  return {id:'reportFresh',title,rows,level,sig:[d.reportStamp,level,count,missing.reduce((n,i)=>Math.max(n,i.detectedAt),0)].join('|')};
 }
 function addDataset(ds){
+ const year=new Date().getFullYear();
+ const inYear=o=>o.od>=Date.UTC(year,0,1)&&o.od<Date.UTC(year+1,0,1);
+ const incoming=ds.orders.filter(inYear);
+ let updated=false;
+ if(incoming.length&&window.vdETVAlert?.()){
+  const latest=items=>items.reduce((d,o)=>Math.max(d,o.od),0);
+  const current=datasets.map(d=>d.orders.filter(inYear)).filter(items=>items.length);
+  const stamp=reportStamp({orders:incoming});
+  updated=current.every(items=>latest(incoming)>=latest(items)&&stamp!==reportStamp({orders:items}));
+ }
  trackReport(ds);
  datasets=datasets.filter(d=>d.name!==ds.name&&d.reportStamp!==ds.reportStamp);
  datasets.push(ds);datasets.sort((x,y)=>x.min-y.min);
+ if(updated)window.vdETVImport?.(year);
 }
 
 function resetUI(){
@@ -3434,7 +3464,7 @@ function downloadBackup(){
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 function wipeEverything(){
-  try{dashboardStore.removeItem(reportLedger);dashboardStore.removeItem('vd-awaiting');window.vdAwaiting?.clear();dashboardStore.removeItem("vd-activity");dashboardStore.removeItem("vd-last-sync");dashboardStore.removeItem("companion-inbox-v1");dashboardStore.removeItem("vd-companion-id-v1");}catch(_){}
+  try{dashboardStore.removeItem('vd-account-change-v1');dashboardStore.removeItem(reportLedger);dashboardStore.removeItem('vd-awaiting');window.vdAwaiting?.clear();dashboardStore.removeItem("vd-activity");dashboardStore.removeItem("vd-last-sync");dashboardStore.removeItem("companion-inbox-v1");dashboardStore.removeItem("vd-companion-id-v1");}catch(_){}
   try{dashboardStore.keys().filter(k=>k.indexOf('vine-')===0).forEach(k=>dashboardStore.removeItem(k));}catch(e){}
   document.querySelectorAll('input,select,textarea').forEach(el=>{
     if(el.type==='file')return;
@@ -4173,6 +4203,7 @@ function renderElig(){
   function compute(){
     const out=[];
     if(!orders.length||!datasets.length)return out;
+    const etv=window.vdETVAlert?.();if(etv)out.push(etv);
     const reminder=reportReminder();if(reminder)out.push(reminder);
     if(window.vdInboxAlert)out.push(window.vdInboxAlert);
     const pending=[...window.vdAwaiting].filter(([id])=>reportedAsins.has(id)&&!rvSel.has(id));
@@ -4249,7 +4280,7 @@ function renderElig(){
     if(!panel.hidden)drawPanel();
   }
   function drawPanel(){
-    const g=shown.map((x,i)=>`<section class="al-g" data-i="${i}"><div class="al-h"><button type="button" class="al-go" data-act="go"><b>${esc(x.title)}</b></button></div><ul>${x.rows.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="al-a"><button type="button" data-act="dis">Dismiss</button><button type="button" data-act="sn">Snooze 1 Day</button><button type="button" data-act="off">Turn Off This Alert</button></div></section>`).join('');
+    const g=shown.map((x,i)=>`<section class="al-g${x.id==='etvChange'?' etv-info':''}" data-i="${i}"><div class="al-h"><button type="button" class="al-go" data-act="go"><b>${esc(x.title)}</b></button></div><ul>${x.rows.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="al-a">${x.id==='etvChange'?'<button type="button" data-act="account">Open Vine Account ↗</button><button type="button" data-act="import">Import Report</button><button type="button" data-act="dis">Dismiss</button>':'<button type="button" data-act="dis">Dismiss</button><button type="button" data-act="sn">Snooze 1 Day</button><button type="button" data-act="off">Turn Off This Alert</button>'}</div></section>`).join('');
     const undo=lastDismissal.length?`<div class="al-foot al-undo"><span role="status">${lastDismissal.length} ${lastDismissal.length===1?'alert':'alerts'} dismissed.</span><button type="button" data-act="undoAll">Undo</button></div>`:'';
     const dismiss=shown.length?'<button type="button" data-act="dismissAll">Dismiss All</button>':'';
     panel.innerHTML=`<div class="al-top"><b>Alerts</b><button type="button" id="alClose" aria-label="Close Alerts" title="Close">${icoX}</button></div><div class="al-body">${g||'<p class="al-none">No alerts to show.</p>'}</div>${undo}<div class="al-foot"><button type="button" data-act="set">Alert Settings</button>${hidN?`<button type="button" data-act="show">Show ${hidN} Hidden</button>`:''}${dismiss}</div>`;
@@ -4262,6 +4293,10 @@ function renderElig(){
     e.stopPropagation();
     if(e.target.closest('#alClose')){open(false);btn.focus();return;}
     const b=e.target.closest('button[data-act]');if(!b)return;const act=b.dataset.act,sec=b.closest('.al-g'),g=sec?shown[+sec.dataset.i]:null;
+    if(g?.id==='etvChange'){
+     if(act==='account'||act==='go'){open(false);window.open('https://www.amazon.com/vine/account','_blank','noopener,noreferrer');return;}
+     if(act==='import'){open(false);$('#file').click();return;}
+    }
     if(act==='go'&&g?.id==='reportFresh'){
      open(false);$('#reportReminder').scrollIntoView({behavior:still()?'auto':'smooth',block:'center'});$('#reportImport').focus({preventScroll:true});return;
     }
@@ -4313,6 +4348,7 @@ function renderElig(){
     const ul=$('#alList');
     if(ul)ul.innerHTML='<li data-a="bell"><span class="czt">Show Alert Bell<small>Show the bell at the top right of the dashboard. Use the bell on each report above to turn that report\'s alerts on or off.</small></span><label class="czsw"><input type="checkbox" role="switch" aria-label="Show Alert Bell"'+(st.bell?' checked':'')+'></label></li>';
     if(ul)ul.insertAdjacentHTML('beforeend','<li data-a="reportFresh"><span class="czt">Report update reminders (current year only)</span><label class="czsw"><input type="checkbox" role="switch" aria-label="Report update reminders"'+(isOn('reportFresh')?' checked':'')+'></label></li>');
+    if(ul&&dashboardCore.settings.read('vd-companion-id-v1',null))ul.insertAdjacentHTML('beforeend','<li data-a="etvChange"><span class="czt">Vine Account ETV changes (current year only)</span><label class="czsw"><input type="checkbox" role="switch" aria-label="Vine Account ETV changes (current year only)"'+(isOn('etvChange')?' checked':'')+'></label></li>');
     if(ul&&dashboardCore.settings.read('vd-companion-id-v1',null))ul.insertAdjacentHTML('beforeend','<li data-a="inboxSync"><span class="czt">Sync activity alerts</span><label class="czsw"><input type="checkbox" role="switch" aria-label="Sync activity alerts"'+(isOn('inboxSync')?' checked':'')+'></label></li>');
     document.querySelectorAll('#czList li').forEach(li=>{
       const slot=li.querySelector('.czbl');if(!slot)return;
@@ -4323,7 +4359,7 @@ function renderElig(){
   }
   window.alertsBuild=buildSettings;
   $('#alList').addEventListener('change',e=>{
-    const li=e.target.closest('li');if(['inboxSync','reportFresh'].includes(li?.dataset.a)){st.off[li.dataset.a]=!e.target.checked;save();refresh();return;}
+    const li=e.target.closest('li');if(['inboxSync','reportFresh','etvChange'].includes(li?.dataset.a)){st.off[li.dataset.a]=!e.target.checked;save();refresh();return;}
     if(!li||li.dataset.a!=='bell')return;st.bell=e.target.checked;save();
   });
   $('#czList').addEventListener('click',e=>{
@@ -4350,19 +4386,86 @@ function renderElig(){
   try{const v=JSON.parse(dashboardStore.getItem('vine-nav')||'null');if(v&&typeof v==='object'){if(typeof v.o==='boolean')pref.o=v.o;if(v.s==='r')pref.s='r';if(v.m===true)pref.m=true;}}catch(_){}
   const isOpen=()=>pref.o===null?wide.matches:pref.o;
   const save=()=>{try{dashboardStore.setItem('vine-nav',JSON.stringify({o:isOpen(),s:pref.s,m:pref.m}));}catch(_){}};
-  let searchExpanded=false;
+  const edgeSetting=$('#navEdge'),edgeKey='vine-nav-edge';
+  const hover=window.matchMedia('(any-hover:hover) and (any-pointer:fine)');
+  try{edgeSetting.checked=dashboardStore.getItem(edgeKey)!=='off';}catch{}
+  let searchExpanded=false,inside=false,openTimer,closeTimer,railTop=0;
+  function cancelOpen(){clearTimeout(openTimer);openTimer=null;}
+  function cancelClose(){clearTimeout(closeTimer);closeTimer=null;}
+  function preview(){
+    cancelOpen();cancelClose();
+    if(!pref.m||searchExpanded||!isOpen())return;
+    railTop=list.scrollTop;searchExpanded=true;apply();list.scrollTop=railTop;
+  }
   function restoreRail(){
+    cancelOpen();cancelClose();
     if(!searchExpanded)return;
     const focused=nav.contains(document.activeElement);
     searchExpanded=false;
     if(qEl.value){qEl.value='';navRender();}
-    apply();
+    apply();list.scrollTop=railTop;
     if(focused&&isOpen())$('#navFind').focus({preventScroll:true});
   }
+  let scrollUntil=0,dragging=false;
+  function guardScroll(){
+    cancelOpen();scrollUntil=Date.now()+450;
+  }
+  function overList(e){
+    const box=list.getBoundingClientRect();
+    return e.clientY>=box.top&&e.clientY<box.bottom;
+  }
+  function queueClose(){
+    cancelClose();
+    if(!searchExpanded||inside||dragging)return;
+    closeTimer=setTimeout(()=>{
+      if(!inside&&!dragging&&document.activeElement!==qEl&&document.activeElement!==qx)restoreRail();
+    },350);
+  }
+  function edgeMove(e){
+    if(dragging&&e.pointerType==='mouse'&&!e.buttons)endDrag();
+    if(e.pointerType!=='mouse'||!hover.matches||!edgeSetting.checked||e.buttons||!isOpen()||!pref.m||searchExpanded){cancelOpen();return;}
+    if(dragging||Date.now()<scrollUntil){cancelOpen();return;}
+    const right=pref.s==='r',bounds=nav.getBoundingClientRect();
+    const x=right?bounds.right-e.clientX:e.clientX-bounds.left;
+    // Leave the actual scrollbar and a small buffer alone, including overlay scrollbars.
+    const gutter=right&&overList(e)&&list.scrollHeight>list.clientHeight
+      ?Math.max(12,list.offsetWidth-list.clientWidth+2):0;
+    const limit=right?Math.min(28,gutter+14):12;
+    if(x<gutter||x>limit){cancelOpen();return;}
+    if(openTimer==null)openTimer=setTimeout(preview,250);
+  }
+  nav.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){inside=true;cancelClose();edgeMove(e);}});
+  nav.addEventListener('pointermove',edgeMove);
+  nav.addEventListener('wheel',guardScroll,{passive:true});
+  list.addEventListener('scroll',()=>{if(pref.m&&!searchExpanded)guardScroll();},{passive:true});
+  nav.addEventListener('pointerdown',e=>{
+    cancelOpen();
+    if(e.pointerType==='mouse'&&overList(e)){
+      dragging=true;cancelClose();
+    }
+  });
+  function endDrag(){
+    if(!dragging)return;
+    dragging=false;guardScroll();queueClose();
+  }
+  window.addEventListener('pointerup',endDrag,true);
+  window.addEventListener('pointercancel',endDrag,true);
+  window.addEventListener('mouseup',endDrag,true);
+  nav.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){inside=false;cancelOpen();queueClose();}});
+  nav.addEventListener('focusout',queueClose);
+  window.addEventListener('blur',()=>{inside=false;dragging=false;cancelOpen();queueClose();});
+  edgeSetting.addEventListener('change',()=>{
+    try{dashboardStore.setItem(edgeKey,edgeSetting.checked?'on':'off');$('#czSaved').textContent='Navigation preference saved.';}
+    catch{edgeSetting.checked=!edgeSetting.checked;$('#czSaved').textContent='Could not save the navigation preference.';}
+    restoreRail();
+  });
+  window.addEventListener('storage',e=>{
+    if(e.key===edgeKey||e.key===null){edgeSetting.checked=e.newValue!=='off';restoreRail();}
+  });
   function apply(){
     const minimized=pref.m&&!searchExpanded,o=isOpen(),r=pref.s==='r';
-    root.classList.toggle('nv-open',o);root.classList.toggle('nv-r',r);root.classList.toggle('nv-min',minimized);
-    const mb=$('#navMin');mb.title=minimized?'Expand':'Minimize';mb.setAttribute('aria-label',minimized?'Expand Navigation':'Minimize Navigation');mb.setAttribute('aria-pressed',String(minimized));$('#navFind').hidden=!minimized;
+    root.classList.toggle('nv-open',o);root.classList.toggle('nv-r',r);root.classList.toggle('nv-min',minimized);root.classList.toggle('nv-peek',searchExpanded);
+    const mb=$('#navMin');mb.title=searchExpanded?'Keep Expanded':pref.m?'Expand':'Minimize';mb.setAttribute('aria-label',searchExpanded?'Keep Navigation Expanded':pref.m?'Expand Navigation':'Minimize Navigation');mb.setAttribute('aria-pressed',String(pref.m));$('#navFind').hidden=!minimized;
     nav.inert=!o;nav.setAttribute('aria-hidden',String(!o));
     tab.setAttribute('aria-expanded',String(o));tab.hidden=false;
     scrim.hidden=!(o&&!wide.matches);
@@ -4373,10 +4476,9 @@ function renderElig(){
   tab.addEventListener('click',()=>setOpen(true,true));
   $('#navClose').addEventListener('click',()=>setOpen(false,true));
   scrim.addEventListener('click',()=>setOpen(false));
-  $('#navSide').addEventListener('click',()=>{pref.s=pref.s==='r'?'l':'r';pref.o=true;save();apply();});
-  $('#navMin').addEventListener('click',()=>{if(searchExpanded){restoreRail();return;}pref.m=!pref.m;save();apply();});
-  $('#navFind').addEventListener('click',()=>{searchExpanded=pref.m;apply();$('#navQ').focus({preventScroll:true});});
-  nav.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')restoreRail();});
+  $('#navSide').addEventListener('click',()=>{restoreRail();pref.s=pref.s==='r'?'l':'r';pref.o=true;save();apply();});
+  $('#navMin').addEventListener('click',()=>{cancelOpen();cancelClose();searchExpanded=false;pref.m=!pref.m;if(pref.m&&qEl.value){qEl.value='';navRender();}save();apply();});
+  $('#navFind').addEventListener('click',()=>{preview();qEl.focus({preventScroll:true});});
   document.addEventListener('pointerdown',e=>{if(searchExpanded&&!nav.contains(e.target))restoreRail();});
   const navTop=$('#navTop');
   function syncNavTop(){navTop.disabled=window.scrollY<=0;}
@@ -4388,8 +4490,8 @@ function renderElig(){
     heading.focus({preventScroll:true});
     window.scrollTo({top:0,behavior:still.matches?'instant':'smooth'});
   });
-  $('#navCust').addEventListener('click',()=>$('#btnCustomize').click());
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()&&!wide.matches&&nav.contains(document.activeElement))setOpen(false,true);});
+  $('#navCust').addEventListener('click',()=>{restoreRail();$('#btnCustomize').click();});
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;if(searchExpanded)restoreRail();else if(isOpen()&&!wide.matches&&nav.contains(document.activeElement))setOpen(false,true);});
   (wide.addEventListener?wide.addEventListener('change',apply):wide.addListener(apply));
   let cards=[];
   window.navBuild=function(){
@@ -6038,6 +6140,49 @@ function syncShipments(rows,notify){
  if(notify)queueSummary({shipped:changes.length});
  return {shipped:changes.length};
 }
+// Store only the latest current-year observation and its pending change locally.
+const etvKey='vd-account-change-v1';
+function etvState(){
+ try{
+  const v=JSON.parse(localStorage.getItem(etvKey)||'null');
+  if(v&&v.year===new Date().getFullYear()&&v.id===connection()&&Number.isSafeInteger(v.cents))return v;
+ }catch{}
+ return null;
+}
+function observeETV(value){
+ const {year,cents,loaded}=value||{};
+ if(year!==new Date().getFullYear()||!Number.isSafeInteger(cents)||!Number.isFinite(loaded)||loaded<=0)return;
+ const prior=etvState();
+ // Older tabs can regain focus after a newer Account page has been checked.
+ if(prior&&loaded<prior.loaded)return;
+ const next={year,cents,loaded,id:connection()};
+ if(prior&&prior.cents!==cents){
+  next.previous=prior.cents;
+  next.change=crypto.randomUUID();
+ }else if(prior?.change){
+  next.previous=prior.previous;next.change=prior.change;
+ }
+ localStorage.setItem(etvKey,JSON.stringify(next));
+ window.alertsRefresh?.();
+}
+window.vdETVAlert=()=>{
+ const v=etvState();
+ if(!v?.change||!Number.isSafeInteger(v.previous)||v.previous===v.cents)return null;
+ const usd=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+ const delta=v.cents-v.previous;
+ return {id:'etvChange',sig:v.change,title:'Your Vine ETV Has Changed',rows:[
+  v.year+' estimated taxable value '+(delta>0?'increased':'decreased')+' by '+usd(Math.abs(delta))+'.',
+  'Previous ETV '+usd(v.previous)+' · Current ETV '+usd(v.cents),
+  'Your itemized report may have been updated. Check Vine Account for a newer download.'
+ ]};
+};
+window.vdETVImport=(year)=>{
+ const v=etvState();
+ if(!v?.change||year!==v.year)return;
+ delete v.change;delete v.previous;
+ try{localStorage.setItem(etvKey,JSON.stringify(v));}catch{}
+};
+window.addEventListener('storage',e=>{if(e.key===etvKey)window.alertsRefresh?.();});
 function receive(action,id,rows,notify=true){
  if(location.protocol!=='file:'||location.hash==='#customize')return {error:'Open the local dashboard in normal view.'};
  try{
@@ -6052,7 +6197,10 @@ function receive(action,id,rows,notify=true){
   }
   if(!current||id!==current)return {error:'This dashboard needs to be connected again.'};
   if(action==='check')return {version:1,ready:true,orderNames:true,forecastSync:true,reviewAlerts:true,completedReviews:true,shipping:true};
-  if(action==='accountVisit'){checked('Account','');return {checked:true};}
+  if(action==='accountVisit'){
+   if(rows)observeETV(rows);
+   checked('Account','');return {checked:true};
+  }
   if(action==='queueCheck'){
    const queues={potluck:'Recommended for You',last_chance:'Available for All',encore:'Additional Items'};
    if(typeof rows!=='string'||!Object.hasOwn(queues,rows))return {error:'Invalid Vine queue.'};
@@ -6194,7 +6342,7 @@ function receive(action,id,rows,notify=true){
    return result;
   }
   if(action==='disconnect'){
-   checkAt=0;checkPage=checkDetail='';localStorage.removeItem(pairingKey);refreshButton();return {disconnected:true};
+   localStorage.removeItem(etvKey);window.alertsRefresh?.();checkAt=0;checkPage=checkDetail='';localStorage.removeItem(pairingKey);refreshButton();return {disconnected:true};
   }
   if(action!=='sync'||!Array.isArray(rows)||!rows.length||rows.length>5000)return {error:'Invalid sync request.'};
   const history=C.load(),map=new Map(history.map(x=>[C.identity(x),x]));
