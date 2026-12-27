@@ -946,6 +946,12 @@ html.nv-open #sideNav,html.nv-open.nv-r #sideNav{transform:none}
 #sideNav .nv-item.on{background:var(--s1soft);color:var(--s1);font-weight:700}
 #sideNav .nv-item.on::before,html.nv-r #sideNav .nv-item.on::before{display:none}
 .nv-none{padding:14px 10px;color:var(--muted);font-size:13.5px}
+.nv-return{flex:none;border-top:1px solid var(--line);padding:6px 10px}
+html.nv-min .nv-return{padding:6px 12px}
+html.nv-min #navTop span{display:none}
+#sideNav #navTop:enabled:hover{background:var(--s1soft);color:var(--s1)}
+#sideNav #navTop:disabled{background:transparent;color:var(--muted);opacity:.55;cursor:default}
+#sideNav #navTop .nvi{color:inherit}
 .nv-foot{padding:12px 14px 14px}
 .nv-foot .nv-item{justify-content:center;height:46px;background:var(--s1soft);color:var(--s1);font-weight:700;border-radius:6px !important}
 .nv-foot .nv-item:hover{background:var(--s1soft);filter:brightness(.97)}
@@ -1080,6 +1086,12 @@ html.cz #compOpen{display:none}
   <div class="nv-search"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg><input type="text" id="navQ" placeholder="Search reports..." aria-label="Search reports" autocomplete="off" spellcheck="false"><button type="button" id="navQX" aria-label="Clear Search" title="Clear Search" hidden>&times;</button></div>
   <div class="nv-count" id="navCount" aria-live="polite"></div>
   <ul id="navList"></ul>
+  <div class="nv-return">
+    <button type="button" id="navTop" class="nv-item" title="Back to Top" aria-label="Back to Top" disabled>
+      <svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14M12 20V8m-6 6 6-6 6 6"/></svg>
+      <span>Back to Top</span>
+    </button>
+  </div>
   <div class="nv-foot"><button type="button" id="navMin" class="nv-tg" aria-label="Minimize Navigation" title="Minimize" aria-pressed="false"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button><button type="button" id="navCust" class="nv-item" title="Customize"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Customize</span></button></div>
 </nav>
 <button type="button" id="navTab" aria-label="Open Navigation" aria-controls="sideNav" aria-expanded="false" title="Open Navigation"><svg class="nvi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM9 4v16"/></svg></button>
@@ -4360,6 +4372,16 @@ function renderElig(){
   $('#navFind').addEventListener('click',()=>{searchExpanded=pref.m;apply();$('#navQ').focus({preventScroll:true});});
   nav.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')restoreRail();});
   document.addEventListener('pointerdown',e=>{if(searchExpanded&&!nav.contains(e.target))restoreRail();});
+  const navTop=$('#navTop');
+  function syncNavTop(){navTop.disabled=window.scrollY<=0;}
+  syncNavTop();
+  navTop.addEventListener('click',()=>{
+    if(!wide.matches)setOpen(false);
+    const heading=$('#title');
+    heading.setAttribute('tabindex','-1');
+    heading.focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:still.matches?'instant':'smooth'});
+  });
   $('#navCust').addEventListener('click',()=>$('#btnCustomize').click());
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()&&!wide.matches&&nav.contains(document.activeElement))setOpen(false,true);});
   (wide.addEventListener?wide.addEventListener('change',apply):wide.addListener(apply));
@@ -4391,6 +4413,7 @@ function renderElig(){
   });
   let tick=0;
   function spy(){
+    syncNavTop();
     if(!isOpen()||!cards.length)return;
     let cur=-1;cards.forEach(({c},i)=>{if(c.getBoundingClientRect().top<=Math.max(120,innerHeight*.25))cur=i;});
     if(cur<0)cur=0;
