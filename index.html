@@ -423,8 +423,14 @@ th.s.desc::after,#fcTable [aria-sort="descending"] button::after{content:" \25BC
 .slider-control input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(to right, var(--s1) var(--slider-progress), var(--line) var(--slider-progress))}
 .slider-control input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--line)}
 .slider-control input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--s1)}
-.slider-control input[type=range]::-webkit-slider-thumb{appearance:none;box-sizing:border-box;width:20px;height:20px;margin-top:-7px;border:2px solid var(--surface);border-radius:50%;background:var(--s1);box-shadow:0 0 0 1px var(--s1)}
-.slider-control input[type=range]::-moz-range-thumb{box-sizing:border-box;width:20px;height:20px;border:2px solid var(--surface);border-radius:50%;background:var(--s1);box-shadow:0 0 0 1px var(--s1)}
+.slider-control input[type=range]{
+  --handle-shadow:0 0 0 1px var(--s1),0 2px 4px rgb(32 14 72 / 16%);
+}
+.slider-control input[type=range]:is(:hover,:focus-visible,:active){
+  --handle-shadow:0 0 0 1px var(--s1),0 0 0 4px var(--s1soft),0 2px 5px rgb(32 14 72 / 18%);
+}
+.slider-control input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-10px;box-sizing:border-box;width:14px;height:26px;border:2px solid var(--surface);border-radius:4px;background:var(--s1);box-shadow:var(--handle-shadow)}
+.slider-control input[type=range]::-moz-range-thumb{box-sizing:border-box;width:14px;height:26px;border:2px solid var(--surface);border-radius:4px;background:var(--s1);box-shadow:var(--handle-shadow)}
 .tax-year-control{flex:0 1 134px;grid-template-columns:minmax(0, 1fr);min-width:min(100%, 108px);font-size:13px}
 .tax-year-control select{width:100%;padding:4px 6px}
 #rvClear:disabled{opacity:.55;cursor:default}
