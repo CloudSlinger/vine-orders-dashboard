@@ -193,6 +193,25 @@ svg .val{fill:var(--text);font-weight:650}
 #tip.info::after{content:"";position:absolute;left:var(--ax,20px);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent}
 #tip.info.up::after{top:100%;border-top:7px solid #246fb6}
 #tip.info.down::after{bottom:100%;border-bottom:7px solid #246fb6}
+#tip.chart-tip{
+ --edge:color-mix(in srgb,var(--s1) 32%,var(--surface));
+ box-sizing:border-box;width:max-content;min-width:min(190px,90vw);max-width:min(340px,calc(100vw - 20px));
+ background:var(--surface);border:1px solid var(--edge);border-radius:9px;padding:0;
+ box-shadow:0 4px 15px rgb(36 18 72 / 15%);z-index:1001;
+ color:var(--text2);font-size:12px;font-weight:400;line-height:1.45;font-variant-numeric:tabular-nums;
+}
+#tip.chart-tip .ct-body{padding:11px 14px;overflow-wrap:anywhere}
+#tip.chart-tip .ct-title{display:block;font-size:14px;color:var(--s1);font-weight:700;padding-bottom:7px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+#tip.chart-tip .ct-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+#tip.chart-tip .ct-row+.ct-row{margin-top:6px}
+#tip.chart-tip strong{font-weight:650;font-size:13px;color:var(--text);text-align:right;flex-shrink:0;max-width:65%}
+#tip.chart-tip::after{content:"";position:absolute;box-sizing:border-box;width:13px;height:13px;background:var(--surface);border:solid var(--edge);border-width:0 0 1px 1px;transform:translate(-50%,-50%) rotate(var(--angle));left:var(--tx);top:var(--ty)}
+#tip.chart-tip[data-arrow="left"]{--angle:45deg;--tx:0;--ty:var(--at)}
+#tip.chart-tip[data-arrow="right"]{--angle:225deg;--tx:100%;--ty:var(--at)}
+#tip.chart-tip[data-arrow="top"]{--angle:135deg;--tx:var(--at);--ty:0}
+#tip.chart-tip[data-arrow="bottom"]{--angle:-45deg;--tx:var(--at);--ty:100%}
+#tip.chart-tip .ct-point{position:absolute;width:12px;height:12px;box-sizing:border-box;transform:translate(-50%,-50%);background:var(--surface);border:2.5px solid var(--point,var(--s1));border-radius:50%;box-shadow:0 0 0 4px color-mix(in srgb,var(--point,var(--s1)) 14%,transparent)}
+html[data-theme="dark"] #tip.chart-tip{box-shadow:0 6px 20px #0006}
 #tip b{display:block;margin-bottom:2px;font-size:13px}
 .hl{margin:0;padding:0;list-style:none}
 .hl li{padding:9px 0 9px 14px;border-bottom:1px solid var(--line);position:relative}
@@ -1626,7 +1645,7 @@ html:has(#czView[open]){overflow:hidden}
   </p>
   <div class="error-message" id="restoreMsg" role="alert"></div>
 
-  <p>© <span id="copyrightYears">2026</span> CloudSlinger</p>
+  <p>© <span id="copyrightYears">2026</span> CloudSlinger · <a href="https://www.vinedashboard.com/" target="_blank" rel="noopener noreferrer">VineDashboard</a> · <a href="https://www.vinedashboard.com/help/" target="_blank" rel="noopener noreferrer">Help &amp; Support</a></p>
 <script>(() => {
   const first = 2026;
   const year = new Date().getFullYear();
@@ -1634,9 +1653,9 @@ html:has(#czView[open]){overflow:hidden}
   document.querySelector('meta[name="copyright"]').content = '© ' + years + ' CloudSlinger';
   document.getElementById('copyrightYears').textContent = years;
 })();</script>
-  <p style="overflow-wrap:anywhere">
+  <!--
 Required Notice: © 2026 CloudSlinger · VineDashboard
-  </p>
+  -->
 </footer>
 <div id="tip"></div>
 
@@ -2268,11 +2287,76 @@ document.addEventListener('focusin',e=>{const i=e.target.closest&&e.target.close
 document.addEventListener('focusout',e=>{const i=e.target.closest&&e.target.closest('.info');if(i)closeInfo();});
 document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('.info');if(i){e.preventDefault();e.stopPropagation();openInfo(i);}else if(infoEl)closeInfo();},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&infoEl)closeInfo();if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('info')){e.preventDefault();openInfo(e.target);}});
-function showTip(html,ev){tip.className='';tip.innerHTML=html;tip.style.display='block';
-  const w=tip.offsetWidth,h=tip.offsetHeight;
-  let x=ev.clientX+14,y=ev.clientY+14;
-  if(x+w>innerWidth-8)x=ev.clientX-w-14; if(y+h>innerHeight-8)y=ev.clientY-h-14;
-  tip.style.left=x+'px';tip.style.top=y+'px';}
+function chartDate(ms){
+ const d=new Date(ms);
+ return MON[d.getUTCMonth()]+' '+d.getUTCDate()+', '+d.getUTCFullYear();
+}
+// SVG coordinates include the chart's scale and the scroller's current offset.
+function chartPoint(el,x,y,color='var(--s1)'){
+ const m=el.getScreenCTM();
+ if(m)return {x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f,color};
+}
+function chartBar(mark,hit){
+ const r=(mark||hit).getBoundingClientRect();
+ const top=mark?r.top:r.bottom;
+ return {x:(r.left+r.right)/2,y:(top+r.bottom)/2,left:r.left,right:r.right,top,bottom:r.bottom};
+}
+function tipPlacement(a,w,h,vw,vh){
+ const clip=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
+ const {x,y,left=x,right=x,top=y,bottom=y}=a;
+ const gap=a.color?22:16,pad=10;
+ let l,t,arrow,at;
+ const roomRight=vw-pad-right-gap,roomLeft=left-pad-gap;
+ if(Math.max(roomRight,roomLeft)>=w){
+  const after=roomRight>=w;
+  arrow=after?'left':'right';
+  l=after?right+gap:left-gap-w;
+  t=clip(y-h/2,pad,vh-pad-h);
+  at=clip(y-t,16,h-16);
+ }else{
+  const above=top-pad-gap,below=vh-bottom-pad-gap;
+  const before=above>=h||(below<h&&above>below);
+  arrow=before?'bottom':'top';
+  l=clip(x-w/2,pad,vw-pad-w);
+  t=clip(before?top-gap-h:bottom+gap,pad,vh-pad-h);
+  at=clip(x-l,16,w-16);
+ }
+ return {l,t,arrow,at};
+}
+function chartContent(html){
+ const head=html.match(/^<b>(.*?)<\/b>/);
+ const title=head?'<div class="ct-title">'+head[1]+'</div>':'';
+ const rows=html.slice(head?head[0].length:0).split('<br>').map(row=>{
+  const split=row.lastIndexOf(': ');
+  if(split<0||row.includes('<b>'))return '<div class="ct-row"><span>'+row+'</span></div>';
+  return '<div class="ct-row"><span>'+row.slice(0,split)+'</span><strong>'+row.slice(split+2)+'</strong></div>';
+ });
+ return '<div class="ct-body">'+title+rows.join('')+'</div>';
+}
+let lastChartContent;
+function showTip(html,ev,anchor){
+ const a=anchor||{x:ev.clientX,y:ev.clientY};
+ if(tip.className!=='chart-tip'||html!==lastChartContent){
+  tip.className='chart-tip';
+  tip.innerHTML=chartContent(html)+'<span class="ct-point" aria-hidden="true"></span>';
+  lastChartContent=html;
+ }
+ tip.style.display='block';
+ const vw=document.documentElement.clientWidth,vh=innerHeight;
+ const {l,t,arrow,at}=tipPlacement(a,tip.offsetWidth,tip.offsetHeight,vw,vh);
+ tip.dataset.arrow=arrow;
+ tip.style.left=l+'px';tip.style.top=t+'px';
+ tip.style.setProperty('--at',(at-1)+'px');
+ const dot=tip.lastElementChild;
+ dot.hidden=!a.color;
+ if(a.color){
+  dot.style.left=(a.x-l-1)+'px';dot.style.top=(a.y-t-1)+'px';
+  dot.style.setProperty('--point',a.color);
+ }
+}
+function clearChartTip(){if(tip.className==='chart-tip')hideTip();}
+window.addEventListener('scroll',clearChartTip,true);
+window.addEventListener('resize',clearChartTip);
 function hideTip(){tip.style.display='none';}
 function mountChart(host, plot, labels, axisHeight, axisWidth, plotWidth) {
   const scrollable = plotWidth > host.clientWidth;
@@ -2357,7 +2441,8 @@ function barChart(host, data, options = {}) {
     const bars = host.querySelectorAll('[data-b]');
     host.querySelectorAll('.hit').forEach(target => {
       target.onmousemove = event => {
-        showTip(data[Number(target.dataset.i)].tip, event);
+        const bar=host.querySelector('[data-b="'+target.dataset.i+'"]');
+        showTip(data[Number(target.dataset.i)].tip,event,chartBar(bar,target));
         bars.forEach(bar => bar.style.opacity = bar.dataset.b === target.dataset.i ? '1' : '.5');
       };
       target.onmouseleave = () => {
@@ -2496,7 +2581,7 @@ function insights(active,days){
   const maxCell=Math.max(...cats.flatMap(c=>c.byW),1),hslot=catSlots(cats);
   if(heatSel&&!cats.some(c=>c.c===heatSel))heatSel=null;
   const cell=(c,w,bw)=>{const v=c.byW[w],p=v?Math.round(10+70*Math.sqrt(v/maxCell)):0,col=`var(--c${hslot.get(c.c)})`;
-    const tp=`<b>${esc(c.c)} · ${FULL[w]}</b>${c.nW[w]} orders<br>${money(v)} total`;
+    const tp=`<b>${esc(c.c)} · ${FULL[w]}</b>Orders: ${c.nW[w]}<br>Total: ${money(v)}`;
     const cl=[topCombo.has(c.c+'|'+w)?'topc':'',heatSel===c.c&&w===bw?'bestc':''].join(' ').trim();
     return `<td class="${cl}" data-tip="${esc(tp)}" style="background:${v?`color-mix(in srgb,${col} ${p}%,var(--surface))`:'transparent'};color:var(--text)">${topCombo.has(c.c+'|'+w)?`<span class="rk">${topCombo.get(c.c+'|'+w)}</span>`:''}${v?money0(v):'·'}</td>`;};
   $('#heat').innerHTML='<tr><th>Category</th>'+DOW.map(d=>`<th style="text-align:center">${d}</th>`).join('')+'</tr>'
@@ -2509,7 +2594,7 @@ function insights(active,days){
   $('#heatTop').onclick=e=>{const b=e.target.closest('button');if(!b)return;heatTopN=+b.dataset.n;try{dashboardStore.setItem('vine-heattop',heatTopN)}catch(_){}drawHeat();};
   $('#heat').onclick=e=>{const td=e.target.closest('td.rl');if(!td)return;heatSel=heatSel===td.dataset.c?null:td.dataset.c;drawHeat();};
   $('#heat').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('td.rl')){e.preventDefault();e.target.click();}};
-  $('#heat').onmousemove=e=>{const td=e.target.closest('td[data-tip]');td?showTip(td.dataset.tip,e):hideTip();};
+  $('#heat').onmousemove=e=>{const td=e.target.closest('td[data-tip]');td?showTip(td.dataset.tip,e,chartBar(td,td)):hideTip();};
   $('#heat').onmouseleave=hideTip;
   const nw=new Date(),todayMs=Date.UTC(nw.getFullYear(),nw.getMonth(),nw.getDate());
   const nextDate=w=>{const d=(w-wd(todayMs)+7)%7,t=todayMs+d*DAY,x=new Date(t);return d===0?'Today':`${DOW[w]} ${MON[x.getUTCMonth()]} ${x.getUTCDate()}`;};
@@ -2525,12 +2610,12 @@ function insights(active,days){
 function insightCharts(ins){
   const {W,rank,dayRows,multi}=ins;
   barChart($('#chWdVal'),W.map(x=>({label:x.n,value:x.mean,highlight:x.w===rank[0],
-    tip:`<b>${FULL[x.w]}</b>${money(x.mean)} average per day<br>${x.orders} orders over ${x.occ} days<br>typical range ${money0(x.lo)}-${money0(x.hi)}`})),
+    tip:`<b>${FULL[x.w]}</b>Daily average: ${money(x.mean)}<br>Orders over ${x.occ} days: ${x.orders}<br>Typical range: ${money0(x.lo)}–${money0(x.hi)}`})),
     {aria:'Average value by day of the week',axisFmt:money0,valFmt:money0});
   const top3=new Set(dayRows.filter(d=>d.v>0).sort((a,b)=>b.v-a.v).slice(0,3).map(d=>d.t));
   barChart($('#chDaily'),dayRows.map(d=>{const x=new Date(d.t);
     return{label:`${MON[x.getUTCMonth()]} ${x.getUTCDate()}${multi?" '"+String(x.getUTCFullYear()).slice(2):''}`,value:d.v,highlight:top3.has(d.t),
-    tip:`<b>${fmtDate(d.t)} · ${DOW[(x.getUTCDay()+6)%7]}</b>${d.l.length} orders<br>${money(d.v)}`};}),
+    tip:`<b>${fmtDate(d.t)} · ${DOW[(x.getUTCDay()+6)%7]}</b>Orders: ${d.l.length}<br>Total: ${money(d.v)}`};}),
     {aria:'Daily value',axisFmt:money0,valFmt:money0,h:250,labelW:multi?66:52,scaleToVisible:true});
 }
 let limState=null;
@@ -2788,7 +2873,7 @@ function limitChart(){
     g.setAttribute('x1',X(i));g.setAttribute('x2',X(i));g.setAttribute('visibility','visible');
     d.setAttribute('cx',X(i));d.setAttribute('cy',Y(p.v));d.setAttribute('visibility','visible');
     const status=L.has?(p.v>L.lim?`<br>Over the limit by ${money(p.v-L.lim)}`:`<br>${money(L.lim-p.v)} under the limit`):'';
-    showTip(`<b>${fmtDate(p.t)}${p.proj?' (projected)':''}</b>${L.w}-day total: ${money(p.v)}${status}${p.proj?(L.fc?'<br>Includes your forecast items':'<br>Assumes no new orders'):''}`,e);
+    showTip(`<b>${chartDate(p.t)}${p.proj?' (projected)':''}</b>${L.w}-day total: ${money(p.v)}${status}${p.proj?(L.fc?'<br>Includes your forecast items':'<br>Assumes no new orders'):''}`,e,chartPoint(hit,X(i),Y(p.v)));
   };
   hit.onmouseleave=()=>{g.setAttribute('visibility','hidden');d.setAttribute('visibility','hidden');hideTip();};
 }
@@ -4007,7 +4092,12 @@ function renderReview(active0){
         {const ap=P.map(p=>X(p.t).toFixed(1)+','+Y(p.req).toFixed(1)).join(' ');g=`<defs><linearGradient id="epArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f47230" stop-opacity=".20"/><stop offset="1" stop-color="#f47230" stop-opacity=".02"/></linearGradient></defs><polygon points="${X(P[0].t).toFixed(1)},${Y(ymin).toFixed(1)} ${ap} ${X(P[P.length-1].t).toFixed(1)},${Y(ymin).toFixed(1)}" fill="url(#epArea)"/>`+g;}
         if(srcDate)g+=`<line x1="${tx.toFixed(1)}" x2="${tx.toFixed(1)}" y1="${T}" y2="${H-B}" stroke="var(--line)" stroke-width="1"/><text x="${(tx-5).toFixed(1)}" y="${T+10}" text-anchor="end" font-size="11" fill="var(--muted)">As of ${fmtShort(refMs)}</text><text x="${(tx+5).toFixed(1)}" y="${T+10}" font-size="11" fill="var(--muted)">Projection</text>`;
         const cntAt=t=>active.filter(o=>o.od!=null&&o.od>=t0&&o.od<=t).length;
-        runCtx={t0,t1,W,L,R,fn:t=>{if(srcDate&&t<=refMs){const c=cntAt(t);return{hist:1,orders:c,req:Math.ceil(tg*c-1e-9)};}const w=Math.max(0,(t-refMs)/(7*DAY)),o=Math.round(n+pace*w);return{hist:0,orders:o,req:Math.ceil(tg*(n+pace*w)-1e-9),ahead:Math.round(rev+rate*w),rev};},rev,rateC,behindNow};
+        runCtx={t0,t1,W,L,R,X,Y,curve:t=>{
+          const i=P.findIndex(p=>p.t>=t);
+          if(i<1)return P[i<0?P.length-1:0].req;
+          const a=P[i-1],b=P[i];
+          return a.req+(b.req-a.req)*(t-a.t)/(b.t-a.t||1);
+        },fn:t=>{if(srcDate&&t<=refMs){const c=cntAt(t);return{hist:1,orders:c,req:Math.ceil(tg*c-1e-9)};}const w=Math.max(0,(t-refMs)/(7*DAY)),o=Math.round(n+pace*w);return{hist:0,orders:o,req:Math.ceil(tg*(n+pace*w)-1e-9),ahead:Math.round(rev+rate*w),rev};},rev,rateC,behindNow};
         const hits=`<line id="epG" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--text2)" stroke-width="1" visibility="hidden"/><rect id="epHit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/>`;
         const joined=hist.length?hist.concat(fut.slice(0,1)):[];
         run+=`<div class="legend"><span><i style="border-color:#f47230"></i>Reviews You Need (${target}% of Orders)</span><span><i style="border-color:#257de0;${srcDate?'border-top-style:dashed':''}"></i>Reviews You Have (${rev})</span><span><i style="border-color:#008a17;border-top-style:dashed"></i>${behindNow?'Catch-Up Pace':'Stay-Ahead Pace'} (${rateC} A Week)</span></div><div class="epSub" style="margin:0 0 4px">Projected from your average of ${pace.toFixed(1)} orders a week over the last ${full.length} full ${full.length===1?'week':'weeks'}.</div>`;
@@ -4020,12 +4110,12 @@ function renderReview(active0){
       run+='</div>';}
     $('#epBody').innerHTML=`<div class="epGrid"><div>${h}${kpiHtml}</div>${run}</div>`;
     if(runCtx){const hit=$('#epHit'),gd=$('#epG'),c=runCtx;
-      hit.onmousemove=e=>{const rc=hit.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-rc.left)/rc.width)),t=Math.round((c.t0+f*(c.t1-c.t0))/DAY)*DAY,v=c.fn(t),x=c.L+(c.W-c.L-c.R)*f;
+      hit.onmousemove=e=>{const rc=hit.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-rc.left)/rc.width)),t=Math.round((c.t0+f*(c.t1-c.t0))/DAY)*DAY,v=c.fn(t),x=c.X(t);
         gd.setAttribute('x1',x);gd.setAttribute('x2',x);gd.setAttribute('visibility','visible');
-        let html=`<b>${fmtDate(t)}</b>`;
+        let html=`<b>${chartDate(t)}</b>`;
         if(v.hist)html+=`Orders so far: ${v.orders}<br>Reviews you needed: ${v.req}`;
         else{const gap=v.rev-v.req;html+=`Projected orders: ${v.orders}<br>Reviews you need: ${v.req}<br>Reviews you have: ${v.rev}<br><b>${gap>=0?'Ahead by '+gap:'Short by '+(-gap)}</b><br>At ${c.rateC} reviews a week: about ${v.ahead}`;}
-        showTip(html,e);};
+        showTip(html,e,chartPoint(hit,x,c.Y(c.curve(t)),'#f47230'));};
       hit.onmouseleave=()=>{gd.setAttribute('visibility','hidden');hideTip();};}
     $('#epPeek').textContent=(srcDate?`${Math.max(0,Math.round((epToday()-dms)/DAY))} days in · `:'')+`${n} of ${minN} orders`+(have?` · ${rev} of ${needDone} reviews`:'');}
   $('#rvNote').className='callout'+(!n||!have?'':(ok&&minOk)?' ok':ok?' near':' over');
@@ -4171,7 +4261,7 @@ function volumeChart(){
     d.setAttribute('cx',X(i));d.setAttribute('cy',Y(p.v));d.setAttribute('visibility','visible');
     const status=V.has?(p.v>V.lim?`<br>Over the limit by ${p.v-V.lim}`:`<br>${V.lim-p.v} under the limit`):'';
     const pv=p.proj?V.pace[i-nh]:null;
-    showTip(`<b>${fmtDate(p.t)}${p.proj?' (projected)':''}</b>${V.w}-day orders: ${p.v}${status}${p.proj?`<br>${V.fc?'Includes your forecast items':'Assumes no new orders'}${pv!=null?`<br>At recent pace: ${Math.round(pv)}`:''}`:''}`,e);
+    showTip(`<b>${chartDate(p.t)}${p.proj?' (projected)':''}</b>${V.w}-day orders: ${p.v}${status}${p.proj?`<br>${V.fc?'Includes your forecast items':'Assumes no new orders'}${pv!=null?`<br>At recent pace: ${Math.round(pv)}`:''}`:''}`,e,chartPoint(hit,X(i),Y(p.v)));
   };
   hit.onmouseleave=()=>{g.setAttribute('visibility','hidden');d.setAttribute('visibility','hidden');hideTip();};
 }
@@ -5012,8 +5102,9 @@ function taxChart(){
     const rc=hit.getBoundingClientRect(),ms=Math.round((x0+(e.clientX-rc.left)/rc.width*span)/864e5)*864e5;
     g.setAttribute('x1',X(ms));g.setAttribute('x2',X(ms));g.setAttribute('visibility','visible');
     const near=T.defs.find(d=>Math.abs(d.dueA-ms)<=864e5);
-    const cv=cumAt(ms)/T.rate||0;
-    showTip(`<b>${fmtDate(ms)}</b>Cumulative order value: ${money(cv)}<br>Cumulative estimated tax: ${money(cv*T.rate)}`+(near?`<br><b>${near.q} payment due: ${money(near.tax)}</b>`:''),e);
+    let cv=0;
+    for(const entry of T.cum){if(entry.t>ms)break;cv=entry.v;}
+    showTip(`<b>${chartDate(ms)}</b>Order value: ${money(cv)}<br>Estimated tax: ${money(cv*T.rate)}`+(near?`<br>${near.q} payment due: ${money(near.tax)}`:''),e,chartPoint(hit,X(ms),Y(cv*T.rate)));
   };
   hit.onmouseleave=()=>{g.setAttribute('visibility','hidden');hideTip();};
 }
@@ -5259,7 +5350,7 @@ function drawCatChart(){
     const list=insCache.cats.slice().sort((a,b)=>a.c==='Other'?1:b.c==='Other'?-1:b.tot-a.tot);
     $('#catSM').innerHTML=list.map(c=>{
       const av=DOW.map((_,w)=>c.byW[w]),mx=Math.max(...av,.0001);let bw=0;av.forEach((v,w)=>{if(v>av[bw])bw=w;});
-      const col=`var(--c${slot0.get(c.c)})`,bars=av.map((v,w)=>{const x=10+w*29.4,h=Math.max(v?2:0,60*v/mx),y=88-h,isB=w===bw&&v>0,tp=`<b>${esc(c.c)} · ${FULL[w]}</b>${money(v)} total<br>${c.nW[w]} order${c.nW[w]===1?'':'s'}${occ0[w]?` · ${money(v/occ0[w])} avg per ${FULL[w]}`:''}`;
+      const col=`var(--c${slot0.get(c.c)})`,bars=av.map((v,w)=>{const x=10+w*29.4,h=Math.max(v?2:0,60*v/mx),y=88-h,isB=w===bw&&v>0,tp=`<b>${esc(c.c)} · ${FULL[w]}</b>Total: ${money(v)}<br>${c.nW[w]} order${c.nW[w]===1?'':'s'}${occ0[w]?` · ${money(v/occ0[w])} avg per ${FULL[w]}`:''}`;
         return `<g data-tip="${esc(tp)}"><rect x="${x-3}" y="8" width="26" height="96" fill="transparent"/><rect class="mini-bar" x="${x}" y="${y}" width="20" height="${h}" rx="4" fill="${col}" fill-opacity="${isB?1:.32}"/>${isB?`<text class="best" x="${x+10}" y="${y-4}" text-anchor="middle">${money0(v)}</text>`:''}<text class="${w===bw?'best':''}" x="${x+10}" y="102" text-anchor="middle">${DOW[w]}</text></g>`;}).join('');
       return `<div class="sm"><h4 style="--c:${col}"><i></i>${esc(c.c)}</h4><p>Best day: <b style="color:var(--text)">${FULL[bw]}</b></p><p>${c.n} order${c.n===1?'':'s'} · ${money0(c.tot)} total</p><svg viewBox="0 0 220 108" role="img" aria-label="${esc(c.c)}: total value by day of the week, best day ${FULL[bw]}"><line class="mini-baseline" x1="6" x2="214" y1="88" y2="88"/>${bars}</svg></div>`;}).join('');
     balanceTileGrid($('#catSM'),225,5);
@@ -5315,7 +5406,9 @@ function drawCatChart(){
     r.onmousemove=e=>{
       const rows=shown.map(c=>({c,v:c.byW[w],n:c.nW[w],pv:val(c,w)})).sort((a,b)=>b.v-a.v);
       cross.setAttribute('x1',X(w));cross.setAttribute('x2',X(w));cross.style.display='';
-      showTip(`<b>${FULL[w]}</b>`+rows.map(r2=>`<span style="color:var(--c${slot.get(r2.c.c)})">&#9632;</span> ${esc(r2.c.c)}: ${money(r2.v)} (${share?pct(r2.pv):r2.n+' orders'})`).join('<br>'),e);
+      const points=rows.map(row=>chartPoint(r,X(w),Y(row.pv),`var(--c${slot.get(row.c.c)})`)).filter(Boolean);
+      const nearest=points.sort((a,b)=>Math.abs(a.y-e.clientY)-Math.abs(b.y-e.clientY))[0];
+      showTip(`<b>${FULL[w]}</b>`+rows.map(r2=>`<span style="color:var(--c${slot.get(r2.c.c)})">&#9632;</span> ${esc(r2.c.c)}: ${money(r2.v)} (${share?pct(r2.pv):r2.n+' orders'})`).join('<br>'),e,nearest);
     };
     r.onmouseleave=()=>{hideTip();cross.style.display='none';};
   });
@@ -5332,7 +5425,7 @@ function drawCatChart(){
     if(catView==='compare'&&(!catSel||catSel.size>3)&&insCache&&insCache.cats){const nm=insCache.cats.slice().sort((x,y)=>y.tot-x.tot).filter(x=>x.c!=='Other').slice(0,2).map(x=>x.c);catSel=new Set(nm);}
     drawCatChart();
   });
-  $('#catSM').addEventListener('mousemove',e=>{const g=e.target.closest('g[data-tip]');g?showTip(g.dataset.tip,e):hideTip();});
+  $('#catSM').addEventListener('mousemove',e=>{const g=e.target.closest('g[data-tip]');g?showTip(g.dataset.tip,e,chartBar(g.querySelector('.mini-bar'),g)):hideTip();});
   $('#catSM').addEventListener('mouseleave',hideTip);
   $('#catMetric').addEventListener('click',e=>{
     const b=e.target.closest('button[data-m]');if(!b||b.dataset.m===catMetric)return;
@@ -5686,7 +5779,7 @@ function render(){
     balanceGrids();
     {const byVal=monthMetric==='value',ev=k=>{const l=mm.get(k);return stats(l).etv+cxE(k);};
     $('#monthMetric').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===monthMetric)));
-    barChart($('#chMonth'),mkeys.map(k=>{const s=stats(mm.get(k));return{label:monthLabel(k),value:byVal?Math.max(0,ev(k)):s.n,tip:`<b>${monthLabel(k)}</b>${s.n} orders<br>${money(ev(k))} est. tax value<br>${money(s.avg)} avg`}}),Object.assign({aria:byVal?'Estimated tax value per month':'Orders per month',h:240,labelW:62},byVal?{axisFmt:v=>money0(v),valFmt:v=>money0(v)}:{}));}
+    barChart($('#chMonth'),mkeys.map(k=>{const s=stats(mm.get(k));return{label:monthLabel(k),value:byVal?Math.max(0,ev(k)):s.n,tip:`<b>${monthLabel(k)}</b>Orders: ${s.n}<br>Est. tax value: ${money(ev(k))}<br>Average: ${money(s.avg)}`}}),Object.assign({aria:byVal?'Estimated tax value per month':'Orders per month',h:240,labelW:62},byVal?{axisFmt:v=>money0(v),valFmt:v=>money0(v)}:{}));}
     const wk=new Map();active.forEach(o=>{const k=weekStart(o.od);wk.set(k,(wk.get(k)||[]).concat(o));});
     const wkeys=[...wk.keys()].sort((a,b)=>a-b),wmax=Math.max(...wkeys.map(k=>wk.get(k).length));
     {const cur=weekStart(refMs),done=wkeys.filter(k=>k<cur).slice(-4),avg=done.length?done.reduce((a,k)=>a+wk.get(k).length,0)/done.length:null,tv=trackerValues,sus=tv.ovThr>0&&tv.ovWin>0?tv.ovThr/tv.ovWin*7:null,thisWk=wk.has(cur)?wk.get(cur).length:0;
@@ -5694,17 +5787,17 @@ function render(){
       if(avg!=null)t+=` Your last ${done.length} full ${done.length===1?'week':'weeks'} averaged ${avg.toFixed(1)} orders a week`+(sus!=null?(avg>sus?`, above the ${sus.toFixed(1)} a week that keeps you under your order limit`:`, under the ${sus.toFixed(1)} a week that keeps you under your order limit`):'')+'.';
       t+=` This week so far: ${thisWk}.`;
       $('#weekNote').textContent=t;}
-    barChart($('#chWeek'),wkeys.map(k=>{const l=wk.get(k),s=stats(l);const d=new Date(k);return{label:`${MON[d.getUTCMonth()]} ${d.getUTCDate()}${ins.multi?" '"+String(d.getUTCFullYear()).slice(2):''}`,value:l.length,highlight:l.length===wmax&&wkeys.length>1,tip:`<b>Week of ${fmtDate(k)}</b>${l.length} orders<br>${money(s.etv)} est. tax value`}}),{aria:'Orders per week',labelW:ins.multi?66:52});
+    barChart($('#chWeek'),wkeys.map(k=>{const l=wk.get(k),s=stats(l);const d=new Date(k);return{label:`${MON[d.getUTCMonth()]} ${d.getUTCDate()}${ins.multi?" '"+String(d.getUTCFullYear()).slice(2):''}`,value:l.length,highlight:l.length===wmax&&wkeys.length>1,tip:`<b>Week of ${fmtDate(k)}</b>Orders: ${l.length}<br>Est. tax value: ${money(s.etv)}`}}),{aria:'Orders per week',labelW:ins.multi?66:52});
     const biz=shipMode==='biz',shipsV=biz?active.map(bizDays).filter(x=>x!=null):ships;
     $('#shipMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===shipMode)));
     const bk=[['Same Day',x=>x===0],['1 Day',x=>x===1],['2 Days',x=>x===2],['3-5 Days',x=>x>=3&&x<=5],['6-10 Days',x=>x>=6&&x<=10],['11-29 Days',x=>x>=11&&x<=29],['30+ Days',x=>x>=30]];
-    barChart($('#chShip'),bk.map(b=>{const c=shipsV.filter(b[1]).length;return{label:b[0],value:c,tip:`<b>${b[0]}</b>${c} orders (${pct(c/(shipsV.length||1))})`}}),{aria:'Days from order to ship, '+(biz?'business days':'calendar days')});
+    barChart($('#chShip'),bk.map(b=>{const c=shipsV.filter(b[1]).length;return{label:b[0],value:c,tip:`<b>${b[0]}</b>Orders: ${c} (${pct(c/(shipsV.length||1))})`}}),{aria:'Days from order to ship, '+(biz?'business days':'calendar days')});
     {const sv=shipsV,u=biz?'business days':'days';$('#shipNote').textContent=sv.length?`Median ${median(sv)} ${u} · slowest ${Math.max(...sv)} ${u} · ${pct(sv.filter(x=>x<=2).length/sv.length)} ship within 2 ${u}.`+(biz?' Weekends are skipped; holidays are not.':''):'No ship dates.';}
-    const dw=DOW.map((n,i)=>{const l=active.filter(o=>((new Date(o.od).getUTCDay()+6)%7)===i);return{label:n,value:l.length,tip:`<b>${n}</b>${l.length} orders<br>${money(sum(l.map(o=>o.etv)))} est. tax value`}});
+    const dw=DOW.map((n,i)=>{const l=active.filter(o=>((new Date(o.od).getUTCDay()+6)%7)===i);return{label:n,value:l.length,tip:`<b>${n}</b>Orders: ${l.length}<br>Est. tax value: ${money(sum(l.map(o=>o.etv)))}`}});
     const dmax=Math.max(...dw.map(d=>d.value));dw.forEach(d=>d.highlight=d.value===dmax&&dmax>0);
     barChart($('#chDow'),dw,{aria:'Orders by day of the week'});
     const tiers=[['Under $20',x=>x<20],['$20-$49',x=>x>=20&&x<50],['$50-$99',x=>x>=50&&x<100],['$100-$499',x=>x>=100&&x<500],['$500-$999',x=>x>=500&&x<1000],['$1000+',x=>x>=1000]];
-    barChart($('#chTier'),tiers.map(t=>{const l=active.filter(o=>t[1](o.etv));return{label:t[0],value:l.length,tip:`<b>${t[0]}</b>${l.length} orders<br>${money(sum(l.map(o=>o.etv)))} est. tax value`}}),{aria:'Orders by value tier'});
+    barChart($('#chTier'),tiers.map(t=>{const l=active.filter(o=>t[1](o.etv));return{label:t[0],value:l.length,tip:`<b>${t[0]}</b>Orders: ${l.length}<br>Est. tax value: ${money(sum(l.map(o=>o.etv)))}`}}),{aria:'Orders by value tier'});
     insightCharts(ins);
     limitChart();
     volumeChart();
