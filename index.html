@@ -2339,7 +2339,7 @@ function coverageDays(){
   if(filt.months.length)a=a.filter(t=>filt.months.includes(new Date(t).getUTCMonth()));
   return a;
 }
-let refMs=null;
+let refMs=null,followToday=false;
 const todayMs=()=>{const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());};
 const latestMs=()=>orders.length?Math.max(...orders.map(o=>o.od)):null;
 function syncRefButtons(){
@@ -2348,11 +2348,11 @@ function syncRefButtons(){
   $('#btnToday').classList.toggle('active',isToday);$('#btnToday').setAttribute('aria-pressed',isToday?'true':'false');
   $('#ref').classList.toggle('active',!isLast&&!isToday);
 }
-function setRefLatest(){refMs=latestMs();$('#ref').value=isoDate(refMs);syncRefButtons();}
-function setRefToday(){refMs=todayMs();$('#ref').value=isoDate(refMs);syncRefButtons();}
+function setRefLatest(){followToday=false;refMs=latestMs();$('#ref').value=isoDate(refMs);syncRefButtons();}
+function setRefToday(){followToday=true;refMs=todayMs();$('#ref').value=isoDate(refMs);syncRefButtons();}
 $('#btnLast').onclick=()=>{setRefLatest();render();};
 $('#btnToday').onclick=()=>{setRefToday();render();};
-$('#ref').onchange=e=>{const v=parseDate(e.target.value);if(v!=null){refMs=v;syncRefButtons();render();}};
+$('#ref').onchange=e=>{const v=parseDate(e.target.value);if(v!=null){followToday=false;refMs=v;syncRefButtons();render();}};
 function updateThemeTip(){
   const button=$('#btnTheme'),theme=document.documentElement.dataset.theme;
   const dark=theme?theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
@@ -2736,9 +2736,10 @@ function computeLimit(active,cxs){
   const shippedOnly=false;
   const fcs=forecastOrders(),adj=cxs.filter(o=>limitDate(o)<=refMs),upto=active.concat(fcs).filter(o=>o.od<=refMs),used=upto.filter(o=>!shippedOnly||o.sd!=null),nUpto=upto.length,nPending=upto.filter(o=>o.sd==null).length;
   const fut=fcs.filter(o=>o.od>refMs&&(!shippedOnly||o.sd!=null));
-  const windowStart=refMs-(w-1)*DAY;
+  const clock=rollingClock(refMs,w);
+  const windowStart=clock.start;
   const history=used.concat(adj);
-  const windowOrders=history.filter(order=>inLimitWindow(limitDate(order),windowStart));
+  const windowOrders=history.filter(clock.contains);
   if(!history.length&&!fut.length)return{has,lim,w,warnPct,shippedOnly,empty:true,pts:[],periods:[],nHist:0,windowStart,windowOrders,projectedOrders:[],cancelledOrders:cxs};
   const start=Math.min(refMs,...history.map(limitDate)),n=Math.round((refMs-start)/DAY)+1;
   const lastForecast=fut.reduce((last,order)=>Math.max(last,Math.round((order.od-refMs)/DAY)),0);
@@ -2752,6 +2753,9 @@ function computeLimit(active,cxs){
   const pts=[];
   for(let i=0;i<n;i++){const t0=start+i*DAY;pts.push({t:t0,v:pref[i+1]-pref[Math.max(0,i+1-w)],cov:cov.has(t0)||t0>maxCov});}
   for(let k=1;k<=HZ;k++)pts.push({t:refMs+k*DAY,v:pref[n+k]-pref[Math.max(0,n+k-w)],proj:true});
+  const laterToday=adjustRolling(pts,history,clock,o=>o.etv);
+  const close=Math.round((pts[n-1].v-laterToday)*100)/100;
+  if(orderTimes.size)for(const point of pts)point.v=Math.round(point.v*100)/100;
   const periods=[];
   if(has){
     let cur=null;
@@ -2763,14 +2767,14 @@ function computeLimit(active,cxs){
       }else cur=null;
     }
     periods.forEach(p=>{
-      if(p.e===n-1){p.ongoing=true;p.back=null;for(let k=1;k<=HZ;k++){if(pts[n-1+k].v<=lim){p.back=n-1+k;break;}}}
+      if(p.e===n-1){p.ongoing=true;p.back=close<=lim?n-1:null;for(let k=1;p.back==null&&k<=HZ;k++){if(pts[n-1+k].v<=lim){p.back=n-1+k;break;}}}
       else p.back=p.e+1;
     });
   }
   let hi=0;for(let i=0;i<n;i++)if(pts[i].v>pts[hi].v)hi=i;
   let fpk=null,fover=null;
   if(fcs.length){for(let k=1;k<=HZ;k++){const q=pts[n-1+k];if(!fpk||q.v>fpk.v)fpk=q;if(has&&fover==null&&q.v>lim)fover=q;}}
-  return{fc:fcs.length,fpk,fover,has,lim,w,warnPct,shippedOnly,nUsed:used.length,nUpto,nPending,pts,nHist:n,periods,cur:pts[n-1].v,hi,windowStart,windowOrders,projectedOrders,cancelledOrders:cxs};
+  return{fc:fcs.length,fpk,fover,has,lim,w,warnPct,shippedOnly,nUsed:used.length,nUpto,nPending,pts,nHist:n,periods,cur:pts[n-1].v,close,hi,windowStart,windowOrders,projectedOrders,cancelledOrders:cxs};
 }
 const reconciliationLabels = {
   shipped: 'Shipped Orders',
@@ -2815,7 +2819,7 @@ function renderReconciliation() {
   const countedForecasts = new Set(groups.forecast.map(order => order.num));
   const projectedForecasts = new Set(projectedOrders.map(order => order.num));
   const missing = rows.filter(order => !order.hasValue).length;
-  const dates = `${fmtDate(windowStart)} to ${fmtDate(refMs)}`;
+  const dates = `${fmtDate(windowOrders.reduce((d,o)=>Math.min(d,limitDate(o)),windowStart))} to ${fmtDate(refMs)}`;
   $('#reconcileScope').textContent = `Tracker window ${dates}. Orders use the order date. Adjustments use the cancellation date when available and preserve the signed ETV from the report.`;
   const missingNote = missing ? ` ${missing} ${missing === 1 ? 'row has' : 'rows have'} missing ETV, treated as $0 in the totals.` : '';
   let detail = empty
@@ -2864,7 +2868,7 @@ $('#limTiles').addEventListener('click', event => {
 $('#reconcileFilter').onchange = renderReconciliation;
 function warningRecoveryMessage(tracker, threshold) {
   if (!tracker.has || tracker.cur < threshold) return '';
-  const back = tracker.pts.find(point => point.proj && point.v < threshold);
+  const back = tracker.close<threshold?tracker.pts[tracker.nHist-1]:tracker.pts.find(point => point.proj && point.v < threshold);
   if (!back) return ` The projection stays at or above the ${tracker.warnPct}% warning level through the forecast window.`;
   const assumption = tracker.fc ? 'counting your forecast items' : 'if no new orders are placed';
   return ` Expected to fall below the ${tracker.warnPct}% warning level on ${fmtDate(back.t)}, ${assumption}.`;
@@ -2890,7 +2894,7 @@ function renderLimit(){
   tiles.push(['Warning Level',L.has?money(lwarn):'N/A',L.has?(lnear?`past your ${L.warnPct}% warning`:`${L.warnPct}% of the limit`):'set a limit']);
   tiles.push(['First Exceeded',L.periods.length?fmtDate(L.pts[L.periods[0].s].t):(L.has?'Never':'N/A'),L.has?(L.periods.length?`${L.periods.length} time${L.periods.length===1?'':'s'} over the limit`:'in the loaded data'):'set a limit']);
   tiles.push(['Expected Back Under',ongoing?(ongoing.back!=null?fmtDate(L.pts[ongoing.back].t):'N/A'):(L.has?'Not Over':'N/A'),
-    ongoing?(ongoing.back!=null?`${ongoing.back-(n-1)} day${ongoing.back-(n-1)===1?'':'s'} after ${asOf}${L.fc?', counting your forecast items':' if no new orders'}`:'not within the window'):(L.has?'currently under the limit':'set a limit')]);
+    ongoing?(ongoing.back===n-1?'Later today if no new orders are placed':ongoing.back!=null?`${ongoing.back-(n-1)} day${ongoing.back-(n-1)===1?'':'s'} after ${asOf}${L.fc?', counting your forecast items':' if no new orders'}`:'not within the window'):(L.has?'currently under the limit':'set a limit')]);
   tiles.push(['Highest Rolling Total',money(L.pts[L.hi].v),`on ${fmtDate(L.pts[L.hi].t)}`]);
   if(L.fc&&L.fpk){
     tiles.push(['Forecast Peak',money(L.fpk.v),`on ${fmtDate(L.fpk.t)} with forecast items`]);
@@ -2965,7 +2969,7 @@ function limitChart(){
     const x1=X(p.s),y1=Y(pts[p.s].v);
     s+=`<circle cx="${x1}" cy="${y1}" r="5.5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/>`;
     if(labelAll||pi===L.periods.length-1)s+=`<text x="${x1}" y="${y1-12}" text-anchor="${anchor(x1)}" style="${halo}">Exceeded ${fmtShort(pts[p.s].t)}</text>`;
-    if(p.back!=null){
+    if(p.back!=null&&!(p.ongoing&&p.back===nh-1)){
       const x2=X(p.back),y2=Y(pts[p.back].v);
       s+=`<circle cx="${x2}" cy="${y2}" r="5" fill="var(--surface)" stroke="var(--s1)" stroke-width="2.5"/>`;
       if(labelAll||pi===L.periods.length-1)s+=`<text x="${x2}" y="${y2+20}" text-anchor="${anchor(x2)}" style="${halo}">${p.ongoing?'Expected back under ':'Back under '}${fmtShort(pts[p.back].t)}</text>`;
@@ -3838,7 +3842,8 @@ function computeVolume(active){
   const shippedOnly=false;
   const fcs=forecastOrders(),upto=active.concat(fcs).filter(o=>o.od<=refMs),used=upto.filter(o=>!shippedOnly||o.sd!=null),nUpto=upto.length,nPending=upto.filter(o=>o.sd==null).length;
   const fut=fcs.filter(o=>o.od>refMs&&(!shippedOnly||o.sd!=null));
-  const base={has,lim,w,warnPct,shippedOnly,nUsed:used.length,nWin:used.filter(o=>o.od>=refMs-(w-1)*DAY).length,winDates:used.filter(o=>o.od>=refMs-(w-1)*DAY).map(o=>o.od).sort((a,b)=>a-b),nUpto,nPending,pts:[],periods:[],nHist:0};
+  const clock=rollingClock(refMs,w),inWindow=used.filter(clock.contains);
+  const base={has,lim,w,warnPct,shippedOnly,nUsed:used.length,nWin:inWindow.length,winDates:inWindow.map(clock.expires).sort((a,b)=>a-b),nUpto,nPending,pts:[],periods:[],nHist:0};
   if(!used.length)return Object.assign(base,{empty:true});
   const start=Math.min(...used.map(o=>o.od)),n=Math.round((refMs-start)/DAY)+1;
   const fk=fut.map(o=>Math.round((o.od-refMs)/DAY)),HZ=w+Math.min(365,fk.length?Math.max(...fk):0);
@@ -3850,6 +3855,8 @@ function computeVolume(active){
   const pts=[];
   for(let i=0;i<n;i++){const t0=start+i*DAY;pts.push({t:t0,v:pref[i+1]-pref[Math.max(0,i+1-w)],cov:cov.has(t0)||t0>maxCov});}
   for(let k=1;k<=HZ;k++)pts.push({t:refMs+k*DAY,v:pref[n+k]-pref[Math.max(0,n+k-w)],proj:true});
+  const laterToday=adjustRolling(pts,used,clock,()=>1);
+  const close=pts[n-1].v-laterToday;
   const periods=[];
   if(has){
     let cur=null;
@@ -3861,23 +3868,23 @@ function computeVolume(active){
       }else cur=null;
     }
     periods.forEach(p=>{
-      if(p.e===n-1){p.ongoing=true;p.back=null;for(let k=1;k<=HZ;k++){if(pts[n-1+k].v<=lim){p.back=n-1+k;break;}}}
+      if(p.e===n-1){p.ongoing=true;p.back=close<=lim?n-1:null;for(let k=1;p.back==null&&k<=HZ;k++){if(pts[n-1+k].v<=lim){p.back=n-1+k;break;}}}
       else p.back=p.e+1;
     });
   }
   let hi=0;for(let i=0;i<n;i++)if(pts[i].v>pts[hi].v)hi=i;
   let fpk=null,fover=null;
   if(fcs.length){for(let k=1;k<=HZ;k++){const q=pts[n-1+k];if(!fpk||q.v>fpk.v)fpk=q;if(has&&fover==null&&q.v>lim)fover=q;}}
-  const m=Math.min(7,n),rate=(pref[n]-pref[n-m])/m;
-  const pace=[];for(let k=1;k<=w;k++){const old=pref[n]-pref[Math.min(n,Math.max(0,n+k-w))];pace.push(old+rate*Math.min(k,w));}
+  const m=Math.min(7,n),rate=used.filter(rollingClock(refMs,m,clock.now).contains).length/m;
+  const pace=[];for(let k=1;k<=w;k++){const old=pts[n-1+k].v-(pref[n+k]-pref[n]);pace.push(old+rate*Math.min(k,w));}
   const cur=pts[n-1].v;
   let paceHit=null;
   if(has){
     if(cur>lim){for(let k=1;k<=w;k++){if(pace[k-1]<=lim){paceHit=k;break;}}}
     else{for(let k=1;k<=w;k++){if(pace[k-1]>lim){paceHit=k;break;}}}
   }
-  const k7=Math.min(7,w),kk=Math.min(n,Math.max(0,n+k7-w)),freed=pref[kk]-pref[Math.max(0,n-w)],freedDate=pts[n-1+k7].t;
-  return Object.assign(base,{fc:fcs.length,fpk,fover,pts,nHist:n,periods,cur,hi,rate,pace,paceHit,freed,freedDate,k7});
+  const k7=Math.min(7,w),freedDate=pts[n-1+k7].t,freed=base.winDates.filter(t=>t<=freedDate).length;
+  return Object.assign(base,{fc:fcs.length,fpk,fover,pts,nHist:n,periods,cur,close,hi,rate,pace,paceHit,freed,freedDate,k7});
 }
 const fmtRate2=v=>String(+Number(v).toFixed(2));
 function epToday(){const l=new Date(),loc=Date.UTC(l.getFullYear(),l.getMonth(),l.getDate());if(refMs!==loc)return refMs;
@@ -4277,13 +4284,13 @@ function renderVolume(){
   }
   tiles.push(['First Exceeded',V.periods.length?fmtDate(pts[V.periods[0].s].t):(V.has?'Never':'N/A'),V.has?(V.periods.length?`${V.periods.length} time${V.periods.length===1?'':'s'} over the limit`:'in the loaded data'):'set a limit']);
   tiles.push(['Expected Back Under',ongoing?(ongoing.back!=null?fmtDate(pts[ongoing.back].t):'N/A'):(V.has?'Not Over':'N/A'),
-    ongoing?(ongoing.back!=null?`${ongoing.back-(nh-1)} day${ongoing.back-(nh-1)===1?'':'s'} after ${asOf}${sameBack?`, same if you keep ordering ${rateTxt} per day`:(V.fc?', counting your forecast items':' if no new orders')}`:'not within the window'):(V.has?'currently under the limit':'set a limit')]);
+    ongoing?(ongoing.back===nh-1?'Later today if no new orders are placed':ongoing.back!=null?`${ongoing.back-(nh-1)} day${ongoing.back-(nh-1)===1?'':'s'} after ${asOf}${sameBack?`, same if you keep ordering ${rateTxt} per day`:(V.fc?', counting your forecast items':' if no new orders')}`:'not within the window'):(V.has?'currently under the limit':'set a limit')]);
   tiles.push(['Highest Rolling Count',String(pts[V.hi].v),`on ${fmtDate(pts[V.hi].t)}`]);
   if(V.fc&&V.fpk){
     tiles.push(['Forecast Peak',String(V.fpk.v),`on ${fmtDate(V.fpk.t)} with forecast items`]);
     if(V.has)tiles.push(['Forecast Over Limit On',V.fover?fmtDate(V.fover.t):'Stays Under',V.fover?`${V.fover.v-V.lim} ${V.fover.v-V.lim===1?'order':'orders'} over the limit`:'through the forecast window']);
   }
-  if(V.winDates.length){const d0=V.winDates[0],k=V.winDates.filter(t=>t===d0).length,out=d0+w*DAY;
+  if(V.winDates.length){const d0=V.winDates[0],k=V.winDates.filter(t=>t===d0).length,out=d0;
     tiles.push(['Next Orders Drop Out',fmtDate(out),`${k} ${k===1?'order leaves':'orders leave'} the window${k<V.nWin?` (${V.nWin-k} ${V.nWin-k===1?'stays':'stay'})`:''}`]);}
   const paceDate=V.paceHit!=null?fmtDate(pts[nh-1+V.paceHit].t):null;
   let note;
@@ -4353,7 +4360,7 @@ function volumeChart(){
     const x1=X(p.s),y1=Y(pts[p.s].v);
     s+=`<circle cx="${x1}" cy="${y1}" r="5.5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/>`;
     if(labelAll||pi===V.periods.length-1)s+=`<text x="${x1}" y="${y1<t+22?y1+20:y1-12}" text-anchor="${anchor(x1)}" style="${halo}">Exceeded ${fmtShort(pts[p.s].t)}</text>`;
-    if(p.back!=null){
+    if(p.back!=null&&!(p.ongoing&&p.back===nh-1)){
       const x2=X(p.back),y2=Y(pts[p.back].v);
       s+=`<circle cx="${x2}" cy="${y2}" r="5" fill="var(--surface)" stroke="var(--s1)" stroke-width="2.5"/>`;
       if(labelAll||pi===V.periods.length-1)s+=`<text x="${x2}" y="${y2>t+ih-26?y2-12:y2+20}" text-anchor="${anchor(x2)}" style="${halo}">${p.ongoing?'Expected back under ':'Back under '}${fmtShort(pts[p.back].t)}</text>`;
@@ -5840,6 +5847,73 @@ setupTiles();
 function reportYears(files){
  return [...new Set(files.filter(f=>Number.isFinite(f.max)).map(f=>new Date(f.max).getUTCFullYear()))].sort((a,b)=>a-b);
 }
+// Keep the date key used by imported reports separate from the confirmation instant.
+function calendarKey(ms){
+ const d=new Date(ms);
+ return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+}
+const timeKey='vine-order-times';
+function loadTimes(){
+ try{
+  const pairs=JSON.parse(dashboardStore.getItem(timeKey)||'[]');
+  return new Map(pairs.filter(p=>Array.isArray(p)&&typeof p[0]==='string'&&Number.isSafeInteger(p[1])&&p[1]<=Date.now()&&/^[A-Z0-9]{10}\|\d+$/.test(p[0])&&+p[0].split('|')[1]===calendarKey(p[1])));
+ }catch{return new Map();}
+}
+let orderTimes=loadTimes();
+function timingCandidates(rows){
+ const additions=new Map();
+ for(const r of rows){
+  if(r.source!=='orders'||!Number.isSafeInteger(r.confirmedAt)||r.confirmedAt>Date.now()||calendarKey(r.confirmedAt)!==r.od||!(/^[A-Z0-9]{10}$/).test(r.asin))continue;
+  const k=fcKey(r);
+  if(orderTimes.has(k)||fcReports.get(k)===null)continue;
+  additions.set(k,r);
+ }
+ return additions;
+}
+function saveTimes(entries){
+ if(!entries.size)return true;
+ const merged=loadTimes();
+ for(const [id,r] of entries)if(!merged.has(id))merged.set(id,r.confirmedAt);
+ try{dashboardStore.setItem(timeKey,JSON.stringify([...merged]));orderTimes=merged;return true;}
+ catch{return false;}
+}
+function confirmationTime(o){
+ if(o.cx||!orderTimes.size||!o.asin)return null;
+ const id=fcKey(o);
+ if(typeof fcReports!=='undefined'&&fcReports.get(id)===null)return null;
+ return orderTimes.get(id)??null;
+}
+// Date-only rows retain the old inclusive calendar window. Timed rows expire
+// at the exact instant, including across daylight saving changes.
+function rollingClock(day,days,now=Date.now()){
+ const live=calendarKey(now)===day;
+ const start=day-(days-1)*DAY;
+ const expires=o=>{
+  const at=confirmationTime(o);
+  return at==null?limitDate(o)+days*DAY:calendarKey(at+days*DAY);
+ };
+ const contains=o=>{
+  const at=confirmationTime(o);
+  if(at==null)return limitDate(o)>=start&&limitDate(o)<=day;
+  return live?at<=now&&at>now-days*DAY:o.od<=day&&expires(o)>day;
+ };
+ return {start,contains,expires,live,now,day,days};
+}
+// Correct only the boundary samples of each timed order in the day-based charts.
+function adjustRolling(pts,rows,clock,weight){
+ const {day,days,now,live}=clock,first=pts[0].t;
+ let laterToday=0;
+ for(const row of rows){
+  const at=confirmationTime(row);
+  if(at==null)continue;
+  const end=at+days*DAY,actual=calendarKey(end),standard=row.od+days*DAY;
+  const delta=weight(row);
+  const bump=(date,v)=>{const point=pts[(date-first)/DAY];if(point)point.v+=v;};
+  for(let t=Math.min(actual,standard);t<Math.max(actual,standard);t+=DAY)bump(t,actual>standard?delta:-delta);
+  if(live&&actual===day&&end>now){bump(day,delta);laterToday+=delta;}
+ }
+ return laterToday;
+}
 function annualStats(rows,year,through=Date.UTC(year,11,31)){
  const start=Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
  const months=Array.from({length:12},()=>({orders:0,etv:0}));
@@ -5858,14 +5932,14 @@ function annualStats(rows,year,through=Date.UTC(year,11,31)){
 function annualBudget(rows,forecasts,reported,settings,today){
  const year=new Date(today).getUTCFullYear(),start=Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
  const stats=annualStats(rows,year),days=(end-today)/DAY;
- const from=Math.max(start,today-29*DAY);
+ const from=Math.max(start,today-29*DAY),recent=rollingClock(today,30).contains;
  let extra=0,pace=0;
- for(const o of rows)if(!o.fc&&o.od>=from&&o.od<=today)pace+=Math.round(o.etv*100);
+ for(const o of rows)if(!o.fc&&o.od>=start&&o.od<=today&&(o.cx?o.od>=from:recent(o)))pace+=Math.round(o.etv*100);
  if(settings.forecast)for(const item of forecasts){
   if(!(item.od>=start&&item.od<end)||reported.has(fcKey(item)))continue;
   const cents=Math.round(item.val*100);
   extra+=cents;
-  if(item.od>=from&&item.od<=today)pace+=cents;
+  if(recent(item))pace+=cents;
  }
  const used=stats.net+extra,remaining=settings.goal-used,windowDays=(today-from)/DAY+1;
  const pct=100*used/settings.goal;
@@ -5892,23 +5966,24 @@ function liveLimits(today,rows,forecasts,reported,includeForecast,limits,annual)
  const active=rows.filter(o=>!o.fc);
  const extra=forecasts.filter(o=>Number.isFinite(o.od)&&!reported.has(fcKey(o)));
  const eligible=includeForecast?extra:[];
- const inWindow=(date,w)=>date>=today-(w-1)*dayMs&&date<=today;
+ const now=Date.now();
  if(limits.limVal>0){
-  const days=limits.limWin;
-  const used=total(active.filter(o=>inWindow(limitDate(o),days)),o=>Math.round(o.etv*100))+
-    total(eligible.filter(o=>inWindow(o.od,days)),o=>Math.round(o.val*100));
+  const days=limits.limWin,inWindow=rollingClock(today,days,now).contains;
+  const used=total(active.filter(o=>inWindow(o)),o=>Math.round(o.etv*100))+
+    total(eligible.filter(o=>inWindow(o)),o=>Math.round(o.val*100));
   result.rolling={days,used,limit:Math.round(limits.limVal*100),warn:limits.limWarn,forecast:includeForecast};
  }
  if(limits.ovThr>0){
-  const days=limits.ovWin;
-  const used=active.filter(o=>!o.cx&&inWindow(o.od,days)).length+eligible.filter(o=>inWindow(o.od,days)).length;
+  const days=limits.ovWin,inWindow=rollingClock(today,days,now).contains;
+  const used=active.filter(o=>!o.cx&&inWindow(o)).length+eligible.filter(o=>inWindow(o)).length;
   result.quantity={days,used,limit:limits.ovThr,warn:limits.ovWarn,forecast:includeForecast};
  }
  if(annual){
   const b=annualBudget(active,forecasts,reported,annual,today);
   result.annual={used:b.used,limit:annual.goal,warn:annual.warn,forecast:annual.forecast};
-  const spent=Math.max(0,total(active.filter(o=>o.od===today),o=>Math.round(o.etv*100))+
-    (annual.forecast?total(extra.filter(o=>o.od===today),o=>Math.round(o.val*100)):0));
+  const todayOrder=o=>{const at=confirmationTime(o);return at==null?o.od===today:at<=now&&calendarKey(at)===today;};
+  const spent=Math.max(0,total(active.filter(todayOrder),o=>Math.round(o.etv*100))+
+    (annual.forecast?total(extra.filter(todayOrder),o=>Math.round(o.val*100)):0));
   // Reconstruct the start-of-day allowance so an order does not also reduce its own threshold.
   result.pace={spent,allowance:Math.max(0,Math.floor((b.remaining+spent)/b.days))};
  }
@@ -6134,7 +6209,41 @@ function liveBudgetAccess(paired,pulse,mode,now){
  document.addEventListener('vd-reports-cleared',()=>refresh(true));
  window.addEventListener('storage',e=>{if(e.key===budgetKey(yearOf(todayMs()))||e.key===null){loadedYear=null;refresh(true);window.alertsRefresh?.();}});
 })();
+// Recalculate only the affected cards when a timed row expires. Recheck on wake.
+let boundaryTimer,lastClockDay=todayMs(),nextBoundary=Infinity;
+function armBoundaries(){
+ clearTimeout(boundaryTimer);
+ if(!orders.length){nextBoundary=Infinity;return;}
+ const now=Date.now(),next=new Date(now);
+ next.setHours(24,0,0,0);
+ nextBoundary=next.getTime();
+ const days=new Set([trackerValues.limWin,trackerValues.ovWin,30]);
+ for(const time of orderTimes.values())for(const w of days){
+  const at=time+w*DAY;
+  if(at>now&&at<nextBoundary)nextBoundary=at;
+ }
+ boundaryTimer=setTimeout(refreshTimedTrackers,Math.max(1,nextBoundary-now+5));
+}
+function refreshTimedTrackers(){
+ const day=todayMs(),changed=lastClockDay!==day;
+ lastClockDay=day;
+ if(orders.length){
+  if(changed&&followToday){setRefToday();render();}
+  else{
+   const vis=orders.filter(passes),rows=vis.filter(o=>!o.cx);
+   limState=computeLimit(rows,vis.filter(o=>o.cx));volState=computeVolume(rows);
+   renderLimit();renderVolume();limitChart();volumeChart();
+   if($('#reconcileDetails').open)renderReconciliation();
+   if($('#cxScope').value==='tracker')renderCancelledOrders(vis);
+   window.refreshAnnual?.(true);window.alertsRefresh?.();
+  }
+ }
+ armBoundaries();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(Date.now()>=nextBoundary||todayMs()!==lastClockDay))refreshTimedTrackers();});
+window.addEventListener('storage',e=>{if(e.key===timeKey||e.key===null){orderTimes=loadTimes();refreshTimedTrackers();}});
 function render(){
+  armBoundaries();
   window.refreshAnnual?.(true);
   if(!orders.length){return;}
   $('#title').textContent='VineDashboard';
@@ -6260,7 +6369,8 @@ function renderCancelledOrders(visible){
   cxDisplay();
   const useTrackerWindow=$('#cxScope').value==='tracker';
   const windowStart=limState.windowStart;
-  const vis=useTrackerWindow?visible.filter(order=>inLimitWindow(order.od,windowStart)):visible;
+  const scopeClock=rollingClock(refMs,limState.w);
+  const vis=useTrackerWindow?visible.filter(order=>order.cx?inLimitWindow(order.od,windowStart):scopeClock.contains(order)):visible;
   const cancelled=cancelledOrdersForScope(useTrackerWindow);
   const cancelledPlaced=vis.filter(order=>order.cx&&(!useTrackerWindow||limitDate(order)<=refMs)).length;
   const cxDays=cancelled.map(o=>o.cd!=null?Math.round((o.cd-o.od)/DAY):null),cxKnown=cxDays.filter(x=>x!=null);
@@ -6785,6 +6895,7 @@ function refreshButton(){
    else if(titles.get(key)!==name)titles.set(key,null);
   }
   const matches=[], additions=[],unknown=[],renamed=[];
+  const times=mode!=='names'&&rows.some(r=>r?.confirmedAt!=null)?timingCandidates(rows):new Map();
   let filled=0;
   const next=fcItems.map(item=>{
    const asin=String(item.asin||'').trim().toUpperCase();
@@ -6810,6 +6921,10 @@ function refreshButton(){
     known.add(r.asin);matches.push(r.asin);
     additions.push({name:titles.get(r.asin)||"Item "+r.asin,asin:r.asin,od,sd:null,val});
    }
+   for(const [id,r] of times){
+    if(!additions.some(o=>fcKey(o)===id)&&!fcReports.get(id)&&!fcItems.some(o=>fcKey(o)===id)&&!fcReviewed.some(o=>fcKey(o)===id)){times.delete(id);continue;}
+    if(!matches.includes(r.asin))matches.push(r.asin);
+   }
    const first=rows[0]?.asin;
    const firstStatus=mode!=='preview'||matches.includes(first)?'':rvSel.has(first)?'Already reviewed.':unknown.includes(first)?(reportReady?'Check the order date and value.':'Load an itemized report.') :
     fcItems.some(i=>String(i.asin||'').trim().toUpperCase()===first)?'Already in forecast.':
@@ -6818,16 +6933,18 @@ function refreshButton(){
    if(unknown.length)return {issue:'Load your report and recheck the order dates and values before syncing.'};
   }
   const added=additions.length;
-  if(!filled&&!added)return {filled:0,added:0};
+  if(!filled&&!added&&!times.size)return {filled:0,added:0};
   const stored=JSON.parse(dashboardStore.getItem('vine-fc')||'null');
   if((!stored&&fcItems.length)||(stored&&stored.items?.length!==fcItems.length)||fcItems.some((item,i)=>{
    const other=stored.items[i];
    return !other||['id','name','asin','val','od','sd','shipped','shippedOn','shipConfirmedAt'].some(k=>(other[k]??null)!==(item[k]??null));
   }))return {filled:0,issue:'Forecast data changed. Refresh the dashboard before retrying.'};
   for(const item of additions)next.push({...item,id:fcId(),detectedAt:Date.now()});
+  if(times.size&&!saveTimes(times))return {filled:0,issue:'Could not store order timing. Check browser storage.'};
   if(!fcSave(next))return {filled:0,issue:'Unable to save forecast items. Check browser storage.'};
   fcItems=next;
   record([...renamed,...additions.map(x=>({type:'order',asin:x.asin,title:x.name}))]);
+  if(times.size){if(added&&$('#fcOn').checked)armBoundaries();else refreshTimedTrackers();}
   if(typeof refreshLiveForecast==='function')refreshLiveForecast(added);
   else renderForecast();
   return {filled,added};
