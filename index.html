@@ -1161,7 +1161,13 @@ html:has(#czView[open]){overflow:hidden}
  #czReset,#czSaved{grid-column:1/-1;margin:0}
 }
 @media print{#srLaunch,#srDialog{display:none!important}}
-#compOpen[hidden]{display:none!important}</style>
+#compOpen[hidden]{display:none!important}
+.header-tools #compOpen{position:relative;flex:none;border-radius:50%!important;box-shadow:var(--shadow);color:var(--s1)}
+.header-tools #compOpen:hover{background:var(--s1soft)}
+#compOpen:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+#compOpen svg{pointer-events:none}
+#compOpen:is(:hover,:focus-visible)::before{content:attr(aria-label);position:absolute;z-index:2;top:calc(100% + 7px);left:50%;transform:translateX(-50%);padding:5px 9px;border-radius:5px;background:#211936;color:white;font:600 12px/1.5 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.header-tools #compOpen[data-vd-queue]::after{content:"";position:absolute;right:0;top:0;width:9px;height:9px;border-radius:50%;padding:0;margin:0;background:#c2410c;box-shadow:0 0 0 2px var(--surface)}</style>
 </head>
 <body class="empty">
 <script>if(location.hash==='#customize'){window.openCustomizeOnLoad=true;try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{}}</script>
@@ -1193,6 +1199,9 @@ html:has(#czView[open]){overflow:hidden}
     </div>
     <div class="controls">
       <div class="header-tools">
+        <button type="button" id="compOpen" class="icon-btn" hidden aria-label="Sync Activity" aria-controls="compDialog" aria-haspopup="dialog">
+          <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4.5L10 3l4 18 3.5-9H22"/></svg>
+        </button>
         <div id="alertWrap" hidden><button type="button" id="alertBtn" aria-haspopup="true" aria-expanded="false" aria-controls="alertPanel" aria-label="Alerts" title="Alerts"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="alertBadge" hidden></span></button><div id="alertPanel" role="region" aria-label="Alerts" hidden></div></div>
         <button type="button" id="srLaunch" class="icon-btn" aria-label="Saved Vine Searches" title="Saved Vine Searches" aria-haspopup="dialog" aria-controls="srDialog"><svg class="vdi" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
         <button id="btnTheme" class="icon-btn" aria-label="Toggle Light/Dark Theme" title="Toggle Light/Dark Theme"><svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
@@ -1205,7 +1214,6 @@ html:has(#czView[open]){overflow:hidden}
       <button class="ctl-data" id="btnCustomize" aria-haspopup="dialog" aria-controls="czView" title="Choose and reorder dashboard reports"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Customize</button>
       <button class="ctl-data" id="btnResetTiles" title="Restore the default order of all reports and tiles"><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Reset Layout</button>
       <input type="file" id="file" accept=".xlsx,.xls,.csv,.pdf" multiple hidden>
-      <button type="button" id="compOpen" hidden aria-haspopup="dialog">Sync Activity</button>
       </div>
     </div>
   </header>
@@ -6096,7 +6104,6 @@ const Companion=(()=>{
   try{
    refreshSync(last);
    if(!rows&&!get('Archive').open){
-    get('Open').textContent='Sync Activity';
     const raw=localStorage.getItem(C.key);
     get('Archive').hidden=!raw||raw==='[]';
     get('ArchiveLabel').textContent='Previously saved items';
@@ -6105,7 +6112,6 @@ const Companion=(()=>{
    const items=rows??C.load();
    let fresh=0;
    for(const item of items)if(!item.seen)fresh++;
-   get('Open').textContent='Sync Activity';
    get('Archive').hidden=!items.length;
    get('ArchiveLabel').textContent='Previously saved items ('+items.length+')';
    if(!dlg.open||!get('Archive').open)return fresh;
