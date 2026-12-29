@@ -6687,7 +6687,8 @@ const Companion=(()=>{
    return;
   }
   const last=Number(live.dataset.last)||0;
-  const recentCheck=checkAt>0&&checkAt>=last;
+  // A routine page check is not a sync. Only checks that report a problem replace Last Synced.
+  const recentCheck=checkAt>0&&checkAt>=last&&/unavailable|skipped|load an itemized/i.test(checkDetail);
   const at=recentCheck?checkAt:last,age=Math.max(0,now-at);
   const when=age<60000?'Just Now':age<3600000?Math.floor(age/60000)+' Min Ago':age<86400000?Math.floor(age/3600000)+' Hr Ago':new Date(at).toLocaleDateString();
   const auto=live.dataset.auto==='on';
