@@ -873,7 +873,7 @@ body.empty main.wrap{padding-bottom:30px}
 #rvPickList .rm .due{margin:0}
 #rvPickList .ac :is(a,button){padding-inline:8px}
 @supports (grid-template-columns:subgrid){
- #rvPickList{display:grid;grid-template-columns:26px 12px minmax(190px,1fr) repeat(4,max-content) minmax(60px,max-content) max-content;column-gap:9px;align-content:start}
+ #rvPickList{display:grid;grid-template-columns:26px 12px minmax(190px,1fr) repeat(6,max-content) minmax(60px,max-content) max-content;column-gap:9px;align-content:start}
  #rvPickList :is(.rvpick-hd,.rvpick-row){display:grid;grid-template-columns:subgrid;grid-column:1/-1;min-width:0;column-gap:inherit;padding-inline:10px}
  #rvPickList .rvpick-empty{grid-column:1/-1}
  #rvPickList .rvpick-row>input[type=checkbox]{grid-column:span 2;margin:0!important;width:16px;height:16px}
@@ -1156,6 +1156,28 @@ body.empty #compOpen,body.empty #alertWrap{display:none !important}
 #czList .czbell:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
 @media(max-width:600px){.czbl{width:30px}#czList .czbell{width:30px}}
 #rvTier{grid-column:1/-1;width:100% !important;max-width:none !important;box-sizing:border-box;min-height:var(--btn-h,40px)}
+
+#rvPickList .rvpick-row .st,#rvPickList .rvpick-row .qs{white-space:nowrap;font-size:12px}
+.rvst,.rvq{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:650;line-height:18px}
+.rvst.ok,.rvq.q4{background:#dcf4e4;color:#0d5c2c}
+.rvst.pend,.rvq.q2,.rvq.q3{background:#fff1cc;color:#773b00}
+.rvst.bad,.rvq.q1{background:#fde2e0;color:#8f1d15}
+.rvq.q3{background:#e3f1fb;color:#124a73}
+.rvnone{color:var(--muted);font-size:12px}
+html[data-theme="dark"] .rvst.ok,html[data-theme="dark"] .rvq.q4{background:#173c27;color:#9be3b3}
+html[data-theme="dark"] .rvst.pend,html[data-theme="dark"] .rvq.q2{background:#4a3811;color:#ffd98a}
+html[data-theme="dark"] .rvst.bad,html[data-theme="dark"] .rvq.q1{background:#4a1d1a;color:#ffb4ab}
+html[data-theme="dark"] .rvq.q3{background:#15354d;color:#a9d6f5}
+#rvPickList .rvpick-row,#rvPickList .rvpick-hd{min-width:1380px}
+
+#rvPickList.noext{grid-template-columns:26px 12px minmax(190px,1fr) repeat(4,max-content) minmax(60px,max-content) max-content}
+#rvPickList.noext .rvpick-row,#rvPickList.noext .rvpick-hd{min-width:1140px}
+#rvMissing{margin:10px 0;border:1px solid rgba(127,127,127,.35);border-radius:10px;padding:8px 12px}
+#rvMissing summary{cursor:pointer;font-weight:600}
+#rvMissing .rvmiss-r{display:flex;gap:10px;align-items:center;padding:5px 0;border-top:1px solid rgba(127,127,127,.2)}
+#rvMissing .rvmiss-r:first-child{border-top:0}
+#rvMissing .rvmiss-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rvMissing .rvmiss-h{margin:8px 0 0;opacity:.75;font-size:12.5px}
 </style>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <style>
@@ -1550,6 +1572,7 @@ html:has(#czView[open]){overflow:hidden}
     <div class="slider-errors"></div>
     <div class="callout" id="rvNote"></div>
     <div class="pcards auto" id="rvTiles"></div>
+    <details class="rvmiss" id="rvMissing" hidden></details>
     <div class="rvpick" id="rvPick">
       <div class="rvpick-head"><b>Items You Have Reviewed</b><span class="info" role="button" tabindex="0" data-i="rvpick" aria-label="More information"></span></div>
       <div class="rvmodebar"><div class="seg" id="rvMode" role="group" aria-label="Show items" style="margin-bottom:10px"><button hidden type="button" id="rvAwaiting" data-f="awaiting" aria-pressed="false">Awaiting Review</button><button type="button" data-f="all" aria-pressed="true">All Items</button><button type="button" data-f="sel" aria-pressed="false">Reviewed</button><button type="button" data-f="unsel" aria-pressed="false">Not Reviewed</button><button type="button" data-f="over" aria-pressed="false">Overdue</button><button type="button" data-f="due" aria-pressed="false">Reminders Due</button></div><label class="rq-days" for="rqDays">Overdue After (Days Since Shipped)<input id="rqDays" type="number" min="1" step="1" value="30"></label></div>
@@ -2004,6 +2027,7 @@ const TIPS={
   'Minimum Orders':`The Gold target is ${GOLD_TARGETS.orders} orders in the evaluation period. This does not limit the number of orders you can track.`,
   rvtier:'Silver uses 3 picks per day and Gold uses 8. Enter your evaluation start date to see whether enough days remain to reach your minimum order count.',
   rvstart:'The start date of your current evaluation period, shown on your Vine Account page as Evaluation period. Amazon does not put this in the report, so enter it once. The days remaining roll over at midnight Pacific time, as on Amazon, and the tracker does the same. Clear the date to use the rolling 180 days.',
+  'Vine Account Reviews':'The Total Reviews number on your Vine Account page, captured by the Companion extension when you open that page. If it is higher than the reviews you checked here, open every page of the Completed tab on your Vine Reviews page so the extension can match them, and check any reviewed items it could not match.',
   'Total Reviews Needed':'The total number of reviews you need to meet the required ratio across the orders in this period. It rounds up to a whole review.',
   'Sustainable Pace':'Your limit divided by the window length. Staying at or below this many per day keeps you at or under the limit.',
   'Recent Pace':'Your average per day over the last 7 days of orders.',
@@ -3197,7 +3221,7 @@ const fcColumns=[
   ['sd','Ship Date'],
   ['val','Value']
 ];
-let fcSortKey='od',fcSortDirection=1;
+let fcSortKey='od',fcSortDirection=-1; // newest orders first
 function compareForecastItems(a,b){
   const x=fcSortKey==='sd'?a.shippedOn??a.sd:a[fcSortKey],y=fcSortKey==='sd'?b.shippedOn??b.sd:b[fcSortKey];
   if(x==null&&y!=null)return 1;
@@ -3491,7 +3515,7 @@ $('#fcTable').addEventListener('click',e=>{
   if(header){
     if(fcEditId!==null)return;
     const key=header.dataset.fcSort;
-    fcSortDirection=key===fcSortKey?-fcSortDirection:key==='val'?-1:1;
+    fcSortDirection=key===fcSortKey?-fcSortDirection:key==='val'||key==='od'?-1:1;
     fcSortKey=key;
     renderForecast();
     setTimeout(()=>$('#fcTable [data-fc-sort="'+key+'"]')?.focus(),0);
@@ -4059,15 +4083,40 @@ function rvPickApply(){
 function rvPickChips(rev,total,ov,due){
   [['all','All Items',total],['sel','Reviewed',rev],['unsel','Not Reviewed',total-rev],['over','Overdue',ov],['due','Reminders Due',due]].forEach(([k,l,n])=>{const b=document.querySelector('#rvMode button[data-f="'+k+'"]');if(b)b.textContent=l+' '+n;});
 }
+// Review Status and Quality Score captured from Vine's Reviews pages, and Vine's own Total Reviews number.
+const rvInfoKey='vd-reviewinfo',vineReviewsKey='vd-vine-reviews';
+let rvInfoTick=0;
+function rvInfoLoad(){try{const v=JSON.parse(localStorage.getItem(rvInfoKey)||'null');if(v&&v.items&&typeof v.items==='object'&&!Array.isArray(v.items))return v;}catch{}return {items:{},pages:{},total:0};}
+let rvInfo=rvInfoLoad();
+function vineReviewsLoad(){try{const v=JSON.parse(localStorage.getItem(vineReviewsKey)||'null');if(v&&Number.isSafeInteger(v.n)&&v.n>=0)return v;}catch{}return null;}
+let vineReviews=vineReviewsLoad();
+window.addEventListener('storage',e=>{if(e.key===rvInfoKey){rvInfo=rvInfoLoad();rvInfoTick++;if(typeof render==='function')render();}if(e.key===vineReviewsKey){vineReviews=vineReviewsLoad();if(typeof render==='function')render();}});
+const rvQualityRank={Poor:1,Fair:2,Good:3,Excellent:4};
+function rvStatusCell(o){
+  const i=rvInfo.items[String(o.asin||'').toUpperCase()];
+  if(!i||!i.s)return '<span class="rvnone" title="Open the Completed tab of your Vine Reviews page to capture this">Not Captured</span>';
+  const kind=/reject|declin|not approved|remov/i.test(i.s)?'bad':/approved/i.test(i.s)?'ok':'pend';
+  return `<span class="rvst ${kind}">${esc(i.s)}</span>`;
+}
+function rvQualityCell(o){
+  const i=rvInfo.items[String(o.asin||'').toUpperCase()];
+  if(!i||!i.q)return '<span class="rvnone">&mdash;</span>';
+  return `<span class="rvq q${rvQualityRank[i.q]||0}">${esc(i.q)}</span>`;
+}
+function rvInfoStatusKey(o){return (rvInfo.items[String(o.asin||'').toUpperCase()]?.s||'~').toLowerCase();}
+function rvInfoQualityKey(o){return rvQualityRank[rvInfo.items[String(o.asin||'').toUpperCase()]?.q]||0;}
 function rvPickSync(active0,start,end){
+  const ext=!!window.vdConnected?.();
+  if(!ext&&(rvSortKey==='st'||rvSortKey==='qs')){rvSortKey='od';rvSortDir=-1;}
   const list=active0.filter(o=>!o.cx&&o.od!=null&&o.od>=start&&o.od<=end);
-  {const k=rvSortKey,d=rvSortDir,g=o=>k==='sel'?(rvSel.has(rvKey(o))?1:0):k==='name'?(o.name||'').toLowerCase():k==='asin'?(o.asin||'').toLowerCase():k==='etv'?o.etv:k==='ds'?(o.sd||0):k==='rm'?(rqRem[rvKey(o)]||'9999'):o.od;list.sort((a,b)=>{const x=g(a),y=g(b);return(x<y?-1:x>y?1:0)*d||b.od-a.od;});}
-  const sig=rvSortKey+rvSortDir+'|'+rvSortTick+'|'+list.length+'|'+start+'|'+(list.length?rvKey(list[0])+rvKey(list[list.length-1]):'')+'|'+rqToday()+'|'+JSON.stringify(rqRem);
+  {const k=rvSortKey,d=rvSortDir,g=o=>k==='sel'?(rvSel.has(rvKey(o))?1:0):k==='name'?(o.name||'').toLowerCase():k==='asin'?(o.asin||'').toLowerCase():k==='etv'?o.etv:k==='ds'?(o.sd||0):k==='rm'?(rqRem[rvKey(o)]||'9999'):k==='st'?rvInfoStatusKey(o):k==='qs'?rvInfoQualityKey(o):o.od;list.sort((a,b)=>{const x=g(a),y=g(b);return(x<y?-1:x>y?1:0)*d||b.od-a.od;});}
+  const sig=rvSortKey+rvSortDir+'|'+rvSortTick+'|'+rvInfoTick+'|'+ext+'|'+list.length+'|'+start+'|'+(list.length?rvKey(list[0])+rvKey(list[list.length-1]):'')+'|'+rqToday()+'|'+JSON.stringify(rqRem);
   window.rvItems=new Map(list.map(o=>[rvKey(o),o]));
   const host=$('#rvPickList');
+  host.classList.toggle('noext',!ext);
   if(sig!==rvPickSig){
     rvPickSig=sig;
-    host.innerHTML=`<div class="rvpick-hd"><input type="checkbox" class="hck" id="rvPickHdAll" aria-label="Select all shown" title="Select all shown"><button type="button" class="hs sl${rvSortKey==='sel'?(rvSortDir>0?' asc':' desc'):''}" data-s="sel" aria-label="Sort by Reviewed" title="Sort by Reviewed"></button>${[['name','Product','nm'],['asin','ASIN','as'],['od','Order Date','dt'],['ds','Days Shipped','ds'],['rm','Reminder','rm'],['etv','Value','vl']].map(([k,l,c])=>`<button type="button" class="hs ${c}${rvSortKey===k?(rvSortDir>0?' asc':' desc'):''}" data-s="${k}" aria-label="Sort by ${k==='ds'?'Days Since Shipped':(l||'Reviewed')}"${k==='ds'?' title="Days Since Shipped"':''}${rvSortKey===k?` aria-sort="${rvSortDir>0?'ascending':'descending'}"`:''}>${l||'&#10003;'}</button>`).join('')}<span class="ac">Review</span></div>`+(list.length?list.map(o=>`<label class="rvpick-row" data-ss="${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}" data-rem="${esc(rqRem[rvKey(o)]||'')}" data-k="${esc(rvKey(o))}" data-a="${esc((o.asin||'').toLowerCase())}" data-n="${esc(((o.name||'')+' '+(o.asin||'')).toLowerCase())}"><input type="checkbox"><span class="nm"><button type="button" class="rv-expand" hidden aria-expanded="false" aria-label="Expand product name" title="Click to show the full name"></button><span class="rv-name" title="${esc(o.name||'')}">${o.asin?`<a class="pl" href="https://www.amazon.com/dp/${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">${esc(o.name||o.asin)}</a>`:esc(o.name||'Item')}</span></span><span class="as">${esc(o.asin||'')}</span><span class="dt">${fmtDate(o.od)}</span><span class="ds">${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}</span><span class="rm${rqRem[rvKey(o)]?'':' empty'}"><button type="button" class="rqset" aria-label="Set a Reminder Date">+ Set Reminder</button><input type="date" class="rqd" value="${esc(rqRem[rvKey(o)]||'')}" aria-label="Reminder date"><span class="due" hidden>Due</span></span><span class="vl">${money(o.etv)}</span><span class="ac">${o.asin?`<a href="https://www.amazon.com/review/create-review?asin=${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">Write Review</a>`:''}<button type="button" class="rqmark">Mark Done</button><button type="button" class="rqdraft" title="Add notes and copy an AI prompt for a review">Review Helper</button></span></label>`).join(''):'<div class="rvpick-empty">No orders in your evaluation period yet.</div>');
+    host.innerHTML=`<div class="rvpick-hd"><input type="checkbox" class="hck" id="rvPickHdAll" aria-label="Select all shown" title="Select all shown"><button type="button" class="hs sl${rvSortKey==='sel'?(rvSortDir>0?' asc':' desc'):''}" data-s="sel" aria-label="Sort by Reviewed" title="Sort by Reviewed"></button>${[['name','Product','nm'],...(ext?[['st','Review Status','st'],['qs','Quality Score','qs']]:[]),['asin','ASIN','as'],['od','Order Date','dt'],['ds','Days Shipped','ds'],['rm','Reminder','rm'],['etv','Value','vl']].map(([k,l,c])=>`<button type="button" class="hs ${c}${rvSortKey===k?(rvSortDir>0?' asc':' desc'):''}" data-s="${k}" aria-label="Sort by ${k==='ds'?'Days Since Shipped':(l||'Reviewed')}"${k==='ds'?' title="Days Since Shipped"':''}${rvSortKey===k?` aria-sort="${rvSortDir>0?'ascending':'descending'}"`:''}>${l||'&#10003;'}</button>`).join('')}<span class="ac">Review</span></div>`+(list.length?list.map(o=>`<label class="rvpick-row" data-ss="${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}" data-rem="${esc(rqRem[rvKey(o)]||'')}" data-k="${esc(rvKey(o))}" data-a="${esc((o.asin||'').toLowerCase())}" data-n="${esc(((o.name||'')+' '+(o.asin||'')).toLowerCase())}"><input type="checkbox"><span class="nm"><button type="button" class="rv-expand" hidden aria-expanded="false" aria-label="Expand product name" title="Click to show the full name"></button><span class="rv-name" title="${esc(o.name||'')}">${o.asin?`<a class="pl" href="https://www.amazon.com/dp/${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">${esc(o.name||o.asin)}</a>`:esc(o.name||'Item')}</span></span>${ext?`<span class="st">${rvStatusCell(o)}</span><span class="qs">${rvQualityCell(o)}</span>`:''}<span class="as">${esc(o.asin||'')}</span><span class="dt">${fmtDate(o.od)}</span><span class="ds">${o.sd!=null?Math.max(0,Math.floor((refMs-o.sd)/DAY)):''}</span><span class="rm${rqRem[rvKey(o)]?'':' empty'}"><button type="button" class="rqset" aria-label="Set a Reminder Date">+ Set Reminder</button><input type="date" class="rqd" value="${esc(rqRem[rvKey(o)]||'')}" aria-label="Reminder date"><span class="due" hidden>Due</span></span><span class="vl">${money(o.etv)}</span><span class="ac">${o.asin?`<a href="https://www.amazon.com/review/create-review?asin=${encodeURIComponent(o.asin)}" target="_blank" rel="noopener noreferrer">Write Review</a>`:''}<button type="button" class="rqmark">Mark Done</button><button type="button" class="rqdraft" title="Add notes and copy an AI prompt for a review">Review Helper</button></span></label>`).join(''):'<div class="rvpick-empty">No orders in your evaluation period yet.</div>');
   }
   rvPickApply();
   const count=list.filter(o=>rvSel.has(rvKey(o))).length;
@@ -4104,7 +4153,7 @@ function rvPickSync(active0,start,end){
     button.title=expand?'Click to collapse':'Click to show the full name';
     if(!expand)window.queueReviewNames();
   });
-  host.addEventListener('click',e=>{const b=e.target.closest('.hs');if(!b)return;const k=b.dataset.s;if(rvSortKey===k)rvSortDir*=-1;else{rvSortKey=k;rvSortDir=(k==='name'||k==='asin')?1:-1;}rvSortTick++;render();});
+  host.addEventListener('click',e=>{const b=e.target.closest('.hs');if(!b)return;const k=b.dataset.s;if(rvSortKey===k)rvSortDir*=-1;else{rvSortKey=k;rvSortDir=(k==='name'||k==='asin'||k==='st')?1:-1;}rvSortTick++;render();});
   host.addEventListener('change',e=>{if(e.target.type!=='checkbox')return;if(e.target.id==='rvPickHdAll'){const on=e.target.checked;host.querySelectorAll('.rvpick-row:not([hidden])').forEach(row=>on?rvSel.add(row.dataset.k):rvSel.delete(row.dataset.k));rvPickSave();render();return;}const row=e.target.closest('.rvpick-row');if(!row)return;e.target.checked?rvSel.add(row.dataset.k):rvSel.delete(row.dataset.k);{const k=row.dataset.k;window.rvStay.add(k);setTimeout(()=>{window.rvStay.delete(k);rvPickApply();},900);}rvPickSave();render();});
   host.addEventListener('click',e=>{const dbt=e.target.closest('.rqdraft');if(dbt){e.preventDefault();drOpen(dbt.closest('.rvpick-row').dataset.k);return;}const bt=e.target.closest('.rqmark');if(!bt)return;e.preventDefault();const row=bt.closest('.rvpick-row'),k=row.dataset.k;rvSel.has(k)?rvSel.delete(k):rvSel.add(k);window.rvStay.add(k);setTimeout(()=>{window.rvStay.delete(k);rvPickApply();},900);rvPickSave();render();});
   host.addEventListener('click',e=>{const sb=e.target.closest('.rqset');if(!sb)return;e.preventDefault();const rm=sb.closest('.rm'),inp=rm.querySelector('.rqd');rm.classList.remove('empty');inp.focus();try{inp.showPicker&&inp.showPicker();}catch(_){}});
@@ -4136,7 +4185,15 @@ function rvPickSync(active0,start,end){
 })();
 
 
+// The report lists a cancellation as its own row, so also drop the order it cancels.
+// Each cancellation removes one order with the same order number and ASIN.
+function rvWithoutCancelled(list){
+  const key=o=>String(o.num||'').trim()+'|'+String(o.asin||'').trim().toUpperCase(),left=new Map();
+  for(const o of orders)if(o.cx&&!/^order$/i.test(String(o.type||'').trim()))left.set(key(o),(left.get(key(o))||0)+1);
+  return list.filter(o=>{const n=left.get(key(o));if(!n||o.cx||o.fc)return true;left.set(key(o),n-1);return false;});
+}
 function renderReview(active0){
+  active0=rvWithoutCancelled(active0);
   const fcs=[],active=active0.filter(o=>o.od!=null&&o.od<=refMs&&o.sd!=null);
   const W=180,asOf=fmtDate(refMs);
   let dv='';try{dv=dashboardStore.getItem('vine-rvstart')||'';}catch(e){}
@@ -4159,11 +4216,26 @@ function renderReview(active0){
   const span=custom?`since ${fmtDate(start)}`:'in the last 180 days';
   const t=[[custom?'Orders in Period':'Orders in 180 Days',String(n),custom?`${srcDate?'period start':'estimated period start'} ${fmtDate(start)}`:`placed ${fmtShort(start)} to ${fmtShort(refMs)}`],
     ['Total Reviews',have?String(rev):'N/A',have?`${revRaw} ${revRaw===1?'item':'items'} you checked as reviewed`:'check your reviewed items below'],
+    ...(vineReviews&&window.vdConnected?.()?[['Vine Account Reviews',String(vineReviews.n),(()=>{
+      const seen=Object.keys(rvInfo.pages||{}).length,all=rvInfo.total||0,pages=all?` · ${seen} of ${all} Completed ${all===1?'page':'pages'} viewed`:'';
+      if(!have)return 'from your Vine Account page'+pages;
+      const diff=vineReviews.n-revRaw;
+      return (diff===0?`matches the ${revRaw} you checked here`:diff>0?`${diff} more than the ${revRaw} you checked here`:`${-diff} fewer than the ${revRaw} you checked here`)+pages;
+    })()]]:[]),
     ['Review Ratio',have&&n?rW+'%':'N/A',have&&n?(ok?`meets your ${target}% requirement`:`below your ${target}% requirement`):`Gold target: ${target}%`],
     ['Total Reviews Needed',n?String(needDone):'N/A',n?(have?(rev>=needDone?`to reach ${target}% of ${n} orders · you have ${rev}`:`to reach ${target}% of ${n} orders · you have ${rev}, ${needDone-rev} short`):`to reach ${target}% of ${n} orders`):'no orders in this period'],
     ['Minimum Orders',minOk?'Met':'Not Met',minOk?`${n} placed, ${minN} required`:`${n} placed, ${minN-n} more needed to reach ${minN}`+runTxt],
     [ok||!have?'Room Left':'Reviews Needed',have&&n?String(ok?spare:more):'N/A',have?(ok?`more orders can go unreviewed and still meet ${target}%`:`more reviews to reach ${target}%`):'check your reviewed items below']];
   $('#rvTiles').innerHTML=t.map(([l,v,m])=>`<div class="pcard"><div class="l">${l}${info(l)}</div><div class="v">${v}</div><div class="m">${m}</div></div>`).join('');
+  (()=>{
+    const box=$('#rvMissing');if(!box)return;
+    const have=new Set(orders.map(o=>String(o.asin||'').trim().toUpperCase())),bad=/rejected|not approved|declined|removed|awaiting|not reviewed|cancel|write/i;
+    const miss=window.vdConnected?.()?Object.entries(rvInfo.items||{}).filter(([a,x])=>!have.has(a)&&!bad.test(x.s||'')).sort((a,b)=>(b[1].t||0)-(a[1].t||0)):[];
+    if(!miss.length){box.hidden=true;box.innerHTML='';return;}
+    const open=box.open;
+    box.innerHTML=`<summary>${miss.length} Reviewed on Vine, Not in Your Loaded Reports</summary><div class="rvmiss-l">${miss.map(([a,x])=>`<div class="rvmiss-r"><span class="rvmiss-n">${esc(x.n||'Unnamed product')}</span><code>${a}</code><span class="rvst ok">${esc(x.s||'')}</span></div>`).join('')}</div><p class="rvmiss-h">These show as reviewed on your Vine account but are not in the reports you loaded, so they are not counted in the ratio above. Load an older itemized report to include them.</p>`;
+    box.hidden=false;box.open=open;
+  })();
   const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
   let msg;
   if(!n)msg='No orders in this period of your report, so there is no ratio to measure.';
@@ -6876,7 +6948,13 @@ function connection(){
   return p&&p.path===filePath()&&typeof p.id==='string'?p.id:null;
  }catch{return null;}
 }
+// The Companion extension is optional. Anything it supplies is shown only while this dashboard is connected to it.
+window.vdConnected=()=>!!connection();
 function refreshButton(){
+ try{
+  const on=!!connection();
+  if(on!==window.vdExtState){window.vdExtState=on;rvInfoTick++;rvPickSig='';if(typeof render==='function'&&orders.length)render();}
+ }catch{}
  paintLive();
  const available=!!(connection()||localStorage.getItem(C.key)||localStorage.getItem(logKey));
  get('Open').hidden=waitingForReport()||!available;
@@ -7121,7 +7199,7 @@ function receive(action,id,rows,notify=true){
   }
   if(!current||id!==current)return {error:'This dashboard needs to be connected again.'};
   if(action==='limitSnapshot')return window.vdLimitSnapshot?.()||{};
-  if(action==='check')return {version:1,ready:true,orderNames:true,forecastSync:true,reviewAlerts:true,completedReviews:true,shipping:true};
+  if(action==='check')return {version:1,ready:true,orderNames:true,forecastSync:true,reviewAlerts:true,completedReviews:true,reviewInfo:true,shipping:true};
   if(waitingForReport()&&action!=='disconnect'){
    const issue='Import an itemized report to resume sync.';
    if(action==='forecastPreview')return {paused:true,matches:[],note:issue};
@@ -7140,6 +7218,15 @@ function receive(action,id,rows,notify=true){
   }
   if(action==='accountVisit'){
    if(rows)observeETV(rows);
+   if(rows&&Number.isSafeInteger(rows.reviews)&&rows.reviews>=0&&rows.reviews<=100000){
+    const n=rows.reviews;
+    if(!vineReviews||vineReviews.n!==n){
+     vineReviews={n,t:Date.now()};
+     try{localStorage.setItem(vineReviewsKey,JSON.stringify(vineReviews));}catch{}
+     const redraw=()=>{if(typeof renderReview==='function')renderReview(orders.filter(o=>!o.cx&&passes(o)));};
+     if(typeof preserveLivePosition==='function')preserveLivePosition(redraw);else redraw();
+    }
+   }
    checked('Account','');return {checked:true};
   }
   if(action==='queueCheck'){
@@ -7154,6 +7241,30 @@ function receive(action,id,rows,notify=true){
   }
   if(action==='shipmentTargets')return {targets:shipmentTargets()};
   if(action==='shipmentSync')return syncShipments(rows,notify);
+  if(action==='reviewInfo'){
+   const list=rows&&Array.isArray(rows.items)?rows.items:null;
+   if(!list||list.length>5000||list.some(x=>!x||typeof x.asin!=='string'||!C.valid(x.asin)||typeof x.s!=='string'||x.s.length>40||/[<>]/.test(x.s)||!['','Poor','Fair','Good','Excellent'].includes(x.q)||x.n!==undefined&&(typeof x.n!=='string'||x.n.length>180||/[<>]/.test(x.n))))return {error:'Invalid review details.'};
+   const next=rvInfoLoad(),now=Date.now();
+   let changed=0;
+   for(const x of list){
+    const prev=next.items[x.asin];
+    const nm=typeof x.n==='string'?x.n.slice(0,180):(prev?.n||'');
+    if(!prev||prev.s!==x.s||prev.q!==x.q||prev.n!==nm){next.items[x.asin]={s:x.s,q:x.q,n:nm,t:now};changed++;}
+   }
+   for(const p of Array.isArray(rows.pages)?rows.pages:[]){
+    if(!p||!Number.isSafeInteger(p.page)||p.page<1||p.page>9999)continue;
+    next.pages[p.page]=now;
+    if(Number.isSafeInteger(p.pages)&&p.pages>0&&p.pages<10000)next.total=Math.max(next.total||0,p.pages);
+   }
+   try{localStorage.setItem(rvInfoKey,JSON.stringify(next));}catch{return {issue:'Review details could not be saved in this browser.'};}
+   rvInfo=next;
+   if(changed||rows.pages?.length){
+    rvInfoTick++;
+    const redraw=()=>{if(typeof renderReview==='function')renderReview(orders.filter(o=>!o.cx&&passes(o)));};
+    if(typeof preserveLivePosition==='function')preserveLivePosition(redraw);else redraw();
+   }
+   return {stored:list.length,changed};
+  }
   if(action==='completedReviews'){
    if(!Array.isArray(rows)||!rows.length||rows.length>5000||rows.some(id=>typeof id!=='string'||!C.valid(id)))return {error:'Invalid completed review list.'};
    if(!orders.some(o=>!o.fc&&C.valid(String(o.asin||'').trim().toUpperCase())))return {issue:'Load your itemized report to match completed reviews.'};
