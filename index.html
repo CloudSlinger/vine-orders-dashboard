@@ -409,6 +409,7 @@ td.product-cell{width:100%;max-width:none}
 #fcTable th{box-shadow:0 1px 0 var(--line)}
 #fcTable :is(input,button){scroll-margin-block:46px}
 #fcTable tfoot{position:sticky;bottom:0;z-index:1;background:var(--surface)}
+#monthTable tr.tot td{position:sticky;bottom:0;z-index:1;background:var(--surface)}
 #fcTable tr.editing td{background:var(--surface2);padding-block:6px;vertical-align:middle}
 #fcTable input{width:100%;box-sizing:border-box;height:30px;padding:3px 10px;font-size:13px;text-align:left}
 #fcTable td.name input{min-width:240px}
@@ -1634,7 +1635,7 @@ html:has(#czView[open]){overflow:hidden}
     <p class="note">Grouped by order date. “Shipped” shows how many of that month's orders, including cancelled ones, have a ship date.</p>
     <div class="seg" id="monthMetric" role="group" aria-label="Chart shows"><button type="button" data-m="orders" aria-pressed="true">Orders</button><button type="button" data-m="value" aria-pressed="false">Est. Tax Value</button></div>
     <div class="chart" id="chMonth"></div>
-    <div class="tscroll"><table id="monthTable"></table></div>
+    <div class="tall" role="region" aria-label="Orders by month table" tabindex="0"><table id="monthTable"></table></div>
   </div>
 
   <div class="grid2">
@@ -1709,9 +1710,9 @@ html:has(#czView[open]){overflow:hidden}
     <div class="pcards auto" id="cxTiles"></div>
     <div id="cxBody">
       <h3>Cancelled by Month</h3>
-      <div class="tscroll"><table id="cxMonth"></table></div>
+      <div class="tall" role="region" aria-label="Cancelled by month table" tabindex="0"><table id="cxMonth"></table></div>
       <h3>All Cancelled Orders</h3>
-      <div class="tscroll"><table id="cxTable"></table></div>
+      <div class="tall" role="region" aria-label="All cancelled orders table" tabindex="0"><table id="cxTable"></table></div>
     </div>
   </div>
 
