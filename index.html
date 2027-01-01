@@ -4243,11 +4243,16 @@ function rvForecastReviewed(){
   const have=new Set(orders.map(o=>String(o.asin||'').trim().toUpperCase()));
   return fcReviewed.filter(i=>i.od!=null&&!have.has(String(i.asin||'').trim().toUpperCase())&&rvSel.has(String(i.asin||'').trim().toUpperCase())).map(i=>({num:'FC-'+i.id,asin:String(i.asin||'').trim().toUpperCase(),name:i.name,type:'FORECAST',od:i.od,sd:i.shippedOn??i.sd??i.od,cd:null,cx:false,etv:i.val||0,hasValue:true,fc:true,fcr:true}));
 }
+// A forecast item that Amazon lists under Awaiting Review is a shipped order that is not in a report yet, so it belongs in this list as an unreviewed order.
+function rvForecastAwaiting(){
+  const have=new Set(orders.map(o=>String(o.asin||'').trim().toUpperCase()));
+  return fcItems.filter(i=>{const a=String(i.asin||'').trim().toUpperCase();return i.od!=null&&window.vdAwaiting.has(a)&&!rvSel.has(a)&&!have.has(a);}).map(i=>({num:'FC-'+i.id,asin:String(i.asin||'').trim().toUpperCase(),name:i.name,type:'FORECAST',od:i.od,sd:i.shippedOn??i.sd??i.od,cd:null,cx:false,etv:i.val||0,hasValue:true,fc:true,fca:true}));
+}
 function renderReview(active0){
   active0=rvWithoutCancelled(active0);
   rvAdoptMissing();
   const extraAll=rvForecastReviewed();
-  active0=[...active0,...extraAll];
+  active0=[...active0,...extraAll,...rvForecastAwaiting()];
   const fcs=[],active=active0.filter(o=>o.od!=null&&o.od<=refMs&&o.sd!=null);
   const W=180,asOf=fmtDate(refMs);
   let dv='';try{dv=dashboardStore.getItem('vine-rvstart')||'';}catch(e){}
@@ -4318,9 +4323,14 @@ function renderReview(active0){
     const box=$('#rvMissing');if(!box)return;
     const have=new Set(orders.map(o=>String(o.asin||'').trim().toUpperCase())),bad=/rejected|not approved|declined|removed|awaiting|not reviewed|cancel|write/i;
     const miss=window.vdConnected?.()?Object.entries(rvInfo.items||{}).filter(([a,x])=>!have.has(a)&&!bad.test(x.s||'')).sort((a,b)=>(b[1].t||0)-(a[1].t||0)):[];
-    if(!miss.length){box.hidden=true;box.innerHTML='';return;}
+    const aw=window.vdConnected?.()?[...window.vdAwaiting].filter(([a])=>!have.has(a)&&!rvSel.has(a)):[];
+    if(!miss.length&&!aw.length){box.hidden=true;box.innerHTML='';return;}
     const open=box.open;
-    box.innerHTML=`<summary>${miss.length} Reviewed on Vine, Not in Your Loaded Reports</summary><div class="rvmiss-l">${miss.map(([a,x])=>`<div class="rvmiss-r"><span class="rvmiss-n">${esc(x.n||(x.u?'Unavailable Item':'Unnamed product'))}</span><code>${a}</code><span class="rvst ${rvStatusKind(x.s)}">${esc(x.s||'')}</span></div>`).join('')}</div><p class="rvmiss-h">${(()=>{const c=miss.filter(([a])=>fcReviewed.some(i=>String(i.asin||'').trim().toUpperCase()===a)).length;return c===miss.length?'These are reviewed on your Vine account but are not in the reports you loaded. They are counted in the ratio above, using the date Amazon shows, until you load a report that contains them.':c?`These are reviewed on your Vine account but are not in the reports you loaded. ${c} ${c===1?'is':'are'} counted in the ratio above, using the date Amazon shows. The ${miss.length-c===1?'other is':'others are'} not, because ${miss.length-c===1?'it is':'they are'} dated before your reports start or ${miss.length-c===1?'has':'have'} no date yet.`:'These are reviewed on your Vine account but are not in the reports you loaded, so they are not counted in the ratio above.';})()} ${miss.some(([a,x])=>!x.d)?'Open the Reviewed page on Amazon again so the extension can read their dates. ':''}Load your newest itemized report to replace them with the real rows.</p>`;
+    const awIn=aw.filter(([a])=>fcItems.some(i=>String(i.asin||'').trim().toUpperCase()===a&&i.od!=null)).length;
+    const awRows=aw.map(([a,t])=>`<div class="rvmiss-r"><span class="rvmiss-n">${esc(t&&t!==a?t:'Unnamed product')}</span><code>${a}</code><span class="rvst pend">Awaiting Review</span></div>`).join('');
+    const awHint=aw.length?`<p class="rvmiss-h">${aw.length===1?'This item is':'These items are'} awaiting review on your Vine account but ${aw.length===1?'is':'are'} not in the reports you loaded. ${awIn===aw.length?(aw.length===1?'It is':'They are')+' counted as '+(aw.length===1?'an unreviewed order':'unreviewed orders')+' in the ratio above, using the date from your Vine Orders page.':awIn?awIn+' '+(awIn===1?'is':'are')+' counted as '+(awIn===1?'an unreviewed order':'unreviewed orders')+' in the ratio above. Open your Vine Orders page so the extension can add the '+(aw.length-awIn===1?'other':'others')+'.':'Open your Vine Orders page so the extension can add '+(aw.length===1?'it':'them')+' to your forecast and list.'} Load your newest itemized report to replace them with the real rows.</p>`:'';
+    const sumParts=[miss.length?miss.length+' Reviewed':'',aw.length?aw.length+' Awaiting Review':''].filter(Boolean).join(' · ');
+    box.innerHTML=`<summary>${sumParts} on Vine, Not in Your Loaded Reports</summary><div class="rvmiss-l">${miss.map(([a,x])=>`<div class="rvmiss-r"><span class="rvmiss-n">${esc(x.n||(x.u?'Unavailable Item':'Unnamed product'))}</span><code>${a}</code><span class="rvst ${rvStatusKind(x.s)}">${esc(x.s||'')}</span></div>`).join('')}${awRows}</div>${miss.length?`<p class="rvmiss-h">${(()=>{const c=miss.filter(([a])=>fcReviewed.some(i=>String(i.asin||'').trim().toUpperCase()===a)).length;return c===miss.length?'These are reviewed on your Vine account but are not in the reports you loaded. They are counted in the ratio above, using the date Amazon shows, until you load a report that contains them.':c?`These are reviewed on your Vine account but are not in the reports you loaded. ${c} ${c===1?'is':'are'} counted in the ratio above, using the date Amazon shows. The ${miss.length-c===1?'other is':'others are'} not, because ${miss.length-c===1?'it is':'they are'} dated before your reports start or ${miss.length-c===1?'has':'have'} no date yet.`:'These are reviewed on your Vine account but are not in the reports you loaded, so they are not counted in the ratio above.';})()} ${miss.some(([a,x])=>!x.d)?'Open the Reviewed page on Amazon again so the extension can read their dates. ':''}Load your newest itemized report to replace them with the real rows.</p>`:''}${awHint}`;
     box.hidden=false;box.open=open;
   })();
   const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
@@ -7448,7 +7458,7 @@ function receive(action,id,rows,notify=true){
      if(!Number.isSafeInteger(loadedAt)||loadedAt<=0||loadedAt>now)continue;
      byAsin??=C.reportIndex(orders);
      const found=byAsin.get(asin);
-     if(found?.length!==1||found[0].cx)continue;
+     if(found&&(found.length!==1||found[0].cx))continue;
      if(!times){
       const saved=window.vdStoredPicks();
       if(saved.size!==rvSel.size||[...rvSel].some(id=>!saved.has(id)))return {issue:'Review selections changed in another tab. Refresh your dashboard before syncing.'};
