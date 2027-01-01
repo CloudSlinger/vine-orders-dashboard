@@ -2032,7 +2032,7 @@ const TIPS={
   'Minimum Orders':`Silver and Gold both require at least ${GOLD_TARGETS.orders} orders in the evaluation period. This does not limit the number of orders you can track.`,
   rvtier:'Silver uses 3 picks per day and Gold uses 8. Enter your evaluation start date to see whether enough days remain to reach your minimum order count.',
   rvstart:'The start date of your current evaluation period, shown on your Vine Account page as Evaluation period. Amazon does not put this in the report, so enter it once. The days remaining roll over at midnight Pacific time, as on Amazon, and the tracker does the same. Clear the date to use the rolling 180 days.',
-  'Vine Account Reviews':'The Total Reviews number on your Vine Account page, captured by the Companion extension when you open that page. If it is higher than the reviews you checked here, open every page of the Completed tab on your Vine Reviews page so the extension can match them, and check any reviewed items it could not match.',
+  'Vine Account Reviews':'Your review total from Amazon\'s Vine Account page. The Companion extension reads it each time you open that page.',
   'Total Reviews Needed':'The total number of reviews you need to meet the required ratio across the orders in this period. It rounds up to a whole review.',
   'Sustainable Pace':'Your limit divided by the window length. Staying at or below this many per day keeps you at or under the limit.',
   'Recent Pace':'Your average per day over the last 7 days of orders.',
@@ -4105,7 +4105,7 @@ window.addEventListener('storage',e=>{if(e.key===rvInfoKey){rvInfo=rvInfoLoad();
 const rvQualityRank={Poor:1,Fair:2,Good:3,Excellent:4};
 function rvStatusCell(o){
   const i=rvInfo.items[String(o.asin||'').toUpperCase()];
-  if(!i||!i.s)return '<span class="rvnone" title="Open the Completed tab of your Vine Reviews page to capture this">Not Captured</span>';
+  if(!i||!i.s)return '<span class="rvnone" title="Open the Reviewed tab of your Vine Reviews page to capture this">Not Captured</span>';
   const kind=/reject|declin|not approved|remov/i.test(i.s)?'bad':/approved/i.test(i.s)?'ok':'pend';
   return `<span class="rvst ${kind}">${esc(i.s)}</span>`;
 }
@@ -4203,8 +4203,28 @@ function rvWithoutCancelled(list){
   for(const o of orders)if(o.cx&&!/^order$/i.test(String(o.type||'').trim()))left.set(key(o),(left.get(key(o))||0)+1);
   return list.filter(o=>{const n=left.get(key(o));if(!n||o.cx||o.fc)return true;left.set(key(o),n-1);return false;});
 }
+// Amazon lists some reviewed products as "no longer available" and they are not in any report. Keep them as placeholder rows so the counts match Amazon.
+function rvGhostOd(x){const d=new Date(x.d);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());}
+function rvGhosts(){
+  if(!window.vdConnected?.())return[];
+  const bad=/rejected|not approved|declined|removed|awaiting|not reviewed|cancel|write/i,have=new Set(orders.map(o=>String(o.asin||'').trim().toUpperCase())),fc=new Set(fcItems.map(i=>String(i.asin||'').trim().toUpperCase()));
+  const out=[];
+  for(const [a,x] of Object.entries(rvInfo.items||{})){
+    if(!x.u||!x.d||bad.test(x.s||'')||have.has(a)||fc.has(a))continue;
+    const od=rvGhostOd(x);
+    out.push({num:'UA-'+a,asin:a,name:'Unavailable Item',type:'UNAVAILABLE',od,sd:od,cd:null,cx:false,etv:0,hasValue:true,ua:true});
+  }
+  return out;
+}
 function renderReview(active0){
   active0=rvWithoutCancelled(active0);
+  {const g=rvGhosts();if(g.length){
+    active0=[...active0,...g];
+    let seen=[];try{seen=JSON.parse(localStorage.getItem('vd-ghost-seen')||'[]');}catch{}
+    if(!Array.isArray(seen))seen=[];
+    const fresh=g.filter(o=>!seen.includes(o.asin));
+    if(fresh.length){try{window.vdSavePicks(new Set([...rvSel,...fresh.map(o=>rvKey(o))]));for(const o of fresh)rvSel.add(rvKey(o));localStorage.setItem('vd-ghost-seen',JSON.stringify([...seen,...fresh.map(o=>o.asin)]));}catch{}}
+  }}
   const fcs=[],active=active0.filter(o=>o.od!=null&&o.od<=refMs&&o.sd!=null);
   const W=180,asOf=fmtDate(refMs);
   let dv='';try{dv=dashboardStore.getItem('vine-rvstart')||'';}catch(e){}
@@ -4228,7 +4248,7 @@ function renderReview(active0){
   const t=[[custom?'Orders in Period':'Orders in 180 Days',String(n),custom?`${srcDate?'period start':'estimated period start'} ${fmtDate(start)}`:`placed ${fmtShort(start)} to ${fmtShort(refMs)}`],
     ['Total Reviews',have?String(rev):'N/A',have?`${revRaw} ${revRaw===1?'item':'items'} you checked as reviewed`:'check your reviewed items below'],
     ...(vineReviews&&window.vdConnected?.()?[['Vine Account Reviews',String(vineReviews.n),(()=>{
-      const seen=Object.keys(rvInfo.pages||{}).length,all=rvInfo.total||0,pages=all?` · ${seen} of ${all} Completed ${all===1?'page':'pages'} viewed`:'';
+      const seen=Object.keys(rvInfo.pages||{}).length,all=rvInfo.total||0,pages=all?` · ${seen} of ${all} Reviewed ${all===1?'page':'pages'} viewed`:'';
       if(!have)return 'from your Vine Account page'+pages;
       const diff=vineReviews.n-revRaw;
       // Where the Vine-side reviews that are not ticked here come from, so a mismatch explains itself.
@@ -4239,20 +4259,31 @@ function renderReview(active0){
         let notLoaded=0,before=0,unchecked=0;
         for(const [k,x] of Object.entries(rvInfo.items||{})){
           if(bad.test(x.s||''))continue;
-          const os=by.get(k);if(!os){notLoaded++;continue;}
+          const os=by.get(k);if(!os){if(x.u&&x.d){if(rvGhostOd(x)<start)before++;continue;}notLoaded++;continue;}
           const inP=os.filter(o=>live.has(o)&&o.od!=null&&o.od>=start&&o.od<=refMs);
           if(inP.length){if(!inP.some(o=>rvSel.has(rvKey(o))))unchecked++;}
           else before++;
         }
-        const bits=[];
-        if(unchecked)bits.push(`• ${unchecked} reviewed on Vine but not checked here, in this period`);
-        if(before)bits.push(`• ${before} from before this period, or cancelled`);
-        if(notLoaded)bits.push(`• ${notLoaded} not in your loaded reports`);
-        return bits.length>1?bits:bits.map(b=>b.replace(/^• /,''));
+        return {unchecked,before,notLoaded};
       })();
       // The longer explanation lives in the info popup so the tile stays short.
       TIPS.__vine=TIPS.__vine||TIPS['Vine Account Reviews'];
-      TIPS['Vine Account Reviews']=TIPS.__vine+(diff!==0&&(sortOut.length||(all&&seen<all))?'\n\nWhy the numbers differ:'+(sortOut.length?'\n'+sortOut.join('\n'):'')+(all&&seen<all?`\nOpen the ${all-seen} unviewed ${all-seen===1?'page':'pages'} on your Vine Reviews Completed tab so the rest can be matched.`:''):'');
+      // Plain sentences, one idea per paragraph. The popup keeps line breaks, so no bullets are needed.
+      const missing=[];if(all)for(let p=1;p<=all;p++)if(!(String(p) in (rvInfo.pages||{})))missing.push(p);
+      const amz=vineReviews.n,parts=[TIPS.__vine];
+      parts.push(`Amazon shows ${amz}. You have checked ${revRaw} here.`+(diff>0?` That leaves ${diff} reviewed on Amazon but not checked here.`:diff<0?` That is ${-diff} more than Amazon shows.`:' They match.'));
+      if(diff!==0){
+        const why=[];
+        if(sortOut.unchecked)why.push(`${sortOut.unchecked} ${sortOut.unchecked===1?'is':'are'} in this period but not checked here yet. Check ${sortOut.unchecked===1?'it':'them'} in the list below.`);
+        if(sortOut.before)why.push(`${sortOut.before} ${sortOut.before===1?'was':'were'} ordered before this period or cancelled, so ${sortOut.before===1?'it is':'they are'} not counted here.`);
+        if(sortOut.notLoaded)why.push(`${sortOut.notLoaded} ${sortOut.notLoaded===1?'is':'are'} not in your loaded reports. Import your newest Itemized Report.`);
+        if(why.length)parts.push('What the extension has read so far:\n'+why.join('\n'));
+        if(missing.length){
+          const list=missing.length<=3?missing.join(', '):missing.slice(0,3).join(', ')+' and '+(missing.length-3)+' more';
+          parts.push(`The extension has not read Reviewed ${missing.length===1?'page':'pages'} ${list} yet. It reads a page only when you open it, so ${missing.length===1?'its reviews are':'their reviews are'} left out above. On Amazon, go to Vine, Reviews, Reviewed and open ${missing.length===1?'that page':'those pages'} once.`);
+        }
+      }
+      TIPS['Vine Account Reviews']=parts.join('\n\n');
       return (diff===0?`matches the ${revRaw} you checked here`:diff>0?`${diff} more than the ${revRaw} you checked here`:`${-diff} fewer than the ${revRaw} you checked here`)+pages;
     })()]]:[]),
     ['Review Ratio',have&&n?rW+'%':'N/A',have&&n?(ok?`meets your ${target}% requirement`:`below your ${target}% requirement`)+(vineRatio&&window.vdConnected?.()?` · Amazon shows ${vineRatio.p}%`:''):`Silver and Gold require ${target}%`],
@@ -4263,7 +4294,7 @@ function renderReview(active0){
   (()=>{
     const box=$('#rvMissing');if(!box)return;
     const have=new Set(orders.map(o=>String(o.asin||'').trim().toUpperCase())),bad=/rejected|not approved|declined|removed|awaiting|not reviewed|cancel|write/i;
-    const miss=window.vdConnected?.()?Object.entries(rvInfo.items||{}).filter(([a,x])=>!have.has(a)&&!bad.test(x.s||'')).sort((a,b)=>(b[1].t||0)-(a[1].t||0)):[];
+    const miss=window.vdConnected?.()?Object.entries(rvInfo.items||{}).filter(([a,x])=>!have.has(a)&&!(x.u&&x.d)&&!bad.test(x.s||'')).sort((a,b)=>(b[1].t||0)-(a[1].t||0)):[];
     if(!miss.length){box.hidden=true;box.innerHTML='';return;}
     const open=box.open;
     box.innerHTML=`<summary>${miss.length} Reviewed on Vine, Not in Your Loaded Reports</summary><div class="rvmiss-l">${miss.map(([a,x])=>`<div class="rvmiss-r"><span class="rvmiss-n">${esc(x.n||'Unnamed product')}</span><code>${a}</code><span class="rvst ok">${esc(x.s||'')}</span></div>`).join('')}</div><p class="rvmiss-h">These show as reviewed on your Vine account but are not in the reports you loaded, so they are not counted in the ratio above. Load an older itemized report to include them.</p>`;
@@ -6630,7 +6661,7 @@ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>window.
 <p class="compNote">Order totals and tax values come from your itemized report. Import a new report when you want to update them.</p>
 <details id="compArchive" hidden><summary id="compArchiveLabel">Previously saved items</summary>
 <p>These items were saved by an earlier version of Companion. They are not waiting to sync.</p>
-<div class="compHead"><label>Show <select id="compFilter"><option value="">All items</option><option value="new">New items</option><option value="match">Keyword matches</option><option value="orders">Orders</option><option value="waiting">Awaiting review</option><option value="done">Completed</option></select></label><button id="compRead" hidden>Mark as Seen</button></div>
+<div class="compHead"><label>Show <select id="compFilter"><option value="">All items</option><option value="new">New items</option><option value="match">Keyword matches</option><option value="orders">Orders</option><option value="waiting">Awaiting review</option><option value="done">Reviewed</option></select></label><button id="compRead" hidden>Mark as Seen</button></div>
 <p id="compCount" role="status"></p><div id="compRows"></div>
 <div id="compPager" hidden style="margin-bottom:14px"><div class="compHead">
 <button type="button" id="compPrev" aria-controls="compRows">Previous</button>
@@ -6644,7 +6675,7 @@ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>window.
 'use strict';
 const Companion=(()=>{
  const key='companion-inbox-v1';
- const labels={potluck:'Recommended for You',last_chance:'Available for All',encore:'Additional Items',search:'Search results',orders:'Orders',waiting:'Awaiting review',done:'Completed'};
+ const labels={potluck:'Recommended for You',last_chance:'Available for All',encore:'Additional Items',search:'Search results',orders:'Orders',waiting:'Awaiting review',done:'Reviewed'};
  const valid=a=>typeof a==='string'&&/^[A-Z0-9]{10}$/.test(a);
  function load(){
   const v=JSON.parse(localStorage.getItem(key)||'[]');
@@ -6927,7 +6958,7 @@ const Companion=(()=>{
     meta.textContent=x.asin+' · '+C.labels[x.source]+' · Last saved '+dates.format(x.last);
     const found=byAsin.get(x.asin)||[],reviewed=rvSel.has(x.asin);
     desc.textContent=!found.length?'Not found in your report':found.length>1?'More than one order matches this product.':found[0].cx?'Cancelled in report':reviewed?'Marked reviewed in dashboard':'Found in your report';
-    if(x.source==='waiting'&&completed.has(x.asin))desc.textContent+=' · Also seen in Completed';
+    if(x.source==='waiting'&&completed.has(x.asin))desc.textContent+=' · Also seen in Reviewed';
     row.append(flag,name,document.createElement('br'),meta,desc);
     if(x.source==='done'&&found.length===1&&!found[0].cx&&!reviewed){
      const b=document.createElement('button');b.textContent='Mark Reviewed in Tracker';
@@ -7301,13 +7332,14 @@ function receive(action,id,rows,notify=true){
   if(action==='shipmentSync')return syncShipments(rows,notify);
   if(action==='reviewInfo'){
    const list=rows&&Array.isArray(rows.items)?rows.items:null;
-   if(!list||list.length>5000||list.some(x=>!x||typeof x.asin!=='string'||!C.valid(x.asin)||typeof x.s!=='string'||x.s.length>40||/[<>]/.test(x.s)||!['','Poor','Fair','Good','Excellent'].includes(x.q)||x.n!==undefined&&(typeof x.n!=='string'||x.n.length>180||/[<>]/.test(x.n))))return {error:'Invalid review details.'};
+   if(!list||list.length>5000||list.some(x=>!x||typeof x.asin!=='string'||!C.valid(x.asin)||typeof x.s!=='string'||x.s.length>40||/[<>]/.test(x.s)||!['','Poor','Fair','Good','Excellent'].includes(x.q)||x.n!==undefined&&(typeof x.n!=='string'||x.n.length>180||/[<>]/.test(x.n))||x.d!==undefined&&!Number.isSafeInteger(x.d)))return {error:'Invalid review details.'};
    const next=rvInfoLoad(),now=Date.now();
    let changed=0;
    for(const x of list){
     const prev=next.items[x.asin];
     const nm=typeof x.n==='string'?x.n.slice(0,180):(prev?.n||'');
-    if(!prev||prev.s!==x.s||prev.q!==x.q||prev.n!==nm){next.items[x.asin]={s:x.s,q:x.q,n:nm,t:now};changed++;}
+    const ua=x.u?1:0,ud=Number.isSafeInteger(x.d)&&x.d>0?x.d:0;
+    if(!prev||prev.s!==x.s||prev.q!==x.q||prev.n!==nm||(prev.u||0)!==ua||(prev.d||0)!==ud){next.items[x.asin]={s:x.s,q:x.q,n:nm,t:now,...(ua&&ud?{u:1,d:ud}:{})};changed++;}
    }
    for(const p of Array.isArray(rows.pages)?rows.pages:[]){
     if(!p||!Number.isSafeInteger(p.page)||p.page<1||p.page>9999)continue;
@@ -7326,7 +7358,8 @@ function receive(action,id,rows,notify=true){
   if(action==='completedReviews'){
    if(!Array.isArray(rows)||!rows.length||rows.length>5000||rows.some(id=>typeof id!=='string'||!C.valid(id)))return {error:'Invalid completed review list.'};
    if(!orders.some(o=>!o.fc&&C.valid(String(o.asin||'').trim().toUpperCase())))return {issue:'Load your itemized report to match completed reviews.'};
-   const ids=new Set(rows),byAsin=C.reportIndex(orders);
+   const ids=new Set(rows),byAsin=C.reportIndex(orders),liveBy=new Map();
+   for(const o of rvWithoutCancelled(orders.filter(o=>!o.cx&&!o.fc))){const k=String(o.asin||'').trim().toUpperCase();if(!liveBy.has(k))liveBy.set(k,[]);liveBy.get(k).push(o);}
    const saved=JSON.parse(localStorage.getItem('vine-rvpick')||'[]');
    if(!Array.isArray(saved))return {issue:'Cannot read saved review selections. Check your dashboard.'};
    const stored=new Set(saved.map(v=>String(v).split('|').pop().toUpperCase()).filter(Boolean));
@@ -7337,9 +7370,10 @@ function receive(action,id,rows,notify=true){
    const inForecast=new Set(fcItems.map(i=>String(i.asin||'').trim().toUpperCase()));
    let fromForecast=0;
    for(const asin of ids){
-    const found=byAsin.get(asin)||[];
+    // Only orders that were not cancelled count, so a product that was cancelled and later ordered again still matches.
+    const found=liveBy.get(asin)||[];
     if(!found.length&&inForecast.has(asin)){if(!rvSel.has(asin)){add.push(asin);fromForecast++;}continue;}
-    if(found.length!==1||found[0].cx){skipped++;continue;}
+    if(found.length!==1){skipped++;continue;}
     if(!rvSel.has(asin))add.push(asin);
    }
    if(add.length){
