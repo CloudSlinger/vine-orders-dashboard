@@ -7038,9 +7038,11 @@ function refreshButton(){
    for(const r of rows){
     if(r.source!=='orders'||!C.valid(r.asin)||rvSel.has(r.asin)||known.has(r.asin)||counts.get(r.asin)!==1||(!titles.get(r.asin)&&r.title!==r.asin))continue;
     if(!reportReady){unknown.push(r.asin);continue;}
-    const {od,val}=r;
-    if(!Number.isSafeInteger(od)||od%86400000!==0||od<Date.UTC(2000,0,1)||od>Date.now()+86400000||
-       !Number.isFinite(val)||val<0||!Number.isSafeInteger(Math.round(val*100))||Math.abs(val*100-Math.round(val*100))>1e-6){
+    const {od}=r;
+    // A missing or unreadable value counts as $0, so the product is still tracked. Only the order date is required.
+    let val=r.val;
+    val=(val==null||!Number.isFinite(val)||val<0||!Number.isSafeInteger(Math.round(val*100)))?0:Math.round(val*100)/100;
+    if(!Number.isSafeInteger(od)||od%86400000!==0||od<Date.UTC(2000,0,1)||od>Date.now()+86400000){
      unknown.push(r.asin);continue;
     }
     known.add(r.asin);matches.push(r.asin);
@@ -7051,11 +7053,12 @@ function refreshButton(){
     if(!matches.includes(r.asin))matches.push(r.asin);
    }
    const first=rows[0]?.asin;
-   const firstStatus=mode!=='preview'||matches.includes(first)?'':rvSel.has(first)?'Already reviewed.':unknown.includes(first)?(reportReady?'Check the order date and value.':'Load an itemized report.') :
+   const firstStatus=mode!=='preview'||matches.includes(first)?'':rvSel.has(first)?'Already reviewed.':unknown.includes(first)?(reportReady?'Check the order date.':'Load an itemized report.') :
     fcItems.some(i=>String(i.asin||'').trim().toUpperCase()===first)?'Already in forecast.':
     known.has(first)?'Already in a loaded report.':'No forecast change.';
-   if(mode==='preview')return {matches,firstStatus,note:unknown.length?(reportReady?unknown.length+' skipped. Order date or ETV missing or invalid.':'Load an itemized report with ASINs and revisit Orders to add missing products.'):''};
-   if(unknown.length)return {issue:'Load your report and recheck the order dates and values before syncing.'};
+   if(mode==='preview')return {matches,firstStatus,note:unknown.length?(reportReady?unknown.length+' skipped. Order date missing or invalid.':'Load an itemized report with ASINs and revisit Orders to add missing products.'):''};
+   // One unreadable row no longer blocks the others. Only stop when nothing at all can be added.
+   if(unknown.length&&!additions.length&&!filled&&!times.size)return {issue:reportReady?'Check the order dates on the Orders page, then sync again.':'Load your report and recheck the order dates before syncing.'};
   }
   const added=additions.length;
   if(!filled&&!added&&!times.size)return {filled:0,added:0};
@@ -7072,7 +7075,7 @@ function refreshButton(){
   if(times.size){if(added&&$('#fcOn').checked)armBoundaries();else refreshTimedTrackers();}
   if(typeof refreshLiveForecast==='function')refreshLiveForecast(added);
   else renderForecast();
-  return {filled,added};
+  return {filled,added,skipped:unknown.length};
  }
  function nameMessage(result){
   return result.issue||(result.filled?result.filled+' forecast '+(result.filled===1?'name updated':'names updated'):'No missing names matched these orders.');
@@ -7330,8 +7333,12 @@ function receive(action,id,rows,notify=true){
    if(stored.size!==rvSel.size||[...rvSel].some(id=>!stored.has(id)))return {issue:'Review selections changed in another tab. Refresh your dashboard before syncing.'};
    const add=[];
    let skipped=0;
+   // A review for a product that is only in Unshipped & Forecast (not in a loaded report yet) still counts: it is marked reviewed and leaves that list.
+   const inForecast=new Set(fcItems.map(i=>String(i.asin||'').trim().toUpperCase()));
+   let fromForecast=0;
    for(const asin of ids){
     const found=byAsin.get(asin)||[];
+    if(!found.length&&inForecast.has(asin)){if(!rvSel.has(asin)){add.push(asin);fromForecast++;}continue;}
     if(found.length!==1||found[0].cx){skipped++;continue;}
     if(!rvSel.has(asin))add.push(asin);
    }
@@ -7367,7 +7374,7 @@ function receive(action,id,rows,notify=true){
     if(typeof preserveLivePosition==='function')preserveLivePosition(draw);else draw();
     if(notify&&add.length)queueSummary({completed:add.length});
    }
-   const message=[add.length?add.length+' marked reviewed.':'',ids.size-add.length-skipped?(ids.size-add.length-skipped)+' already reviewed.':'',skipped?skipped+' skipped without a unique, active report match.':''].filter(Boolean).join(' ');
+   const message=[add.length?add.length+' marked reviewed.':'',fromForecast?fromForecast+' moved out of Unshipped & Forecast.':'',ids.size-add.length-skipped?(ids.size-add.length-skipped)+' already reviewed.':'',skipped?skipped+' skipped without a unique, active report match.':''].filter(Boolean).join(' ');
    if(dlg.open&&skipped)get('SyncStatus').textContent=skipped+' could not be matched to a single active order in your report.';
    if(!add.length&&!cleared)checked('Reviewed',skipped?skipped+' Skipped':'');
    return {marked:add.length,skipped,message,cleared};
