@@ -189,7 +189,7 @@ svg .val{fill:var(--text);font-weight:650}
 .info svg{display:block}
 .info:focus-visible{outline:2px solid var(--s2);outline-offset:2px}
 .hero .info{color:#7fc4ff}
-#tip.info{background:#246fb6;color:#fff;border:0;border-radius:6px;padding:10px 14px;font-size:13px;max-width:300px;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+#tip.info{white-space:pre-line;background:#246fb6;color:#fff;border:0;border-radius:6px;padding:10px 14px;font-size:13px;max-width:300px;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.28)}
 #tip.info::after{content:"";position:absolute;left:var(--ax,20px);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent}
 #tip.info.up::after{top:100%;border-top:7px solid #246fb6}
 #tip.info.down::after{bottom:100%;border-bottom:7px solid #246fb6}
@@ -1173,6 +1173,9 @@ html[data-theme="dark"] .rvq.q3{background:#15354d;color:#a9d6f5}
 
 #rvPickList.noext{grid-template-columns:26px 12px minmax(190px,1fr) repeat(4,max-content) minmax(60px,max-content) max-content}
 #rvPickList.noext .rvpick-row,#rvPickList.noext .rvpick-hd{min-width:1140px}
+#rvPickList.nostat{grid-template-columns:26px 12px minmax(190px,1fr) repeat(4,max-content) minmax(60px,max-content) max-content}
+#rvPickList.nostat .rvpick-row,#rvPickList.nostat .rvpick-hd{min-width:1140px}
+#rvPickList.nostat .st,#rvPickList.nostat .qs{display:none}
 #rvMissing{margin:10px 0;border:1px solid rgba(127,127,127,.35);border-radius:10px;padding:8px 12px}
 #rvMissing summary{cursor:pointer;font-weight:600}
 #rvMissing .rvmiss-r{display:flex;gap:10px;align-items:center;padding:5px 0;border-top:1px solid rgba(127,127,127,.2)}
@@ -1572,6 +1575,7 @@ html:has(#czView[open]){overflow:hidden}
     </div>
     <div class="slider-errors"></div>
     <div class="callout" id="rvNote"></div>
+    <div class="callout" id="rvAmz" hidden></div>
     <div class="pcards auto" id="rvTiles"></div>
     <details class="rvmiss" id="rvMissing" hidden></details>
     <div class="rvpick" id="rvPick">
@@ -2024,7 +2028,7 @@ const TIPS={
   'Review Runway':'Shows the reviews you need across your evaluation period compared with the reviews you have. Orange is the reviews required: your required ratio times your orders, taken from your actual orders up to today and projected after that at your average pace over the last 4 full weeks. Blue is the reviews you have now, held flat because future reviews are unknown. Green is the weekly review pace that keeps you ahead, or catches you up by the end if you are behind. When blue is below orange you are under the required ratio. Hover over the chart for the numbers on any date.',
   rvrev:'Your count of reviewed items. It is the number of products you have checked in the Items You Have Reviewed list below, so it updates as you check or uncheck items. It cannot be typed in here. Your ratio is this number divided by the shipped orders in your evaluation period.',
   rvpick:'Check every product you have already reviewed. Your choices are saved in this browser, so you only mark each item once. Only items ordered in your evaluation period are counted, and the count is used as your Total Reviews. Reviews are matched by order, so a newer report with the same orders keeps your choices.',
-  'Review Ratio':`Silver and Gold both require a ${GOLD_TARGETS.ratio}% review ratio. The tracker divides the reviews you checked off by the orders counted in this period.`,
+  'Review Ratio':`Silver and Gold both require a ${GOLD_TARGETS.ratio}% review ratio. The tracker divides the reviews you checked off by the orders counted in this period.\n\nWith Companion connected, Amazon's own Review-to-order ratio from your Vine Account page is shown next to it. You are warned if Amazon's number is below ${GOLD_TARGETS.ratio}% or at least 3 points below this one.`,
   'Minimum Orders':`Silver and Gold both require at least ${GOLD_TARGETS.orders} orders in the evaluation period. This does not limit the number of orders you can track.`,
   rvtier:'Silver uses 3 picks per day and Gold uses 8. Enter your evaluation start date to see whether enough days remain to reach your minimum order count.',
   rvstart:'The start date of your current evaluation period, shown on your Vine Account page as Evaluation period. Amazon does not put this in the report, so enter it once. The days remaining roll over at midnight Pacific time, as on Amazon, and the tracker does the same. Clear the date to use the rolling 180 days.',
@@ -4079,19 +4083,25 @@ function rvPickApply(){
     row.hidden=!((!q||row.dataset.n.includes(q))&&(fm||window.rvStay.has(row.dataset.k)));
   });
   const ha=document.getElementById('rvPickHdAll');if(ha){const vis=[...$('#rvPickList').querySelectorAll('.rvpick-row:not([hidden])')],n=vis.filter(x=>rvSel.has(x.dataset.k)).length;ha.checked=vis.length>0&&n===vis.length;ha.indeterminate=n>0&&n<vis.length;ha.disabled=!vis.length;}
+  {// Review Status and Quality Score have nothing to show for items that are not reviewed yet, so the columns step aside until a shown row has a value.
+    const host=$('#rvPickList'),vis=[...host.querySelectorAll('.rvpick-row:not([hidden])')];
+    const unreviewed=rvFilter==='awaiting'||rvFilter==='unsel'||rvFilter==='over'||rvFilter==='due';
+    host.classList.toggle('nostat',unreviewed&&!!window.vdConnected?.()&&!vis.some(r=>r.querySelector('.st .rvst,.qs .rvq')));}
   window.queueReviewNames?.();
 }
 function rvPickChips(rev,total,ov,due){
   [['all','All Items',total],['sel','Reviewed',rev],['unsel','Not Reviewed',total-rev],['over','Overdue',ov],['due','Reminders Due',due]].forEach(([k,l,n])=>{const b=document.querySelector('#rvMode button[data-f="'+k+'"]');if(b)b.textContent=l+' '+n;});
 }
 // Review Status and Quality Score captured from Vine's Reviews pages, and Vine's own Total Reviews number.
-const rvInfoKey='vd-reviewinfo',vineReviewsKey='vd-vine-reviews';
+const rvInfoKey='vd-reviewinfo',vineReviewsKey='vd-vine-reviews',vineRatioKey='vd-vine-ratio';
 let rvInfoTick=0;
 function rvInfoLoad(){try{const v=JSON.parse(localStorage.getItem(rvInfoKey)||'null');if(v&&v.items&&typeof v.items==='object'&&!Array.isArray(v.items))return v;}catch{}return {items:{},pages:{},total:0};}
 let rvInfo=rvInfoLoad();
 function vineReviewsLoad(){try{const v=JSON.parse(localStorage.getItem(vineReviewsKey)||'null');if(v&&Number.isSafeInteger(v.n)&&v.n>=0)return v;}catch{}return null;}
 let vineReviews=vineReviewsLoad();
-window.addEventListener('storage',e=>{if(e.key===rvInfoKey){rvInfo=rvInfoLoad();rvInfoTick++;if(typeof render==='function')render();}if(e.key===vineReviewsKey){vineReviews=vineReviewsLoad();if(typeof render==='function')render();}});
+function vineRatioLoad(){try{const v=JSON.parse(localStorage.getItem(vineRatioKey)||'null');if(v&&Number.isFinite(v.p)&&v.p>=0&&v.p<=100)return v;}catch{}return null;}
+let vineRatio=vineRatioLoad();
+window.addEventListener('storage',e=>{if(e.key===rvInfoKey){rvInfo=rvInfoLoad();rvInfoTick++;if(typeof render==='function')render();}if(e.key===vineRatioKey){vineRatio=vineRatioLoad();if(typeof render==='function')render();}if(e.key===vineReviewsKey){vineReviews=vineReviewsLoad();if(typeof render==='function')render();}});
 const rvQualityRank={Poor:1,Fair:2,Good:3,Excellent:4};
 function rvStatusCell(o){
   const i=rvInfo.items[String(o.asin||'').toUpperCase()];
@@ -4221,9 +4231,31 @@ function renderReview(active0){
       const seen=Object.keys(rvInfo.pages||{}).length,all=rvInfo.total||0,pages=all?` · ${seen} of ${all} Completed ${all===1?'page':'pages'} viewed`:'';
       if(!have)return 'from your Vine Account page'+pages;
       const diff=vineReviews.n-revRaw;
+      // Where the Vine-side reviews that are not ticked here come from, so a mismatch explains itself.
+      const sortOut=(()=>{
+        const bad=/rejected|not approved|declined|removed|awaiting|not reviewed|cancel|write/i,by=new Map();
+        for(const o of orders){const k=String(o.asin||'').trim().toUpperCase();if(!k)continue;(by.get(k)||by.set(k,[]).get(k)).push(o);}
+        const live=new Set(rvWithoutCancelled(orders.filter(o=>!o.cx&&!o.fc)));
+        let notLoaded=0,before=0,unchecked=0;
+        for(const [k,x] of Object.entries(rvInfo.items||{})){
+          if(bad.test(x.s||''))continue;
+          const os=by.get(k);if(!os){notLoaded++;continue;}
+          const inP=os.filter(o=>live.has(o)&&o.od!=null&&o.od>=start&&o.od<=refMs);
+          if(inP.length){if(!inP.some(o=>rvSel.has(rvKey(o))))unchecked++;}
+          else before++;
+        }
+        const bits=[];
+        if(unchecked)bits.push(`• ${unchecked} reviewed on Vine but not checked here, in this period`);
+        if(before)bits.push(`• ${before} from before this period, or cancelled`);
+        if(notLoaded)bits.push(`• ${notLoaded} not in your loaded reports`);
+        return bits.length>1?bits:bits.map(b=>b.replace(/^• /,''));
+      })();
+      // The longer explanation lives in the info popup so the tile stays short.
+      TIPS.__vine=TIPS.__vine||TIPS['Vine Account Reviews'];
+      TIPS['Vine Account Reviews']=TIPS.__vine+(diff!==0&&(sortOut.length||(all&&seen<all))?'\n\nWhy the numbers differ:'+(sortOut.length?'\n'+sortOut.join('\n'):'')+(all&&seen<all?`\nOpen the ${all-seen} unviewed ${all-seen===1?'page':'pages'} on your Vine Reviews Completed tab so the rest can be matched.`:''):'');
       return (diff===0?`matches the ${revRaw} you checked here`:diff>0?`${diff} more than the ${revRaw} you checked here`:`${-diff} fewer than the ${revRaw} you checked here`)+pages;
     })()]]:[]),
-    ['Review Ratio',have&&n?rW+'%':'N/A',have&&n?(ok?`meets your ${target}% requirement`:`below your ${target}% requirement`):`Silver and Gold require ${target}%`],
+    ['Review Ratio',have&&n?rW+'%':'N/A',have&&n?(ok?`meets your ${target}% requirement`:`below your ${target}% requirement`)+(vineRatio&&window.vdConnected?.()?` · Amazon shows ${vineRatio.p}%`:''):`Silver and Gold require ${target}%`],
     ['Total Reviews Needed',n?String(needDone):'N/A',n?(have?(rev>=needDone?`to reach ${target}% of ${n} orders · you have ${rev}`:`to reach ${target}% of ${n} orders · you have ${rev}, ${needDone-rev} short`):`to reach ${target}% of ${n} orders`):'no orders in this period'],
     ['Minimum Orders',minOk?'Met':'Not Met',minOk?`${n} placed, ${minN} required`:`${n} placed, ${minN-n} more needed to reach ${minN}`+runTxt],
     [ok||!have?'Room Left':'Reviews Needed',have&&n?String(ok?spare:more):'N/A',have?(ok?`more orders can go unreviewed and still meet ${target}%`:`more reviews to reach ${target}%`):'check your reviewed items below']];
@@ -4247,6 +4279,15 @@ function renderReview(active0){
   msg+=' Counts shipped items from your loaded reports only.';
   if(srcDate){const e=new Date(dms);e.setUTCMonth(e.getUTCMonth()+6);const end=e.getTime()-DAY,left=Math.round((end-epToday())/DAY)+1;msg+=` Using your evaluation period ${fmtDate(dms)} to ${fmtDate(end)}${left>0?` (${left} days left)`:' (ended)'}.`;}
   $('#rvNote').innerHTML=msg;
+  {// Compare with the ratio Amazon shows on the Vine Account page. Amazon lower than this dashboard is the one to act on.
+    const box=$('#rvAmz');let text='',cls='callout';
+    if(box&&vineRatio&&window.vdConnected?.()){
+      const amz=vineRatio.p,mine=Math.round(ratio*10)/10,seenOn=fmtDate(vineRatio.t);
+      if(amz<target){text=`<b>Amazon shows ${amz}%.</b> That is below the ${target}% requirement (Vine Account page, checked ${seenOn}). Review your open items first.`;cls+=' over';}
+      else if(have&&n&&mine-amz>=3){text=`<b>Amazon shows ${amz}%, lower than the ${mine}% here.</b> Some items you checked may not count on Amazon, or your period may differ. Compare with your Vine Account page (checked ${seenOn}).`;cls+=' near';}
+      else if(have&&n&&amz-mine>=3){text=`<b>Amazon shows ${amz}%, higher than the ${mine}% here.</b> You may have reviews that are not checked off yet (checked ${seenOn}).`;}
+    }
+    if(box){box.hidden=!text;box.className=cls;box.innerHTML=text;}}
   {const pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0,fm=n=>String(n);
     const row=(h,r2,p,cls,sub)=>`<div class="epRow"><div class="epHead"><b>${h}</b><span>${r2}</span></div><div class="epBar"><i class="${cls}" style="width:${p.toFixed(1)}%"></i></div>${sub?`<div class="epSub">${sub}</div>`:''}</div>`;
     let h='';
@@ -7234,6 +7275,12 @@ function receive(action,id,rows,notify=true){
      const redraw=()=>{if(typeof renderReview==='function')renderReview(orders.filter(o=>!o.cx&&passes(o)));};
      if(typeof preserveLivePosition==='function')preserveLivePosition(redraw);else redraw();
     }
+   }
+   if(rows&&Number.isFinite(rows.ratio)&&rows.ratio>=0&&rows.ratio<=100&&(!vineRatio||vineRatio.p!==rows.ratio)){
+    vineRatio={p:Math.round(rows.ratio*10)/10,t:Date.now()};
+    try{localStorage.setItem(vineRatioKey,JSON.stringify(vineRatio));}catch{}
+    const redraw=()=>{if(typeof renderReview==='function')renderReview(orders.filter(o=>!o.cx&&passes(o)));};
+    if(typeof preserveLivePosition==='function')preserveLivePosition(redraw);else redraw();
    }
    checked('Account','');return {checked:true};
   }
