@@ -18,12 +18,29 @@ A browser-based dashboard for Amazon Vine itemized reports. Track orders, shipme
 - Review shipping times and cancelled orders.
 - Add unshipped and forecast items yourself under **Unshipped & Forecast Items**, then choose whether to include them in the trackers and tax figures.
 
+### Automatic Forecast Cleanup
+
+- Automatically remove forecast items when the ASIN and order date match a single non-cancelled order in an imported report.
+- Matching items are excluded from forecast calculations even if you keep them visible, so trackers and estimates count each order only once.
+- Select **Undo** to restore automatically removed items.
+
+### Saved Vine Searches
+
+- Save, edit, and reorder frequently used Vine search keywords.
+- Select a keyword to open the search in Amazon Vine in a new tab.
+
 ### Limit Trackers
 
 - **Taxable Value Limit Tracker:** set a rolling estimated tax value limit and window, get a warning at a percentage of your limit, see when you go over it and when you will be back under, and switch between **All Items** and **Shipped Items Only**. Cancelled orders are netted against the total.
 - **Order Quantity Limit Tracker:** set a maximum number of orders over a rolling window of days, with a warning point. It shows when you fall back under the limit if you place no new orders.
 - View quarterly estimated tax payments for planning. Enter your own **Taxable Percentage**. The chart marks every due date, with April 15 highlighted.
 - Mark a quarter **Paid** and edit its **Amount Paid** to match what you actually paid. The CPA Tax Report shows the same amounts, and you can edit them there too.
+
+### Annual Taxable Value Budget
+
+- Set an annual taxable value budget and choose when to receive a warning.
+- See how much of your budget remains, how much you can average per day, and your projected year-end taxable value.
+- Receive alerts as you approach, reach, or exceed your budget.
 
 ### Review Ratio Tracker
 
