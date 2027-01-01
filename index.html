@@ -4110,11 +4110,11 @@ function vineRatioLoad(){try{const v=JSON.parse(localStorage.getItem(vineRatioKe
 let vineRatio=vineRatioLoad();
 window.addEventListener('storage',e=>{if(e.key===rvInfoKey){rvInfo=rvInfoLoad();rvInfoTick++;if(typeof render==='function')render();}if(e.key===vineRatioKey){vineRatio=vineRatioLoad();if(typeof render==='function')render();}if(e.key===vineReviewsKey){vineReviews=vineReviewsLoad();if(typeof render==='function')render();}});
 const rvQualityRank={Poor:1,Fair:2,Good:3,Excellent:4};
+function rvStatusKind(t){return /reject|declin|not approved|remov/i.test(t||'')?'bad':/approved/i.test(t||'')?'ok':'pend';}
 function rvStatusCell(o){
   const i=rvInfo.items[String(o.asin||'').toUpperCase()];
   if(!i||!i.s)return '<span class="rvnone" title="Open the Reviewed tab of your Vine Reviews page to capture this">Not Captured</span>';
-  const kind=/reject|declin|not approved|remov/i.test(i.s)?'bad':/approved/i.test(i.s)?'ok':'pend';
-  return `<span class="rvst ${kind}">${esc(i.s)}</span>`;
+  return `<span class="rvst ${rvStatusKind(i.s)}">${esc(i.s)}</span>`;
 }
 function rvQualityCell(o){
   const i=rvInfo.items[String(o.asin||'').toUpperCase()];
@@ -4320,7 +4320,7 @@ function renderReview(active0){
     const miss=window.vdConnected?.()?Object.entries(rvInfo.items||{}).filter(([a,x])=>!have.has(a)&&!bad.test(x.s||'')).sort((a,b)=>(b[1].t||0)-(a[1].t||0)):[];
     if(!miss.length){box.hidden=true;box.innerHTML='';return;}
     const open=box.open;
-    box.innerHTML=`<summary>${miss.length} Reviewed on Vine, Not in Your Loaded Reports</summary><div class="rvmiss-l">${miss.map(([a,x])=>`<div class="rvmiss-r"><span class="rvmiss-n">${esc(x.n||(x.u?'Unavailable Item':'Unnamed product'))}</span><code>${a}</code><span class="rvst ok">${esc(x.s||'')}</span></div>`).join('')}</div><p class="rvmiss-h">${(()=>{const c=miss.filter(([a])=>fcReviewed.some(i=>String(i.asin||'').trim().toUpperCase()===a)).length;return c===miss.length?'These are reviewed on your Vine account but are not in the reports you loaded. They are counted in the ratio above, using the date Amazon shows, until you load a report that contains them.':c?`These are reviewed on your Vine account but are not in the reports you loaded. ${c} ${c===1?'is':'are'} counted in the ratio above, using the date Amazon shows. The ${miss.length-c===1?'other is':'others are'} not, because ${miss.length-c===1?'it is':'they are'} dated before your reports start or ${miss.length-c===1?'has':'have'} no date yet.`:'These are reviewed on your Vine account but are not in the reports you loaded, so they are not counted in the ratio above.';})()} ${miss.some(([a,x])=>!x.d)?'Open the Reviewed page on Amazon again so the extension can read their dates. ':''}Load your newest itemized report to replace them with the real rows.</p>`;
+    box.innerHTML=`<summary>${miss.length} Reviewed on Vine, Not in Your Loaded Reports</summary><div class="rvmiss-l">${miss.map(([a,x])=>`<div class="rvmiss-r"><span class="rvmiss-n">${esc(x.n||(x.u?'Unavailable Item':'Unnamed product'))}</span><code>${a}</code><span class="rvst ${rvStatusKind(x.s)}">${esc(x.s||'')}</span></div>`).join('')}</div><p class="rvmiss-h">${(()=>{const c=miss.filter(([a])=>fcReviewed.some(i=>String(i.asin||'').trim().toUpperCase()===a)).length;return c===miss.length?'These are reviewed on your Vine account but are not in the reports you loaded. They are counted in the ratio above, using the date Amazon shows, until you load a report that contains them.':c?`These are reviewed on your Vine account but are not in the reports you loaded. ${c} ${c===1?'is':'are'} counted in the ratio above, using the date Amazon shows. The ${miss.length-c===1?'other is':'others are'} not, because ${miss.length-c===1?'it is':'they are'} dated before your reports start or ${miss.length-c===1?'has':'have'} no date yet.`:'These are reviewed on your Vine account but are not in the reports you loaded, so they are not counted in the ratio above.';})()} ${miss.some(([a,x])=>!x.d)?'Open the Reviewed page on Amazon again so the extension can read their dates. ':''}Load your newest itemized report to replace them with the real rows.</p>`;
     box.hidden=false;box.open=open;
   })();
   const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
