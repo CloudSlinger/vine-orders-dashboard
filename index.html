@@ -1554,7 +1554,7 @@ html:has(#czView[open]){overflow:hidden}
 
   <div class="card tracker-card" id="rvCard">
     <h2><svg class="vdi" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11v6H9l-6 4V6q0-2 2-2h9m-6 6 3 3L21 3"/></svg>Review Ratio Tracker</h2>
-    <p class="note">Choose your tier and enter the evaluation start date from your Vine account. Check off completed reviews below to track your progress toward Gold. Without a start date, the tracker uses the last 180 days. Check your Vine account for official progress and requirements.</p>
+    <p class="note">Choose your tier and enter the evaluation start date from your Vine account. Check off completed reviews below to track your progress toward your Silver or Gold requirements. Without a start date, the tracker uses the last 180 days. Check your Vine account for official progress and requirements.</p>
     
     <div class="slider-grid">
             <div class="slider-control" id="rvRevBox">
@@ -2024,8 +2024,8 @@ const TIPS={
   'Review Runway':'Shows the reviews you need across your evaluation period compared with the reviews you have. Orange is the reviews required: your required ratio times your orders, taken from your actual orders up to today and projected after that at your average pace over the last 4 full weeks. Blue is the reviews you have now, held flat because future reviews are unknown. Green is the weekly review pace that keeps you ahead, or catches you up by the end if you are behind. When blue is below orange you are under the required ratio. Hover over the chart for the numbers on any date.',
   rvrev:'Your count of reviewed items. It is the number of products you have checked in the Items You Have Reviewed list below, so it updates as you check or uncheck items. It cannot be typed in here. Your ratio is this number divided by the shipped orders in your evaluation period.',
   rvpick:'Check every product you have already reviewed. Your choices are saved in this browser, so you only mark each item once. Only items ordered in your evaluation period are counted, and the count is used as your Total Reviews. Reviews are matched by order, so a newer report with the same orders keeps your choices.',
-  'Review Ratio':`The Gold target is ${GOLD_TARGETS.ratio}%. The tracker divides the reviews you checked off by the orders counted in this period.`,
-  'Minimum Orders':`The Gold target is ${GOLD_TARGETS.orders} orders in the evaluation period. This does not limit the number of orders you can track.`,
+  'Review Ratio':`Silver and Gold both require a ${GOLD_TARGETS.ratio}% review ratio. The tracker divides the reviews you checked off by the orders counted in this period.`,
+  'Minimum Orders':`Silver and Gold both require at least ${GOLD_TARGETS.orders} orders in the evaluation period. This does not limit the number of orders you can track.`,
   rvtier:'Silver uses 3 picks per day and Gold uses 8. Enter your evaluation start date to see whether enough days remain to reach your minimum order count.',
   rvstart:'The start date of your current evaluation period, shown on your Vine Account page as Evaluation period. Amazon does not put this in the report, so enter it once. The days remaining roll over at midnight Pacific time, as on Amazon, and the tracker does the same. Clear the date to use the rolling 180 days.',
   'Vine Account Reviews':'The Total Reviews number on your Vine Account page, captured by the Companion extension when you open that page. If it is higher than the reviews you checked here, open every page of the Completed tab on your Vine Reviews page so the extension can match them, and check any reviewed items it could not match.',
@@ -4223,7 +4223,7 @@ function renderReview(active0){
       const diff=vineReviews.n-revRaw;
       return (diff===0?`matches the ${revRaw} you checked here`:diff>0?`${diff} more than the ${revRaw} you checked here`:`${-diff} fewer than the ${revRaw} you checked here`)+pages;
     })()]]:[]),
-    ['Review Ratio',have&&n?rW+'%':'N/A',have&&n?(ok?`meets your ${target}% requirement`:`below your ${target}% requirement`):`Gold target: ${target}%`],
+    ['Review Ratio',have&&n?rW+'%':'N/A',have&&n?(ok?`meets your ${target}% requirement`:`below your ${target}% requirement`):`Silver and Gold require ${target}%`],
     ['Total Reviews Needed',n?String(needDone):'N/A',n?(have?(rev>=needDone?`to reach ${target}% of ${n} orders · you have ${rev}`:`to reach ${target}% of ${n} orders · you have ${rev}, ${needDone-rev} short`):`to reach ${target}% of ${n} orders`):'no orders in this period'],
     ['Minimum Orders',minOk?'Met':'Not Met',minOk?`${n} placed, ${minN} required`:`${n} placed, ${minN-n} more needed to reach ${minN}`+runTxt],
     [ok||!have?'Room Left':'Reviews Needed',have&&n?String(ok?spare:more):'N/A',have?(ok?`more orders can go unreviewed and still meet ${target}%`:`more reviews to reach ${target}%`):'check your reviewed items below']];
@@ -6486,6 +6486,10 @@ $('#cxScope').onchange=()=>{
   if($('#reconcileDetails').open)renderReconciliation();
 };
 function renderAll(){
+  // Net tax value per year across all loaded reports, so the Companion can clear its alert.
+  const yearEtv={};
+  for(const o of orders)if(!o.fc&&Number.isFinite(o.od)){const y=new Date(o.od).getUTCFullYear();yearEtv[y]=(yearEtv[y]||0)+Math.round((o.etv||0)*100);}
+  document.documentElement.dataset.vdYearEtv=JSON.stringify(yearEtv);
   const q=$('#q').value.trim().toLowerCase(),mo=$('#fMonth').value,stt=$('#fStatus').value;
   const status=o=>o.cx?'cancelled':(o.sd!=null?'shipped':'pending');
   const isFc=stt==='forecast';
@@ -7200,6 +7204,9 @@ function receive(action,id,rows,notify=true){
   }
   if(!current||id!==current)return {error:'This dashboard needs to be connected again.'};
   if(action==='limitSnapshot')return window.vdLimitSnapshot?.()||{};
+  // Lets the Companion side panel match this page's day or night mode.
+  if(action==='theme'){const r=document.documentElement;let nav='left';try{nav=JSON.parse(dashboardStore.getItem('vine-nav')||'null')?.s==='r'?'right':'left';}catch(_){}
+    return {dark:r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,nav};}
   if(action==='check')return {version:1,ready:true,orderNames:true,forecastSync:true,reviewAlerts:true,completedReviews:true,reviewInfo:true,shipping:true};
   if(waitingForReport()&&action!=='disconnect'){
    const issue='Import an itemized report to resume sync.';
